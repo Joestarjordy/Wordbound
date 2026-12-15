@@ -1,0 +1,11 @@
+{
+  "name": "Wordbound: Pixel RPG",
+  "short_name": "Wordbound",
+  "description": "Pixel-Art Auto-Runner RPG with Wordle Vocabulary Combat",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0a14",
+  "theme_color": "#0b0a14"
+}

@@ -122,7 +122,7 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
               type="button"
               disabled={disabled}
               onClick={() => handleLetterClick(tile)}
-              className={`relative flex-1 min-w-0 max-w-[46px] h-11 sm:h-12 p-0 rounded-xs font-pixel text-xs sm:text-base font-bold border-2 flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed ${tileStyle} ${
+              className={`rune-tile-btn relative flex-1 min-w-0 max-w-[46px] h-11 sm:h-12 p-0 rounded-xs font-pixel text-xs sm:text-base font-bold border-2 flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed ${tileStyle} ${
                 tile.isScorched
                   ? 'border-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.6)] animate-pulse'
                   : ''
@@ -163,7 +163,7 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
             onClear();
           }}
           disabled={disabled}
-          className="pixel-btn flex-1 min-w-[82px] max-w-[120px] bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2.5 sm:py-3 px-2.5 rounded-xs font-pixel text-[11px] sm:text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
+          className="combat-action-btn pixel-btn flex-1 min-w-[82px] max-w-[120px] bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2.5 sm:py-3 px-2.5 rounded-xs font-pixel text-[11px] sm:text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
           title="Clear current guess"
         >
           <RotateCcw className="w-4 h-4 text-rose-400 shrink-0" />
@@ -177,7 +177,7 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
             onBackspace();
           }}
           disabled={disabled}
-          className="pixel-btn flex-1 min-w-[82px] max-w-[120px] bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2.5 sm:py-3 px-2.5 rounded-xs font-pixel text-[11px] sm:text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
+          className="combat-action-btn pixel-btn flex-1 min-w-[82px] max-w-[120px] bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2.5 sm:py-3 px-2.5 rounded-xs font-pixel text-[11px] sm:text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
           title="Remove last letter"
         >
           <Delete className="w-4 h-4 text-amber-400 shrink-0" />
@@ -192,7 +192,7 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
             }
           }}
           disabled={disabled || !canSubmit}
-          className={`pixel-btn flex-[1.5] min-w-[124px] max-w-[175px] py-2.5 sm:py-3 px-3.5 rounded-xs font-pixel text-xs sm:text-sm flex items-center justify-center gap-1.5 border transition-all cursor-pointer whitespace-nowrap ${
+          className={`combat-action-btn pixel-btn flex-[1.5] min-w-[124px] max-w-[175px] py-2.5 sm:py-3 px-3.5 rounded-xs font-pixel text-xs sm:text-sm flex items-center justify-center gap-1.5 border transition-all cursor-pointer whitespace-nowrap ${
             canSubmit
               ? 'bg-gradient-to-r from-emerald-600 to-amber-600 hover:from-emerald-500 hover:to-amber-500 text-white border-emerald-400 shadow-pixel animate-pulse'
               : 'bg-slate-900 border-slate-700 text-gray-500 cursor-not-allowed opacity-50'

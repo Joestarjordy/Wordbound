@@ -238,7 +238,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
             {GENDERS.map((gender) => {
               const info = KNIGHT_SKILLS[gender];
               const isSelected = selectedGender === gender;

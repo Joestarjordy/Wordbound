@@ -23,11 +23,12 @@ export const WordleGrid: React.FC<WordleGridProps> = ({
   onRemoveLetterAt,
 }) => {
   const rows = Array.from({ length: maxChances });
-  // Fit by height (4 rows) and by width (cols + badge), leaving generous room for touch rune tiles & buttons
-  const cellSize = `clamp(24px, min(4.9dvh, calc((100vw - 64px) / ${targetLength + 1} - 4px)), 44px)`;
 
   return (
-    <div className="flex flex-col items-center justify-center gap-1 sm:gap-1.5 my-auto select-none w-full">
+    <div
+      className="flex flex-col items-center justify-center gap-1 sm:gap-1.5 my-auto select-none w-full"
+      style={{ ['--word-cols' as string]: targetLength + 1 }}
+    >
       {rows.map((_, rowIndex) => {
         const isCurrent = rowIndex === currentRow;
         const isPast = rowIndex < currentRow;
@@ -101,12 +102,7 @@ export const WordleGrid: React.FC<WordleGridProps> = ({
                       onRemoveLetterAt(colIndex);
                     }
                   }}
-                  style={{
-                    width: cellSize,
-                    height: cellSize,
-                    fontSize: `calc(${cellSize} * 0.45)`,
-                  }}
-                  className={`flex items-center justify-center font-pixel font-bold border-2 transition-all duration-200 rounded-xs select-none relative ${bgStyle} ${flipAnim}`}
+                  className={`wordle-cell flex items-center justify-center font-pixel font-bold border-2 transition-all duration-200 rounded-xs select-none relative ${bgStyle} ${flipAnim}`}
                 >
                   {letter ? (
                     letter

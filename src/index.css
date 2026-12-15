@@ -603,3 +603,40 @@
   30% { opacity: 1; transform: translateX(-4px) scale(1.08) rotate(-8deg); }
   100% { opacity: 0; transform: translateX(-16px) scale(1.25) rotate(-18deg); }
 }
+
+/* --- Responsive Wordle Cell & Landscape Mobile Layout --- */
+.wordle-cell {
+  width: clamp(24px, min(4.9dvh, calc((100vw - 64px) / var(--word-cols, 6) - 4px)), 44px);
+  height: clamp(24px, min(4.9dvh, calc((100vw - 64px) / var(--word-cols, 6) - 4px)), 44px);
+  font-size: clamp(11px, min(2.2dvh, calc((100vw - 64px) / var(--word-cols, 6) * 0.44)), 20px);
+}
+
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
+  .game-landscape-main {
+    flex-direction: row !important;
+  }
+
+  .game-landscape-deck {
+    width: 50% !important;
+    max-width: 460px !important;
+    height: 100% !important;
+    max-height: none !important;
+    border-top-width: 0 !important;
+    border-left-width: 4px !important;
+  }
+
+  .wordle-cell {
+    width: clamp(26px, min(9.2dvh, calc((48vw - 54px) / var(--word-cols, 6) - 4px)), 40px);
+    height: clamp(26px, min(9.2dvh, calc((48vw - 54px) / var(--word-cols, 6) - 4px)), 40px);
+    font-size: clamp(11px, min(4dvh, calc((48vw - 54px) / var(--word-cols, 6) * 0.44)), 18px);
+  }
+
+  .rune-tile-btn {
+    height: 2.25rem !important;
+  }
+
+  .combat-action-btn {
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+  }
+}

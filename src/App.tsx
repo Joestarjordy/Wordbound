@@ -54,7 +54,7 @@ import { StoryCutsceneModal } from './components/modals/StoryCutsceneModal';
 import { IntroScreen } from './components/layout/IntroScreen';
 import { MainMenu } from './components/layout/MainMenu';
 import { CharacterSelectScreen } from './components/layout/CharacterSelectScreen';
-import { Maximize } from 'lucide-react';
+import { Maximize, RotateCw } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [screen, setScreen] = useState<'intro' | 'menu' | 'character-select' | 'game'>('intro');
@@ -99,8 +99,10 @@ export const App: React.FC = () => {
   const [explorationProgress, setExplorationProgress] = useState(0);
   const [inCombat, setInCombat] = useState(false);
 
-  // --- Fullscreen State & Auto Fullscreen ---
+  // --- Fullscreen & Mobile Landscape Orientation State ---
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isMobilePortrait, setIsMobilePortrait] = useState(false);
+  const [dismissedPortraitPrompt, setDismissedPortraitPrompt] = useState(false);
 
   // --- Enhanced Animation States ---
   const [knightState, setKnightState] = useState<KnightAnimState>('walk');
@@ -152,7 +154,34 @@ export const App: React.FC = () => {
     soundEngine.sfxMuted = sfxMuted;
   }, [bgmMuted, sfxMuted]);
 
-  // Request fullscreen helper (must be called directly from a user gesture when possible)
+  const lockLandscapeOrientation = useCallback(() => {
+    const orient = window.screen?.orientation as
+      | (ScreenOrientation & { lock?: (orientation: string) => Promise<void> })
+      | undefined;
+    if (orient?.lock) {
+      orient.lock('landscape').catch(() => {});
+    }
+  }, []);
+
+  // Track mobile portrait orientation so phones automatically get landscape prompt & lock
+  useEffect(() => {
+    const checkMobilePortrait = () => {
+      const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+      const portrait = window.innerHeight > window.innerWidth && window.innerWidth < 768;
+      setIsMobilePortrait(isCoarsePointer && portrait);
+    };
+
+    checkMobilePortrait();
+    window.addEventListener('resize', checkMobilePortrait);
+    window.addEventListener('orientationchange', checkMobilePortrait);
+
+    return () => {
+      window.removeEventListener('resize', checkMobilePortrait);
+      window.removeEventListener('orientationchange', checkMobilePortrait);
+    };
+  }, []);
+
+  // Request fullscreen + lock landscape orientation (must be triggered from user gesture when possible)
   const enterFullscreen = useCallback(() => {
     const doc = document as Document & { webkitFullscreenElement?: Element | null };
     if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
@@ -161,18 +190,30 @@ export const App: React.FC = () => {
         msRequestFullscreen?: () => Promise<void>;
       };
       if (docEl.requestFullscreen) {
-        docEl.requestFullscreen().catch(() => {});
+        docEl
+          .requestFullscreen()
+          .then(() => {
+            lockLandscapeOrientation();
+          })
+          .catch(() => {});
       } else if (docEl.webkitRequestFullscreen) {
         docEl.webkitRequestFullscreen();
+        lockLandscapeOrientation();
       }
+    } else {
+      lockLandscapeOrientation();
     }
-  }, []);
+  }, [lockLandscapeOrientation]);
 
   // Track fullscreen state across all screens
   useEffect(() => {
     const onFsChange = () => {
       const doc = document as Document & { webkitFullscreenElement?: Element | null };
-      setIsFullscreen(Boolean(doc.fullscreenElement || doc.webkitFullscreenElement));
+      const fsActive = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+      setIsFullscreen(fsActive);
+      if (fsActive) {
+        lockLandscapeOrientation();
+      }
     };
 
     onFsChange();
@@ -183,7 +224,24 @@ export const App: React.FC = () => {
       document.removeEventListener('fullscreenchange', onFsChange);
       document.removeEventListener('webkitfullscreenchange', onFsChange);
     };
-  }, []);
+  }, [lockLandscapeOrientation]);
+
+  // Attempt fullscreen + landscape lock on first mobile touch even on menus
+  useEffect(() => {
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    if (!isCoarsePointer) return;
+
+    lockLandscapeOrientation();
+
+    const handleFirstMobileTap = () => {
+      enterFullscreen();
+    };
+
+    window.addEventListener('touchstart', handleFirstMobileTap, { once: true });
+    return () => {
+      window.removeEventListener('touchstart', handleFirstMobileTap);
+    };
+  }, [enterFullscreen, lockLandscapeOrientation]);
 
   // Fallback fullscreen attempt when entering the game screen if not already fullscreen
   useEffect(() => {
@@ -211,6 +269,10 @@ export const App: React.FC = () => {
       enterFullscreen();
       setIsFullscreen(true);
     } else {
+      const orient = window.screen?.orientation as
+        | (ScreenOrientation & { unlock?: () => void })
+        | undefined;
+      orient?.unlock?.();
       if (document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       }
@@ -1407,10 +1469,10 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Main Full-Screen Layout: Top Game World + Dedicated Bottom Battle Deck */}
-      <main className="flex-1 w-full flex flex-col justify-between overflow-hidden min-h-0">
-        {/* TOP PART: Expansive Full-Screen Pixel World */}
-        <div className="w-full flex-1 min-h-0 relative overflow-hidden bg-black flex flex-col">
+      {/* 2. Main Full-Screen Layout: Top Game World + Bottom Battle Deck (Side-by-Side on Phone Landscape) */}
+      <main className="game-landscape-main flex-1 w-full flex flex-col justify-between overflow-hidden min-h-0">
+        {/* TOP / LEFT PART: Expansive Pixel World */}
+        <div className="w-full flex-1 min-h-0 min-w-0 relative overflow-hidden bg-black flex flex-col">
           <PixelScene
             gameMode={gameMode}
             stage={activeStage}
@@ -1433,8 +1495,8 @@ export const App: React.FC = () => {
           />
         </div>
 
-        {/* BOTTOM PART: Dedicated space for the Wordle boxes content & controls */}
-        <section className="w-full shrink-0 border-t-4 border-[#3b385e] bg-[#121020] shadow-[0_-10px_25px_rgba(0,0,0,0.85)] z-20 flex flex-col justify-between overflow-x-hidden overflow-y-auto p-2 sm:p-2.5 h-[58dvh] sm:h-[50dvh] md:h-[46dvh] max-h-[490px]">
+        {/* BOTTOM / RIGHT PART: Dedicated space for the Wordle boxes content & controls */}
+        <section className="game-landscape-deck w-full shrink-0 border-t-4 border-[#3b385e] bg-[#121020] shadow-[0_-10px_25px_rgba(0,0,0,0.85)] z-20 flex flex-col justify-between overflow-x-hidden overflow-y-auto p-2 sm:p-2.5 h-[58dvh] sm:h-[50dvh] md:h-[46dvh] max-h-[490px]">
           {inCombat && combatState ? (
             <CombatOverlay
               combatState={combatState}
@@ -1526,6 +1588,45 @@ export const App: React.FC = () => {
         onResetSave={handleResetSave}
       />
     </div>
+      )}
+
+      {/* Mobile Portrait Guidance Prompt (automatically triggers landscape lock when tapped on supported phones) */}
+      {isMobilePortrait && !dismissedPortraitPrompt && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#0b0a14]/95 backdrop-blur-md animate-[fadeIn_0.2s_ease-out]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Rotate device to landscape"
+        >
+          <div className="w-full max-w-sm bg-[#141224] border-4 border-amber-400/80 rounded-lg p-5 text-center pixel-border-gold shadow-[0_0_30px_rgba(251,191,36,0.3)]">
+            <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-amber-500/15 border-2 border-amber-400 flex items-center justify-center text-amber-300">
+              <RotateCw className="w-7 h-7 animate-spin" style={{ animationDuration: '4s' }} />
+            </div>
+            <h2 className="font-pixel text-xs sm:text-sm text-amber-300 mb-2">
+              LANDSCAPE MODE
+            </h2>
+            <p className="font-silkscreen text-xs text-gray-200 leading-relaxed mb-4">
+              Rotate your phone horizontally (or tap below) to play Wordbound in full PC-style landscape layout!
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playKeyClick();
+                enterFullscreen();
+              }}
+              className="w-full pixel-btn bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-black border-2 border-amber-200 py-2.5 px-4 rounded font-pixel text-[10px] shadow-pixel-gold cursor-pointer mb-2.5"
+            >
+              ENTER LANDSCAPE FULLSCREEN
+            </button>
+            <button
+              type="button"
+              onClick={() => setDismissedPortraitPrompt(true)}
+              className="text-[10px] font-silkscreen text-gray-400 hover:text-gray-200 underline cursor-pointer"
+            >
+              Continue in portrait anyway
+            </button>
+          </div>
+        </div>
       )}
     </>
   );
