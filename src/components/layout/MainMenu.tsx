@@ -104,10 +104,10 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 </span>
               </div>
               <p className="font-silkscreen text-[10px] sm:text-[11px] text-sky-100/90 leading-snug">
-                Vocabulary Survival: No stages—pick Easy, Medium, or Hard and crack endless words to survive as long as you can!
+                Vocabulary Survival: Anytime you enter a wave, the word level (Easy, Medium, Hard) and realm change randomly!
               </p>
               <div className="mt-2 text-[9px] font-pixel text-cyan-300 flex items-center justify-between">
-                <span>ALL 3 VOCAB LEVELS OPEN</span>
+                <span>RANDOM LEVEL EVERY ENTRY</span>
                 <span className="text-sky-200">SURVIVE →</span>
               </div>
             </button>

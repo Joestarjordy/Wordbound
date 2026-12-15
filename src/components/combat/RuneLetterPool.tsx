@@ -70,7 +70,7 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
   const letterSeenCount: Record<string, number> = {};
 
   return (
-    <div className="w-full max-w-lg mx-auto flex flex-col items-center gap-1 sm:gap-1.5 select-none px-1">
+    <div className="w-full max-w-xl mx-auto flex flex-col items-center gap-1.5 select-none px-0.5 sm:px-1">
       {/* Header */}
       <div className="hidden sm:flex w-full items-center justify-center text-[9px] sm:text-[10px] text-gray-400 font-pixel">
         <span className="text-amber-400/90 flex items-center gap-1">
@@ -79,8 +79,8 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
         </span>
       </div>
 
-      {/* Clickable Letter Boxes (Larger touch-friendly tiles, wrapping neatly on narrow phones) */}
-      <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 w-full max-w-lg mx-auto px-0.5">
+      {/* Clickable Letter Boxes (Aligned strictly in 1 single horizontal row, centered, no wrap) */}
+      <div className="flex flex-nowrap items-center justify-center gap-1 sm:gap-1.5 w-full max-w-xl mx-auto px-0.5">
         {letterPool.map((tile, idx) => {
           const char = tile.letter;
           letterSeenCount[char] = (letterSeenCount[char] || 0) + 1;
@@ -122,7 +122,7 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
               type="button"
               disabled={disabled}
               onClick={() => handleLetterClick(tile)}
-              className={`relative min-w-[38px] sm:min-w-[42px] h-10 sm:h-11 px-1 rounded-xs font-pixel text-sm sm:text-base font-bold border-2 flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed ${tileStyle} ${
+              className={`relative flex-1 min-w-0 max-w-[46px] h-11 sm:h-12 p-0 rounded-xs font-pixel text-xs sm:text-base font-bold border-2 flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed ${tileStyle} ${
                 tile.isScorched
                   ? 'border-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.6)] animate-pulse'
                   : ''

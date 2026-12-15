@@ -72,7 +72,7 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
   }, [disabled, status, onChar, onEnter, onBackspace, onClear]);
 
   return (
-    <div className="w-full h-full max-w-lg mx-auto flex flex-col justify-between items-center select-none animate-[popIn_0.3s_cubic-bezier(0.16,1,0.3,1)] overflow-hidden px-1">
+    <div className="w-full h-full max-w-xl mx-auto flex flex-col justify-between items-center select-none animate-[popIn_0.3s_cubic-bezier(0.16,1,0.3,1)] overflow-hidden px-1">
       {/* 1. Header Strip: Chances Left + Target Length (Centered) */}
       <div className="w-full shrink-0 flex flex-col items-center gap-1">
         <div className="w-full flex items-center justify-between sm:justify-center sm:gap-6 px-3 py-1 bg-black/60 rounded border border-slate-800 text-[9px] sm:text-[10px] font-pixel text-gray-300">

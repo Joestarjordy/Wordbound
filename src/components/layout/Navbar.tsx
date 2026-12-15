@@ -19,6 +19,7 @@ import { soundEngine } from '../../utils/sound';
 interface NavbarProps {
   profile: PlayerProfile;
   gameMode: GameMode;
+  activeDifficulty?: DifficultyLevel;
   onReturnToMenu: () => void;
   onOpenCodex: () => void;
   onOpenStageSelect: () => void;
@@ -34,6 +35,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   profile,
   gameMode,
+  activeDifficulty,
   onReturnToMenu,
   onOpenCodex,
   onOpenStageSelect,
@@ -53,7 +55,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     hard: { text: 'HARD', style: 'bg-rose-950 text-rose-300 border-rose-500' },
   };
 
-  const badge = diffBadges[profile.currentDifficulty];
+  const badge = diffBadges[activeDifficulty ?? profile.currentDifficulty];
   const knightSkill = KNIGHT_SKILLS[profile.gender];
   const isFireKnight = knightSkill.magicType === 'fire';
 

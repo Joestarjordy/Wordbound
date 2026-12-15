@@ -34,7 +34,12 @@ import {
   getCampaignStoryChapter,
   getLatestStoryChapterForStage,
 } from './data/campaignStory';
-import { generateEndlessEnemy, getEndlessBackdropStage } from './data/endless';
+import {
+  generateEndlessEnemy,
+  getEndlessBackdropStage,
+  pickRandomEndlessDifficulty,
+  pickRandomEndlessThemeIndex,
+} from './data/endless';
 import { soundEngine } from './utils/sound';
 import { Navbar } from './components/layout/Navbar';
 import { PixelScene } from './components/pixel/PixelScene';
@@ -67,17 +72,24 @@ export const App: React.FC = () => {
 
   const [currentEncounterIndex, setCurrentEncounterIndex] = useState(0);
   const [endlessWave, setEndlessWave] = useState(1);
+  const [endlessWaveDifficulty, setEndlessWaveDifficulty] = useState<DifficultyLevel>(() =>
+    pickRandomEndlessDifficulty()
+  );
+  const [endlessThemeIndex, setEndlessThemeIndex] = useState<number>(() =>
+    pickRandomEndlessThemeIndex()
+  );
   const [endlessKnightHp, setEndlessKnightHp] = useState(200);
   const [endlessEnemy, setEndlessEnemy] = useState<Enemy>(() =>
-    generateEndlessEnemy(1, profile.currentDifficulty)
+    generateEndlessEnemy(1, endlessWaveDifficulty)
   );
   const [lastEndlessHeal, setLastEndlessHeal] = useState(0);
   const [justCompletedCampaignTier, setJustCompletedCampaignTier] = useState(false);
 
-  const activeStage: Stage =
-    gameMode === 'endless'
-      ? getEndlessBackdropStage(endlessWave, currentDiff, endlessEnemy)
-      : currentCampaignStage;
+  const highestEndlessWave = Math.max(
+    profile.endlessBestWave.easy || 0,
+    profile.endlessBestWave.medium || 0,
+    profile.endlessBestWave.hard || 0
+  );
 
   const upcomingEnemy: Enemy =
     gameMode === 'endless'
@@ -104,6 +116,23 @@ export const App: React.FC = () => {
   const [combatState, setCombatState] = useState<CombatState | null>(null);
   const combatStateRef = useRef<CombatState | null>(null);
   combatStateRef.current = combatState;
+
+  const activeGameplayDifficulty: DifficultyLevel =
+    inCombat && combatState
+      ? combatState.targetEntry.difficulty
+      : gameMode === 'endless'
+      ? endlessWaveDifficulty
+      : currentDiff;
+
+  const activeStage: Stage =
+    gameMode === 'endless'
+      ? getEndlessBackdropStage(
+          endlessWave,
+          activeGameplayDifficulty,
+          endlessEnemy,
+          endlessThemeIndex
+        )
+      : currentCampaignStage;
 
   // --- Modals State ---
   const [isVictoryOpen, setIsVictoryOpen] = useState(false);
@@ -226,9 +255,11 @@ export const App: React.FC = () => {
         ...Object.keys(profile.codex),
         ...encounteredWordsRef.current,
       ]);
+      const activeDifficulty =
+        gameMode === 'endless' ? endlessWaveDifficulty : profile.currentDifficulty;
       const targetWord =
         forcedWord ||
-        getRandomWord(profile.currentDifficulty, undefined, solvedWords);
+        getRandomWord(activeDifficulty, undefined, solvedWords);
       encounteredWordsRef.current.add(targetWord.word);
 
       const targetLetters = new Set(targetWord.word.toUpperCase().split(''));
@@ -307,6 +338,7 @@ export const App: React.FC = () => {
       clearCombatTimers,
       endlessKnightHp,
       endlessWave,
+      endlessWaveDifficulty,
       gameMode,
       profile.codex,
       profile.currentDifficulty,
@@ -925,9 +957,19 @@ export const App: React.FC = () => {
 
     if (gameMode === 'endless') {
       const nextWave = endlessWave + 1;
+      const nextDiff = pickRandomEndlessDifficulty();
+      const nextThemeIdx = pickRandomEndlessThemeIndex(endlessThemeIndex);
       setEndlessWave(nextWave);
-      setEndlessEnemy(generateEndlessEnemy(nextWave, currentDiff, endlessEnemy.spriteType));
-      spawnFloatingText(`SURVIVED! APPROACHING WAVE ${nextWave}`, '#38bdf8', true);
+      setEndlessWaveDifficulty(nextDiff);
+      setEndlessThemeIndex(nextThemeIdx);
+      setEndlessEnemy(generateEndlessEnemy(nextWave, nextDiff, endlessEnemy.spriteType));
+      const diffColor =
+        nextDiff === 'hard' ? '#fb7185' : nextDiff === 'medium' ? '#38bdf8' : '#34d399';
+      spawnFloatingText(
+        `WAVE ${nextWave} · RANDOM LEVEL: ${nextDiff.toUpperCase()}!`,
+        diffColor,
+        true
+      );
       return;
     }
 
@@ -981,7 +1023,9 @@ export const App: React.FC = () => {
     currentEncounterIndex,
     currentStageId,
     endlessEnemy.spriteType,
+    endlessThemeIndex,
     endlessWave,
+    endlessWaveDifficulty,
     gameMode,
     justCompletedCampaignTier,
     profile.gender,
@@ -1000,22 +1044,27 @@ export const App: React.FC = () => {
       ...Object.keys(profile.codex),
       ...encounteredWordsRef.current,
     ]);
+
+    if (gameMode === 'endless') {
+      const freshDiff = pickRandomEndlessDifficulty();
+      const freshThemeIdx = pickRandomEndlessThemeIndex(endlessThemeIndex);
+      const freshWord = getRandomWord(freshDiff, combatState?.targetWord, usedWords);
+      const freshEnemy = generateEndlessEnemy(1, freshDiff);
+      setEndlessWave(1);
+      setEndlessWaveDifficulty(freshDiff);
+      setEndlessThemeIndex(freshThemeIdx);
+      setEndlessKnightHp(200);
+      setEndlessEnemy(freshEnemy);
+      setLastEndlessHeal(0);
+      startCombat(freshEnemy, freshWord, 200);
+      return;
+    }
+
     const newWord = getRandomWord(
       profile.currentDifficulty,
       combatState?.targetWord,
       usedWords
     );
-
-    if (gameMode === 'endless') {
-      const freshEnemy = generateEndlessEnemy(1, profile.currentDifficulty);
-      setEndlessWave(1);
-      setEndlessKnightHp(200);
-      setEndlessEnemy(freshEnemy);
-      setLastEndlessHeal(0);
-      startCombat(freshEnemy, newWord, 200);
-      return;
-    }
-
     setCurrentEncounterIndex(0);
     const firstEnemy = currentCampaignStage.encounters[0];
     startCombat(firstEnemy, newWord, 200);
@@ -1023,6 +1072,8 @@ export const App: React.FC = () => {
     clearCombatTimers,
     combatState?.targetWord,
     currentCampaignStage,
+    endlessThemeIndex,
+    endlessWaveDifficulty,
     gameMode,
     profile.codex,
     profile.currentDifficulty,
@@ -1071,7 +1122,7 @@ export const App: React.FC = () => {
     [clearCombatTimers, profile, spawnFloatingText]
   );
 
-  // --- Endless Mode Difficulty Selection ---
+  // --- Endless Mode Selection (Randomized Wave 1 & Every Wave After) ---
   const handleSelectEndlessDifficulty = useCallback(
     (diff: DifficultyLevel) => {
       clearCombatTimers();
@@ -1081,9 +1132,13 @@ export const App: React.FC = () => {
       setCombatState(null);
       setIsVictoryOpen(false);
       setIsDefeatOpen(false);
+      const startDiff = pickRandomEndlessDifficulty();
+      const startThemeIdx = pickRandomEndlessThemeIndex();
       setEndlessWave(1);
+      setEndlessWaveDifficulty(startDiff);
+      setEndlessThemeIndex(startThemeIdx);
       setEndlessKnightHp(200);
-      setEndlessEnemy(generateEndlessEnemy(1, diff));
+      setEndlessEnemy(generateEndlessEnemy(1, startDiff));
       setLastEndlessHeal(0);
       setExplorationProgress(0);
       setKnightState('walk');
@@ -1095,7 +1150,11 @@ export const App: React.FC = () => {
         return updated;
       });
 
-      spawnFloatingText(`ENDLESS SURVIVAL: ${diff.toUpperCase()}!`, '#38bdf8', true);
+      spawnFloatingText(
+        `ENDLESS SURVIVAL: WAVE 1 · ${startDiff.toUpperCase()}!`,
+        '#38bdf8',
+        true
+      );
     },
     [clearCombatTimers, spawnFloatingText]
   );
@@ -1122,10 +1181,14 @@ export const App: React.FC = () => {
     setEnemyState('idle');
 
     if (gameMode === 'endless') {
+      const startDiff = pickRandomEndlessDifficulty();
+      const startThemeIdx = pickRandomEndlessThemeIndex();
       setActiveStoryChapter(null);
       setEndlessWave(1);
+      setEndlessWaveDifficulty(startDiff);
+      setEndlessThemeIndex(startThemeIdx);
       setEndlessKnightHp(200);
-      setEndlessEnemy(generateEndlessEnemy(1, profile.currentDifficulty));
+      setEndlessEnemy(generateEndlessEnemy(1, startDiff));
       setLastEndlessHeal(0);
     } else {
       // Ensure Campaign stays on an unlocked difficulty
@@ -1191,11 +1254,15 @@ export const App: React.FC = () => {
     localStorage.clear();
     encounteredWordsRef.current.clear();
     const fresh = loadProfile();
+    const freshDiff = pickRandomEndlessDifficulty();
+    const freshThemeIdx = pickRandomEndlessThemeIndex();
     setProfile(fresh);
     setCurrentEncounterIndex(0);
     setEndlessWave(1);
+    setEndlessWaveDifficulty(freshDiff);
+    setEndlessThemeIndex(freshThemeIdx);
     setEndlessKnightHp(200);
-    setEndlessEnemy(generateEndlessEnemy(1, fresh.currentDifficulty));
+    setEndlessEnemy(generateEndlessEnemy(1, freshDiff));
     setLastEndlessHeal(0);
     setJustCompletedCampaignTier(false);
     setActiveStoryChapter(null);
@@ -1271,7 +1338,7 @@ export const App: React.FC = () => {
           selectedDifficulty={profile.currentDifficulty}
           unlockedDifficulties={profile.unlockedDifficulties}
           campaignProgressLabel={`STAGE ${currentStageId}/${CAMPAIGN_TOTAL_STAGES} · ${(profile.campaignCompletedStages[currentDiff] || []).length}/${CAMPAIGN_TOTAL_STAGES} BOSSES`}
-          endlessBestWave={profile.endlessBestWave[currentDiff] || 0}
+          endlessBestWave={highestEndlessWave}
           onSelectGender={handleChangeGender}
           onSelectDifficulty={handleSelectDifficultyOnly}
           onConfirm={handleConfirmCharacterSelect}
@@ -1316,6 +1383,7 @@ export const App: React.FC = () => {
       <Navbar
         profile={profile}
         gameMode={gameMode}
+        activeDifficulty={activeGameplayDifficulty}
         onReturnToMenu={handleReturnToMenu}
         onOpenCodex={() => setIsCodexOpen(true)}
         onOpenStageSelect={() => setIsStageSelectOpen(true)}
@@ -1349,7 +1417,7 @@ export const App: React.FC = () => {
             currentEncounterIndex={currentEncounterIndex}
             totalEncounters={activeStage.encounters.length}
             endlessWave={endlessWave}
-            endlessBestWave={profile.endlessBestWave[currentDiff] || 0}
+            endlessBestWave={highestEndlessWave}
             inCombat={inCombat}
             knightGender={profile.gender}
             knightState={knightState}
@@ -1386,7 +1454,7 @@ export const App: React.FC = () => {
               currentEncounterIndex={currentEncounterIndex}
               totalEncounters={activeStage.encounters.length}
               endlessWave={endlessWave}
-              endlessBestWave={profile.endlessBestWave[currentDiff] || 0}
+              endlessBestWave={highestEndlessWave}
               knightHp={gameMode === 'endless' ? endlessKnightHp : 200}
               explorationProgress={explorationProgress}
               onOpenCodex={() => setIsCodexOpen(true)}
@@ -1428,7 +1496,7 @@ export const App: React.FC = () => {
           isOpen={isDefeatOpen}
           gameMode={gameMode}
           endlessWave={endlessWave}
-          endlessBestWave={profile.endlessBestWave[currentDiff] || 0}
+          endlessBestWave={highestEndlessWave}
           targetWord={combatState.targetEntry}
           onRetry={handleDefeatRetry}
           onOpenCodex={() => setIsCodexOpen(true)}

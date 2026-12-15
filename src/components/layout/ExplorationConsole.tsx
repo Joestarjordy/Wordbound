@@ -84,6 +84,11 @@ export const ExplorationConsole: React.FC<ExplorationConsoleProps> = ({
                 : '⚔️ ENEMY INCOMING'}
             </span>
           </div>
+          {isEndless && (
+            <p className="text-[9px] text-cyan-300/90 font-silkscreen mt-1 truncate" title={stage.name}>
+              {stage.name}
+            </p>
+          )}
           {!isEndless && (stage.storyBeat || onOpenStory) && (
             <div className="flex items-center justify-between gap-2 mt-1">
               {stage.storyBeat && (

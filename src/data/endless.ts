@@ -78,12 +78,28 @@ const ENDLESS_THEMES: EndlessRealmTheme[] = [
 
 const COMMON_LIST = Object.values(COMMON_ENEMIES);
 const BOSS_LIST = Object.values(BOSS_ENEMIES);
+const ENDLESS_DIFFICULTIES: readonly DifficultyLevel[] = ['easy', 'medium', 'hard'];
 
 const ENDLESS_TIER_PREFIXES: Record<DifficultyLevel, string[]> = {
   easy: ['Wandering', 'Nimble', 'Wild', 'Restless'],
   medium: ['Seasoned', 'Runic', 'Fierce', 'Arcane'],
   hard: ['Abyssal', 'Apex', 'Mythic', 'Eternal'],
 };
+
+/** Randomly picks the next survival wave difficulty among Easy, Medium, and Hard */
+export function pickRandomEndlessDifficulty(): DifficultyLevel {
+  return ENDLESS_DIFFICULTIES[Math.floor(Math.random() * ENDLESS_DIFFICULTIES.length)];
+}
+
+/** Randomly picks a realm backdrop index for the next survival wave, avoiding the previous biome */
+export function pickRandomEndlessThemeIndex(previousIndex?: number): number {
+  const indices = ENDLESS_THEMES.map((_, idx) => idx);
+  const candidates =
+    typeof previousIndex === 'number' && indices.length > 1
+      ? indices.filter((idx) => idx !== previousIndex)
+      : indices;
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
 
 export function generateEndlessEnemy(
   wave: number,
@@ -104,8 +120,8 @@ export function generateEndlessEnemy(
 
   const prefixes = ENDLESS_TIER_PREFIXES[difficulty];
   const prefix =
-    !isBossWave && wave >= 6
-      ? `${prefixes[wave % prefixes.length]} `
+    !isBossWave && wave >= 2
+      ? `${prefixes[Math.floor(Math.random() * prefixes.length)]} `
       : '';
 
   return {
@@ -120,14 +136,18 @@ export function generateEndlessEnemy(
 export function getEndlessBackdropStage(
   wave: number,
   difficulty: DifficultyLevel,
-  activeEnemy: Enemy
+  activeEnemy: Enemy,
+  themeIndex?: number
 ): Stage {
-  const themeIdx = Math.floor((Math.max(1, wave) - 1) / 3) % ENDLESS_THEMES.length;
-  const theme = ENDLESS_THEMES[themeIdx];
+  const safeIdx =
+    typeof themeIndex === 'number' && themeIndex >= 0 && themeIndex < ENDLESS_THEMES.length
+      ? themeIndex
+      : Math.floor(Math.random() * ENDLESS_THEMES.length);
+  const theme = ENDLESS_THEMES[safeIdx];
 
   return {
     id: wave,
-    name: `${theme.name} (${difficulty.toUpperCase()})`,
+    name: `${theme.name} · ${difficulty.toUpperCase()}`,
     biome: theme.biome,
     description: theme.description,
     bgColors: theme.bgColors,

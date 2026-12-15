@@ -358,56 +358,57 @@ export const StageSelectModal: React.FC<StageSelectModalProps> = ({
             </div>
           </>
         ) : (
-          /* Endless Survival Mode Difficulty Picker (No Stages) */
+          /* Endless Survival Mode (Randomized Levels & Realms Anytime) */
           <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
-            <div className="rounded-lg border border-cyan-500/40 bg-sky-950/30 p-3 text-xs text-sky-100">
-              <div className="font-pixel text-[10px] text-cyan-300 mb-1 flex items-center gap-1.5">
-                <InfinityIcon className="w-4 h-4" />
-                ENDLESS VOCABULARY SURVIVAL — NO STAGES
+            <div className="rounded-lg border border-cyan-500/40 bg-sky-950/30 p-3.5 text-xs text-sky-100">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <div className="font-pixel text-[10px] sm:text-xs text-cyan-300 flex items-center gap-1.5">
+                  <InfinityIcon className="w-4 h-4" />
+                  ENDLESS SURVIVAL — RANDOMIZED LEVELS
+                </div>
+                <span className="font-pixel text-[9px] px-2 py-0.5 rounded bg-black/50 border border-amber-400/50 text-amber-300">
+                  BEST WAVE: {Math.max(
+                    profile.endlessBestWave.easy || 0,
+                    profile.endlessBestWave.medium || 0,
+                    profile.endlessBestWave.hard || 0
+                  )}
+                </span>
               </div>
-              <p className="text-[11px] text-gray-300 font-silkscreen">
-                Battle infinite waves of random monsters (with Boss waves every 5 rounds). Your HP carries across waves—crack words cleanly to restore HP (+30 HP, or +60 HP on a 1st-try Elemental Finisher) and sharpen your vocabulary!
+              <p className="text-[11px] text-gray-300 font-silkscreen leading-relaxed mb-3">
+                Battle infinite waves of random monsters (with Boss waves every 5 rounds). Anytime you enter a wave, word difficulty (Easy, Medium, or Hard) and the realm stage are randomly rolled! Crack words to heal (+30 HP, or +60 HP on a 1st-try Elemental Finisher).
               </p>
+
+              <button
+                type="button"
+                onClick={() => handleSelectEndlessTier(currentDiff)}
+                className="w-full pixel-btn bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white border border-cyan-300 py-2.5 px-4 rounded font-pixel text-[10px] sm:text-xs flex items-center justify-center gap-2 shadow-pixel cursor-pointer"
+              >
+                <InfinityIcon className="w-4 h-4" />
+                <span>{gameMode === 'endless' ? 'ROLL NEW RANDOM ENDLESS RUN' : 'PLAY ENDLESS SURVIVAL'}</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
               {(['easy', 'medium', 'hard'] as const).map((tier) => {
                 const meta = tierMetaMap[tier];
-                const bestWave = profile.endlessBestWave[tier] || 0;
-                const isActive = gameMode === 'endless' && currentDiff === tier;
-
                 return (
-                  <button
+                  <div
                     key={tier}
-                    type="button"
-                    onClick={() => handleSelectEndlessTier(tier)}
-                    className={`text-left rounded-lg border-2 p-4 flex flex-col justify-between transition-all cursor-pointer ${
-                      isActive
-                        ? 'border-cyan-400 bg-sky-950/45 shadow-[0_0_16px_rgba(56,189,248,0.3)]'
-                        : `${meta.color} hover:brightness-110`
-                    }`}
+                    className={`rounded-lg border p-3 flex flex-col justify-between opacity-90 ${meta.color}`}
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="font-pixel text-sm font-bold">{meta.label}</span>
-                        {isActive && (
-                          <span className="bg-cyan-400 text-black font-pixel text-[8px] px-1.5 py-0.5 rounded font-bold">
-                            ACTIVE
-                          </span>
-                        )}
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="font-pixel text-xs font-bold">{meta.label} POOL</span>
+                        <span className="font-pixel text-[8px] px-1.5 py-0.5 rounded bg-black/40 text-gray-300 border border-slate-600">
+                          RANDOM CHANCE
+                        </span>
                       </div>
-                      <p className="text-[11px] text-gray-300 leading-relaxed mb-3">
+                      <p className="text-[10px] text-gray-300 leading-relaxed">
                         {meta.desc}
                       </p>
                     </div>
-
-                    <div className="pt-2 border-t border-slate-700/80 flex items-center justify-between text-[10px] font-pixel">
-                      <span className="text-amber-300">BEST: WAVE {bestWave}</span>
-                      <span className="text-cyan-300 flex items-center">
-                        PLAY <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
-                      </span>
-                    </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>

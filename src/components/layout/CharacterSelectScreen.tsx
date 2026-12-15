@@ -162,61 +162,71 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
               <span className="font-pixel text-[8px] px-2 py-0.5 rounded bg-black/50 text-gray-200 border border-slate-600">
                 {isCampaign
                   ? campaignProgressLabel
-                  : `BEST WAVE (${selectedDifficulty.toUpperCase()}): ${endlessBestWave}`}
+                  : `BEST SURVIVAL WAVE: ${endlessBestWave}`}
               </span>
             </div>
             <p className="font-silkscreen text-[10px] sm:text-[11px] text-gray-300 leading-snug">
               {isCampaign
                 ? `Archon Vexalor shattered the Grand Lexicon! Journey through all ${CAMPAIGN_TOTAL_STAGES} stages, free the corrupted guardians, and save the world from darkness.`
-                : 'No stage limits—crack words continuously to heal, build streaks, and survive infinite waves!'}
+                : 'Anytime you enter a stage or advance to a new wave, the vocabulary level (Easy, Medium, or Hard) and realm are randomized!'}
             </p>
           </div>
 
-          {/* Vocabulary Level Picker */}
-          <div className="mb-4">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="font-pixel text-[9px] text-gray-400">
-                {isCampaign ? 'CAMPAIGN REALM LEVEL' : 'ENDLESS VOCABULARY LEVEL'}
-              </span>
-              <span className="font-silkscreen text-[10px] text-gray-400">
-                {isCampaign ? '20 Stages per Level' : 'All Levels Open for Practice'}
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {DIFFICULTIES.map((d) => {
-                const isLocked =
-                  isCampaign && !unlockedDifficulties.includes(d.id);
-                const isSelected = selectedDifficulty === d.id;
+          {/* Vocabulary Level Picker (Campaign only — Endless randomizes every wave anytime entered) */}
+          {isCampaign ? (
+            <div className="mb-4">
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="font-pixel text-[9px] text-gray-400">
+                  CAMPAIGN REALM LEVEL
+                </span>
+                <span className="font-silkscreen text-[10px] text-gray-400">
+                  20 Stages per Level
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {DIFFICULTIES.map((d) => {
+                  const isLocked = !unlockedDifficulties.includes(d.id);
+                  const isSelected = selectedDifficulty === d.id;
 
-                return (
-                  <button
-                    key={d.id}
-                    type="button"
-                    disabled={isLocked}
-                    onClick={() => {
-                      soundEngine.playKeyClick();
-                      onSelectDifficulty(d.id);
-                    }}
-                    className={`p-2 rounded border text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
-                      isLocked
-                        ? 'bg-slate-900/50 border-slate-800 text-gray-500 cursor-not-allowed'
-                        : isSelected
-                        ? `${d.activeClass} cursor-pointer shadow-sm`
-                        : 'bg-slate-900/80 border-slate-700 text-gray-300 hover:border-slate-500 cursor-pointer'
-                    }`}
-                  >
-                    <div className="font-pixel text-[9px] sm:text-[10px] flex items-center justify-center gap-1">
-                      {isLocked && <Lock className="w-3 h-3 text-amber-400" />}
-                      <span>{d.label}</span>
-                    </div>
-                    <div className="font-silkscreen text-[9px] opacity-80 mt-0.5">
-                      {isLocked ? `${DIFFICULTY_THRESHOLDS[d.id]} PTS` : d.sub}
-                    </div>
-                  </button>
-                );
-              })}
+                  return (
+                    <button
+                      key={d.id}
+                      type="button"
+                      disabled={isLocked}
+                      onClick={() => {
+                        soundEngine.playKeyClick();
+                        onSelectDifficulty(d.id);
+                      }}
+                      className={`p-2 rounded border text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
+                        isLocked
+                          ? 'bg-slate-900/50 border-slate-800 text-gray-500 cursor-not-allowed'
+                          : isSelected
+                          ? `${d.activeClass} cursor-pointer shadow-sm`
+                          : 'bg-slate-900/80 border-slate-700 text-gray-300 hover:border-slate-500 cursor-pointer'
+                      }`}
+                    >
+                      <div className="font-pixel text-[9px] sm:text-[10px] flex items-center justify-center gap-1">
+                        {isLocked && <Lock className="w-3 h-3 text-amber-400" />}
+                        <span>{d.label}</span>
+                      </div>
+                      <div className="font-silkscreen text-[9px] opacity-80 mt-0.5">
+                        {isLocked ? `${DIFFICULTY_THRESHOLDS[d.id]} PTS` : d.sub}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="mb-4 p-2.5 rounded border border-cyan-500/40 bg-slate-900/70 flex flex-wrap items-center justify-between gap-2">
+              <span className="font-pixel text-[9px] text-cyan-300">
+                RANDOMIZED SURVIVAL LEVELS
+              </span>
+              <span className="font-silkscreen text-[10px] text-gray-300">
+                Easy · Medium · Hard rolled randomly on every entry
+              </span>
+            </div>
+          )}
 
           <div className="text-center mb-3 sm:mb-4">
             <h1 className="font-pixel text-sm sm:text-lg text-amber-300 tracking-wide mb-1">
@@ -368,7 +378,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
               <div className="font-pixel text-[9px] text-gray-400">
                 {isCampaign
                   ? `CAMPAIGN · ${selectedDifficulty.toUpperCase()} REALM`
-                  : `ENDLESS · ${selectedDifficulty.toUpperCase()} VOCABULARY`}
+                  : 'ENDLESS · RANDOMIZED LEVELS'}
               </div>
               <div
                 className="font-pixel text-[10px] sm:text-xs"
