@@ -7,6 +7,14 @@
     image-rendering: pixelated;
   }
 
+  :root,
+  html,
+  body {
+    color-scheme: only light;
+    forced-color-adjust: none;
+    -webkit-forced-color-adjust: none;
+  }
+
   body {
     background-color: #0b0a14;
     color: #e2e8f0;

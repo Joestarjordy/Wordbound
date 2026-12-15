@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CombatState, LetterTile } from '../../types/game';
 import { WordleGrid } from './WordleGrid';
 import { RuneLetterPool } from './RuneLetterPool';
-import { Swords, AlertCircle, Heart } from 'lucide-react';
+import { Swords, AlertCircle, Heart, Keyboard } from 'lucide-react';
+import { soundEngine } from '../../utils/sound';
 
 interface CombatOverlayProps {
   combatState: CombatState;
@@ -40,10 +41,55 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
   const currentRow = guesses.length;
   const chancesLeft = maxChances - currentRow;
   const canSubmit = currentGuess.length === targetLength;
+  const isGuessing = !disabled && status === 'guessing';
+
+  const mobileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isKeyboardActive, setIsKeyboardActive] = useState(false);
+
+  const focusMobileInput = useCallback(() => {
+    if (!isGuessing) return;
+    soundEngine.playKeyClick();
+    const input = mobileInputRef.current;
+    if (input) {
+      input.focus({ preventScroll: true });
+      const len = input.value.length;
+      try {
+        input.setSelectionRange(len, len);
+      } catch {
+        // Ignore selection errors on unsupported input types
+      }
+    }
+  }, [isGuessing]);
+
+  const handleMobileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isGuessing) return;
+    const raw = e.target.value;
+    const clean = raw.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, targetLength);
+
+    if (clean === currentGuess) return;
+
+    soundEngine.playKeyClick();
+    if (clean.startsWith(currentGuess)) {
+      const added = clean.slice(currentGuess.length);
+      for (const ch of added) {
+        onChar(ch);
+      }
+    } else if (currentGuess.startsWith(clean)) {
+      const removedCount = currentGuess.length - clean.length;
+      for (let i = 0; i < removedCount; i += 1) {
+        onBackspace();
+      }
+    } else {
+      onClear();
+      for (const ch of clean) {
+        onChar(ch);
+      }
+    }
+  };
 
   // Physical Keyboard Listener
   useEffect(() => {
-    if (disabled || status !== 'guessing') return;
+    if (!isGuessing) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
@@ -69,15 +115,54 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [disabled, status, onChar, onEnter, onBackspace, onClear]);
+  }, [isGuessing, onChar, onEnter, onBackspace, onClear]);
 
   return (
     <div className="w-full h-full max-w-lg mx-auto flex flex-col justify-between items-center select-none animate-[popIn_0.3s_cubic-bezier(0.16,1,0.3,1)] overflow-hidden px-1">
-      {/* 1. Header Strip: Chances Left + Target Length (Centered) */}
+      {/* Hidden input to summon phone virtual keyboard when tapping blanks or TYPE button */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (isGuessing) onEnter();
+        }}
+        className="fixed opacity-0 pointer-events-none w-px h-px top-0 left-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        <input
+          ref={mobileInputRef}
+          type="text"
+          name="wordbound-guess"
+          value={currentGuess}
+          onChange={handleMobileInputChange}
+          onFocus={() => setIsKeyboardActive(true)}
+          onBlur={() => setIsKeyboardActive(false)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (isGuessing) onEnter();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              if (isGuessing) onClear();
+            }
+          }}
+          disabled={!isGuessing}
+          inputMode="text"
+          enterKeyHint="go"
+          autoCapitalize="characters"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          tabIndex={-1}
+          aria-label="Type your word guess"
+          className="text-[16px]"
+        />
+      </form>
+
+      {/* 1. Header Strip: Chances Left + Target Length + Phone Keyboard Button */}
       <div className="w-full shrink-0 flex flex-col items-center gap-1">
-        <div className="w-full flex items-center justify-between sm:justify-center sm:gap-6 px-3 py-1 bg-black/60 rounded border border-slate-800 text-[9px] sm:text-[10px] font-pixel text-gray-300">
+        <div className="w-full flex items-center justify-between gap-2 px-2.5 sm:px-3 py-1 bg-black/60 rounded border border-slate-800 text-[9px] sm:text-[10px] font-pixel text-gray-300">
           <div className="flex items-center gap-1.5 whitespace-nowrap">
-            <span className="text-gray-400">CHANCES:</span>
+            <span className="text-gray-400 hidden sm:inline">CHANCES:</span>
             <div className="flex items-center gap-0.5">
               {Array.from({ length: maxChances }).map((_, i) => (
                 <Heart
@@ -97,11 +182,24 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
 
           <div className="flex items-center gap-1 text-amber-300 whitespace-nowrap">
             <Swords className="w-3 h-3 text-amber-400 shrink-0" />
-            <span>
-              <span className="hidden sm:inline">CRACK THE </span>
-              {targetLength}-LETTER WORD
-            </span>
+            <span>{targetLength}-LETTER</span>
           </div>
+
+          <button
+            type="button"
+            onClick={focusMobileInput}
+            disabled={!isGuessing}
+            className={`px-2 py-0.5 rounded border font-pixel text-[8px] flex items-center gap-1 cursor-pointer shrink-0 transition-all ${
+              isKeyboardActive
+                ? 'bg-sky-500 text-black border-sky-300 font-bold'
+                : 'bg-slate-800 hover:bg-slate-700 text-sky-300 border-sky-500/50'
+            }`}
+            title="Open phone keyboard to type letters"
+            aria-label="Open phone keyboard"
+          >
+            <Keyboard className="w-3 h-3" />
+            <span>TYPE</span>
+          </button>
         </div>
 
         {/* Boss Runic Modifier Header Badge */}
@@ -126,7 +224,7 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
         )}
       </div>
 
-      {/* 2. Wordle Grid Boxes: 4 Rows with Placeholders (Centered) */}
+      {/* 2. Wordle Grid Boxes: 4 Rows with Placeholders (Tap blanks to type on mobile) */}
       <div className="w-full flex items-center justify-center my-auto shrink-0">
         <WordleGrid
           targetLength={targetLength}
@@ -137,6 +235,7 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
           currentRow={currentRow}
           maxChances={maxChances}
           onRemoveLetterAt={onRemoveLetterAt}
+          onFocusEmptySlot={focusMobileInput}
         />
       </div>
 
