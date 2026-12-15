@@ -97,7 +97,7 @@ export const StageSelectModal: React.FC<StageSelectModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-[fadeIn_0.2s_ease-out]">
-      <div className="relative w-full max-w-3xl max-h-[90vh] bg-[#141224] border-4 border-[#3b385e] rounded-lg shadow-[0_0_35px_rgba(0,0,0,0.9)] pixel-border flex flex-col overflow-hidden text-gray-200">
+      <div className="relative w-full max-w-3xl max-h-[90dvh] bg-[#141224] border-4 border-[#3b385e] rounded-lg shadow-[0_0_35px_rgba(0,0,0,0.9)] pixel-border flex flex-col overflow-hidden text-gray-200">
         {/* Header */}
         <div className="p-4 bg-[#1b1932] border-b-2 border-[#3b385e] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -198,7 +198,7 @@ export const StageSelectModal: React.FC<StageSelectModalProps> = ({
             </div>
 
             {/* Active Difficulty 20-Stage Grid */}
-            <div className="flex-1 overflow-y-auto p-4">
+            <div className="flex-1 min-h-0 overflow-y-auto p-4">
               <div className={`rounded-lg border-2 p-3.5 ${activeMeta.color}`}>
                 <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
                   <div>
@@ -359,7 +359,7 @@ export const StageSelectModal: React.FC<StageSelectModalProps> = ({
           </>
         ) : (
           /* Endless Survival Mode Difficulty Picker (No Stages) */
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
             <div className="rounded-lg border border-cyan-500/40 bg-sky-950/30 p-3 text-xs text-sky-100">
               <div className="font-pixel text-[10px] text-cyan-300 mb-1 flex items-center gap-1.5">
                 <InfinityIcon className="w-4 h-4" />

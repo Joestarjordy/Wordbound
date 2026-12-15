@@ -50,8 +50,8 @@ export const VictoryBanner: React.FC<VictoryBannerProps> = ({
   else praise = 'CLUTCH SURVIVAL!';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-[fadeIn_0.25s_ease-out]">
-      <div className="relative w-full max-w-md bg-[#131b2e] border-4 border-amber-400 rounded-lg p-5 sm:p-6 shadow-[0_0_35px_rgba(251,191,36,0.5)] pixel-border-gold text-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-[fadeIn_0.25s_ease-out]">
+      <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto bg-[#131b2e] border-4 border-amber-400 rounded-lg p-5 sm:p-6 shadow-[0_0_35px_rgba(251,191,36,0.5)] pixel-border-gold text-center">
         {/* Victory Trophy / Crest */}
         <div className="w-14 h-14 mx-auto mb-2 flex items-center justify-center rounded-full bg-amber-950/80 border-2 border-amber-400 text-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.6)]">
           <Award className="w-8 h-8 animate-bounce-gentle" />

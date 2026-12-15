@@ -38,12 +38,12 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   );
 
   return (
-    <main className="relative min-h-screen min-h-[100dvh] overflow-y-auto overflow-x-hidden bg-[#0b0a14] text-gray-100 flex items-center justify-center px-4 py-6">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(17,138,178,0.2),transparent_38%),linear-gradient(180deg,#141224_0%,#0b0a14_78%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#1b1932]/80 to-transparent pointer-events-none" />
-      <div className="absolute inset-0 scanlines opacity-35 pointer-events-none" />
+    <main className="relative min-h-screen min-h-[100dvh] overflow-x-hidden bg-[#0b0a14] text-gray-100 flex flex-col px-4 py-6">
+      <div className="fixed inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(17,138,178,0.2),transparent_38%),linear-gradient(180deg,#141224_0%,#0b0a14_78%)] pointer-events-none" />
+      <div className="fixed inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#1b1932]/80 to-transparent pointer-events-none" />
+      <div className="fixed inset-0 scanlines opacity-35 pointer-events-none" />
 
-      <div className="relative z-10 w-full max-w-lg text-center animate-[popIn_0.45s_ease-out]">
+      <div className="relative z-10 w-full max-w-lg mx-auto my-auto text-center animate-[popIn_0.45s_ease-out]">
         <div className="flex items-center justify-center gap-2 mb-3 text-amber-300">
           <Swords className="w-5 h-5" />
           <span className="font-pixel text-[10px] tracking-[0.25em]">WORDBOUND</span>

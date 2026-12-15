@@ -7,11 +7,11 @@ interface IntroScreenProps {
 
 export const IntroScreen: React.FC<IntroScreenProps> = ({ onContinue }) => {
   return (
-    <main className="relative min-h-screen min-h-[100dvh] overflow-hidden bg-[#0b0a14] text-gray-100 flex items-center justify-center px-4">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(59,56,94,0.45),transparent_42%),linear-gradient(180deg,#17152d_0%,#0b0a14_72%)]" />
-      <div className="absolute inset-0 scanlines opacity-45 pointer-events-none" />
+    <main className="relative min-h-screen min-h-[100dvh] overflow-x-hidden bg-[#0b0a14] text-gray-100 flex flex-col px-4 py-8">
+      <div className="fixed inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(59,56,94,0.45),transparent_42%),linear-gradient(180deg,#17152d_0%,#0b0a14_72%)] pointer-events-none" />
+      <div className="fixed inset-0 scanlines opacity-45 pointer-events-none" />
 
-      <div className="relative z-10 w-full max-w-2xl text-center animate-[fadeIn_0.8s_ease-out]">
+      <div className="relative z-10 w-full max-w-2xl mx-auto my-auto text-center animate-[fadeIn_0.8s_ease-out]">
         <div className="mx-auto mb-5 w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center rounded-lg bg-amber-400/15 border-2 border-amber-300 text-amber-300 shadow-[0_0_28px_rgba(255,209,102,0.35)] animate-pulse">
           <Swords className="w-8 h-8 sm:w-10 sm:h-10" />
         </div>

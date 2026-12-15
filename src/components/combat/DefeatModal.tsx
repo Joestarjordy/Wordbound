@@ -27,8 +27,8 @@ export const DefeatModal: React.FC<DefeatModalProps> = ({
   const wavesCleared = Math.max(0, endlessWave - 1);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-[fadeIn_0.3s_ease-out]">
-      <div className="relative w-full max-w-md bg-[#161426] border-4 border-rose-600 rounded-lg p-5 sm:p-6 shadow-[0_0_30px_rgba(225,29,72,0.5)] pixel-border-crimson text-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-[fadeIn_0.3s_ease-out]">
+      <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto bg-[#161426] border-4 border-rose-600 rounded-lg p-5 sm:p-6 shadow-[0_0_30px_rgba(225,29,72,0.5)] pixel-border-crimson text-center">
         {/* Skull / Defeat Icon */}
         <div className="w-14 h-14 mx-auto mb-3 flex items-center justify-center rounded-full bg-rose-950 border-2 border-rose-500 text-rose-400">
           <AlertOctagon className="w-8 h-8 animate-pulse" />

@@ -109,11 +109,11 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
   const isCampaign = gameMode === 'campaign';
 
   return (
-    <main className="relative min-h-screen min-h-[100dvh] overflow-y-auto overflow-x-hidden bg-[#0b0a14] text-gray-100 flex items-center justify-center px-3 sm:px-6 py-5 sm:py-8">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_25%,rgba(249,115,22,0.12),transparent_42%),radial-gradient(circle_at_75%_25%,rgba(56,189,248,0.14),transparent_42%),linear-gradient(180deg,#141224_0%,#0b0a14_82%)] pointer-events-none" />
-      <div className="absolute inset-0 scanlines opacity-35 pointer-events-none" />
+    <main className="relative min-h-screen min-h-[100dvh] overflow-x-hidden bg-[#0b0a14] text-gray-100 flex flex-col px-3 sm:px-6 py-5 sm:py-8">
+      <div className="fixed inset-0 bg-[radial-gradient(circle_at_25%_25%,rgba(249,115,22,0.12),transparent_42%),radial-gradient(circle_at_75%_25%,rgba(56,189,248,0.14),transparent_42%),linear-gradient(180deg,#141224_0%,#0b0a14_82%)] pointer-events-none" />
+      <div className="fixed inset-0 scanlines opacity-35 pointer-events-none" />
 
-      <div className="relative z-10 w-full max-w-3xl animate-[popIn_0.35s_ease-out]">
+      <div className="relative z-10 w-full max-w-3xl mx-auto my-auto animate-[popIn_0.35s_ease-out]">
         {/* Header Bar */}
         <div className="flex items-center justify-between gap-2 mb-3">
           <button

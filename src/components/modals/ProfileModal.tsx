@@ -40,9 +40,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-[fadeIn_0.2s_ease-out]">
-      <div className="relative w-full max-w-xl max-h-[90vh] bg-[#141224] border-4 border-[#3b385e] rounded-lg shadow-[0_0_35px_rgba(0,0,0,0.9)] pixel-border flex flex-col overflow-hidden text-gray-200">
+      <div className="relative w-full max-w-xl max-h-[90dvh] bg-[#141224] border-4 border-[#3b385e] rounded-lg shadow-[0_0_35px_rgba(0,0,0,0.9)] pixel-border flex flex-col overflow-hidden text-gray-200">
         {/* Header */}
-        <div className="p-4 bg-[#1b1932] border-b-2 border-[#3b385e] flex items-center justify-between">
+        <div className="shrink-0 p-4 bg-[#1b1932] border-b-2 border-[#3b385e] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div
               className={`w-10 h-10 rounded flex items-center justify-center overflow-hidden border ${
@@ -74,7 +74,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
           {/* Character Gender Customization Card */}
           <div className="bg-[#1b1932] border-2 border-[#3b385e] rounded-lg p-4">
             <div className="flex items-center justify-between mb-3">

@@ -11,9 +11,9 @@
     background-color: #0b0a14;
     color: #e2e8f0;
     font-family: 'Silkscreen', 'Press Start 2P', monospace, sans-serif;
-    overflow: hidden;
-    height: 100vh;
-    height: 100dvh;
+    overflow-x: hidden;
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 }
 

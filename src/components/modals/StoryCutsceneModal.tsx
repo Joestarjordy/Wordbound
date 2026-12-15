@@ -104,9 +104,9 @@ export const StoryCutsceneModal: React.FC<StoryCutsceneModalProps> = ({
       aria-modal="true"
       aria-label={`Story chapter: ${chapter.title}`}
     >
-      <div className="relative w-full max-w-xl bg-[#131124] border-4 border-amber-400/80 rounded-lg shadow-[0_0_40px_rgba(251,191,36,0.28)] pixel-border-gold overflow-hidden text-gray-100">
+      <div className="relative w-full max-w-xl max-h-[92dvh] flex flex-col bg-[#131124] border-4 border-amber-400/80 rounded-lg shadow-[0_0_40px_rgba(251,191,36,0.28)] pixel-border-gold overflow-hidden text-gray-100">
         {/* Chapter Header */}
-        <div className="px-4 py-3 bg-gradient-to-r from-[#1d1936] via-[#261f42] to-[#1d1936] border-b-2 border-amber-400/40 flex items-start justify-between gap-2">
+        <div className="shrink-0 px-4 py-3 bg-gradient-to-r from-[#1d1936] via-[#261f42] to-[#1d1936] border-b-2 border-amber-400/40 flex items-start justify-between gap-2">
           <div>
             <div className="font-pixel text-[8px] sm:text-[9px] text-amber-300 tracking-wider flex items-center gap-1.5">
               {isEpilogue ? (
@@ -137,7 +137,7 @@ export const StoryCutsceneModal: React.FC<StoryCutsceneModalProps> = ({
         </div>
 
         {/* JRPG Dialogue Stage */}
-        <div className="p-4 sm:p-5">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5">
           <div className="flex flex-col sm:flex-row items-center sm:items-stretch gap-4">
             {/* Pixel Speaker Portrait */}
             <div
