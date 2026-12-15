@@ -79,8 +79,8 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
         </span>
       </div>
 
-      {/* Clickable Letter Boxes (Aligned strictly in 1 single horizontal row, centered, no wrap) */}
-      <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 w-full max-w-lg mx-auto px-0.5">
+      {/* Clickable Letter Boxes (Larger touch-friendly tiles, wrapping neatly on narrow phones) */}
+      <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 w-full max-w-lg mx-auto px-0.5">
         {letterPool.map((tile, idx) => {
           const char = tile.letter;
           letterSeenCount[char] = (letterSeenCount[char] || 0) + 1;
@@ -122,7 +122,7 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
               type="button"
               disabled={disabled}
               onClick={() => handleLetterClick(tile)}
-              className={`relative flex-1 min-w-0 max-w-[42px] aspect-square p-0 rounded-xs font-pixel text-xs sm:text-sm font-bold border-2 flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed ${tileStyle} ${
+              className={`relative min-w-[38px] sm:min-w-[42px] h-10 sm:h-11 px-1 rounded-xs font-pixel text-sm sm:text-base font-bold border-2 flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed ${tileStyle} ${
                 tile.isScorched
                   ? 'border-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.6)] animate-pulse'
                   : ''
@@ -154,8 +154,8 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
         })}
       </div>
 
-      {/* Action Controls in Sequence: Clear, Backspace, Submit Attack (Centered) */}
-      <div className="flex items-center justify-center gap-2 sm:gap-2.5 w-full max-w-sm sm:max-w-md mx-auto mt-1">
+      {/* Action Controls in Sequence: Clear, Backspace, Submit Attack (Larger Touch Targets) */}
+      <div className="flex items-center justify-center gap-2 sm:gap-3 w-full max-w-md mx-auto mt-1.5">
         <button
           type="button"
           onClick={() => {
@@ -163,10 +163,10 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
             onClear();
           }}
           disabled={disabled}
-          className="pixel-btn flex-1 min-w-[70px] max-w-[100px] bg-slate-800 hover:bg-slate-700 text-gray-300 border border-slate-600 py-1.5 sm:py-2 px-2 rounded-xs font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
+          className="pixel-btn flex-1 min-w-[82px] max-w-[120px] bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2.5 sm:py-3 px-2.5 rounded-xs font-pixel text-[11px] sm:text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
           title="Clear current guess"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+          <RotateCcw className="w-4 h-4 text-rose-400 shrink-0" />
           <span className="whitespace-nowrap">CLEAR</span>
         </button>
 
@@ -177,10 +177,10 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
             onBackspace();
           }}
           disabled={disabled}
-          className="pixel-btn flex-1 min-w-[70px] max-w-[100px] bg-slate-800 hover:bg-slate-700 text-gray-300 border border-slate-600 py-1.5 sm:py-2 px-2 rounded-xs font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
+          className="pixel-btn flex-1 min-w-[82px] max-w-[120px] bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2.5 sm:py-3 px-2.5 rounded-xs font-pixel text-[11px] sm:text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
           title="Remove last letter"
         >
-          <Delete className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <Delete className="w-4 h-4 text-amber-400 shrink-0" />
           <span className="whitespace-nowrap">BACK</span>
         </button>
 
@@ -192,14 +192,14 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
             }
           }}
           disabled={disabled || !canSubmit}
-          className={`pixel-btn flex-[1.4] min-w-[110px] max-w-[150px] py-1.5 sm:py-2 px-3 rounded-xs font-pixel text-xs flex items-center justify-center gap-1.5 border transition-all cursor-pointer whitespace-nowrap ${
+          className={`pixel-btn flex-[1.5] min-w-[124px] max-w-[175px] py-2.5 sm:py-3 px-3.5 rounded-xs font-pixel text-xs sm:text-sm flex items-center justify-center gap-1.5 border transition-all cursor-pointer whitespace-nowrap ${
             canSubmit
               ? 'bg-gradient-to-r from-emerald-600 to-amber-600 hover:from-emerald-500 hover:to-amber-500 text-white border-emerald-400 shadow-pixel animate-pulse'
               : 'bg-slate-900 border-slate-700 text-gray-500 cursor-not-allowed opacity-50'
           }`}
           title="Submit guess to attack enemy"
         >
-          <Swords className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+          <Swords className="w-4 h-4 text-amber-300 shrink-0" />
           <span className="whitespace-nowrap">ATTACK</span>
         </button>
       </div>

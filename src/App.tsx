@@ -1366,7 +1366,7 @@ export const App: React.FC = () => {
         </div>
 
         {/* BOTTOM PART: Dedicated space for the Wordle boxes content & controls */}
-        <section className="w-full shrink-0 border-t-4 border-[#3b385e] bg-[#121020] shadow-[0_-10px_25px_rgba(0,0,0,0.85)] z-20 flex flex-col justify-between overflow-x-hidden overflow-y-auto p-2 sm:p-2.5 h-[56dvh] sm:h-[48dvh] md:h-[44dvh] max-h-[460px]">
+        <section className="w-full shrink-0 border-t-4 border-[#3b385e] bg-[#121020] shadow-[0_-10px_25px_rgba(0,0,0,0.85)] z-20 flex flex-col justify-between overflow-x-hidden overflow-y-auto p-2 sm:p-2.5 h-[58dvh] sm:h-[50dvh] md:h-[46dvh] max-h-[490px]">
           {inCombat && combatState ? (
             <CombatOverlay
               combatState={combatState}

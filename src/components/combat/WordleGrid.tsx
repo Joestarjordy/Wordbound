@@ -10,7 +10,6 @@ interface WordleGridProps {
   currentRow: number;
   maxChances?: number;
   onRemoveLetterAt?: (index: number) => void;
-  onFocusEmptySlot?: () => void;
 }
 
 export const WordleGrid: React.FC<WordleGridProps> = ({
@@ -22,11 +21,10 @@ export const WordleGrid: React.FC<WordleGridProps> = ({
   currentRow,
   maxChances = 4,
   onRemoveLetterAt,
-  onFocusEmptySlot,
 }) => {
   const rows = Array.from({ length: maxChances });
-  // Fit by height (4 rows) and by width (cols + badge), clamped for tiny/huge screens
-  const cellSize = `clamp(24px, min(5.4dvh, calc((100vw - 64px) / ${targetLength + 1} - 4px)), 46px)`;
+  // Fit by height (4 rows) and by width (cols + badge), leaving generous room for touch rune tiles & buttons
+  const cellSize = `clamp(24px, min(4.9dvh, calc((100vw - 64px) / ${targetLength + 1} - 4px)), 44px)`;
 
   return (
     <div className="flex flex-col items-center justify-center gap-1 sm:gap-1.5 my-auto select-none w-full">
@@ -85,11 +83,11 @@ export const WordleGrid: React.FC<WordleGridProps> = ({
                 // Filled slot in current attempt
                 bgStyle = 'bg-slate-800 border-amber-400 text-amber-200 scale-105 shadow-[0_0_8px_rgba(251,191,36,0.3)] cursor-pointer hover:border-rose-400';
               } else if (isCurrent && isActiveSlot) {
-                // Empty placeholder with active glow (tap to open mobile keyboard)
-                bgStyle = 'bg-slate-900/60 border-2 border-dashed border-sky-400/80 shadow-[0_0_6px_rgba(56,189,248,0.4)] text-sky-400 cursor-text';
+                // Empty placeholder with active glow
+                bgStyle = 'bg-slate-900/60 border-2 border-dashed border-sky-400/80 shadow-[0_0_6px_rgba(56,189,248,0.4)] text-sky-400';
               } else if (isCurrent) {
-                // Inactive empty placeholder in current row (tap to open mobile keyboard)
-                bgStyle = 'bg-slate-900/40 border border-dashed border-slate-700 text-gray-600 cursor-text';
+                // Inactive empty placeholder in current row
+                bgStyle = 'bg-slate-900/40 border border-dashed border-slate-700 text-gray-600';
               } else {
                 // Future row placeholder
                 bgStyle = 'bg-slate-950/40 border border-slate-800/60 text-transparent';
@@ -99,11 +97,8 @@ export const WordleGrid: React.FC<WordleGridProps> = ({
                 <div
                   key={colIndex}
                   onClick={() => {
-                    if (!isCurrent) return;
-                    if (letter && onRemoveLetterAt) {
+                    if (isCurrent && letter && onRemoveLetterAt) {
                       onRemoveLetterAt(colIndex);
-                    } else if (onFocusEmptySlot) {
-                      onFocusEmptySlot();
                     }
                   }}
                   style={{
