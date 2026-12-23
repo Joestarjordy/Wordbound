@@ -54,13 +54,19 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
     : COMMON_ENEMY_LAYERS[spriteType as CommonSpriteKey];
 
   const enemySpell = getEnemySpell(spriteType);
+  const isIdle = state === 'idle';
   const isAttacking = state === 'attack' || state === 'ultimate';
+  const idleStyle = layers.idleStyle ?? (isBoss ? 'colossal' : 'breathe');
 
   let animClass = '';
-  if (state === 'idle') {
-    animClass = isBoss
-      ? 'animate-[bossFloat_3s_ease-in-out_infinite]'
-      : 'animate-[enemyFloat_2.4s_ease-in-out_infinite]';
+  if (isIdle) {
+    // Grounded units keep their feet planted on the ground while upper body/cape/weapons animate;
+    // hover units float smoothly in midair.
+    if (idleStyle === 'hover') {
+      animClass = isBoss
+        ? 'animate-[enemyHoverIdle_2.8s_ease-in-out_infinite]'
+        : 'animate-[enemyHoverIdle_2.2s_ease-in-out_infinite]';
+    }
   } else if (state === 'attack') {
     animClass = enemySpell
       ? 'animate-[enemyCast_0.45s_cubic-bezier(0.16,1,0.3,1)]'
@@ -82,13 +88,84 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
   const shadowCy = useBossGrid ? 59.5 : 44.5;
   const shadowCx = useBossGrid ? 32 : 24;
 
+  const backIdleClass = isIdle
+    ? layers.backIdleAnim === 'wing'
+      ? isBoss
+        ? 'animate-[enemyWingFlap_1.9s_ease-in-out_infinite]'
+        : 'animate-[enemyWingFlap_1.45s_ease-in-out_infinite]'
+      : layers.backIdleAnim === 'cape'
+      ? 'animate-[enemyCapeSway_2.7s_ease-in-out_infinite]'
+      : layers.backIdleAnim === 'tail'
+      ? 'animate-[enemyTailSway_2s_ease-in-out_infinite]'
+      : layers.backIdleAnim === 'halo'
+      ? 'animate-[enemyHaloFloat_2.6s_ease-in-out_infinite]'
+      : layers.backIdleAnim === 'aura'
+      ? 'animate-[enemyHaloFloat_2.4s_ease-in-out_infinite]'
+      : undefined
+    : undefined;
+
+  const upperIdleClass = isIdle
+    ? idleStyle === 'colossal'
+      ? 'animate-[enemyUpperColossal_2.8s_ease-in-out_infinite]'
+      : idleStyle === 'stalk'
+      ? 'animate-[enemyUpperStalk_2.3s_ease-in-out_infinite]'
+      : 'animate-[enemyUpperBreathe_2.2s_ease-in-out_infinite]'
+    : undefined;
+
+  const slimeIdleClass =
+    isIdle && idleStyle === 'slime'
+      ? 'animate-[enemySlimeSquish_2.1s_ease-in-out_infinite]'
+      : undefined;
+
   const weaponAnimClass = isAttacking
     ? layers.weaponMotion === 'staff'
       ? 'animate-[enemyStaffCast_0.46s_cubic-bezier(0.16,1,0.3,1)_forwards]'
       : layers.weaponMotion === 'slash'
       ? 'animate-[enemyWeaponSlash_0.44s_cubic-bezier(0.16,1,0.3,1)_forwards]'
       : undefined
+    : isIdle
+    ? layers.weaponMotion === 'staff'
+      ? 'animate-[enemyStaffIdle_2.5s_ease-in-out_infinite]'
+      : 'animate-[enemyWeaponIdle_2.3s_ease-in-out_infinite]'
     : undefined;
+
+  const backEl = layers.backLayer ? (
+    <g
+      className={backIdleClass}
+      style={
+        layers.backPivot
+          ? { transformOrigin: `${layers.backPivot[0]}px ${layers.backPivot[1]}px` }
+          : undefined
+      }
+    >
+      <PixelLayer rects={layers.backLayer} />
+    </g>
+  ) : null;
+
+  const upperEl = layers.upperBody ? (
+    <g
+      className={upperIdleClass}
+      style={
+        layers.upperPivot
+          ? { transformOrigin: `${layers.upperPivot[0]}px ${layers.upperPivot[1]}px` }
+          : undefined
+      }
+    >
+      <PixelLayer rects={layers.upperBody} />
+    </g>
+  ) : null;
+
+  const glowEl = layers.glowLayer ? (
+    <g
+      className={
+        isIdle
+          ? 'animate-[enemyAuraPulse_2.1s_ease-in-out_infinite]'
+          : undefined
+      }
+    >
+      <PixelLayer rects={layers.glowLayer} />
+    </g>
+  ) : null;
 
   const weaponEl = layers.weapon ? (
     <g
@@ -126,6 +203,8 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
       className={
         isAttacking
           ? 'animate-[enemyOffhandSlash_0.42s_cubic-bezier(0.16,1,0.3,1)_forwards]'
+          : isIdle
+          ? 'animate-[enemyOffhandIdle_2.4s_ease-in-out_infinite]'
           : undefined
       }
       style={
@@ -179,6 +258,12 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
           ry={useBossGrid ? 3.8 : 2.8}
           fill={state === 'frozen' ? '#0284c7' : state === 'burned' ? '#7c2d12' : '#000000'}
           opacity="0.55"
+          className={
+            isIdle && (idleStyle === 'hover' || idleStyle === 'slime')
+              ? 'animate-[enemyShadowIdle_2.2s_ease-in-out_infinite]'
+              : undefined
+          }
+          style={{ transformOrigin: `${shadowCx}px ${shadowCy}px` }}
         />
 
         {/* Abyssal Ultimate Aura */}
@@ -208,7 +293,7 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
           </g>
         )}
 
-        {/* Crisp Dan-the-Man Pixel Art Sprite + Animated Weapon/Staff Layer */}
+        {/* Multi-Part Realistic Pixel Art Sprite + Idle & Combat Layers */}
         <g
           filter={
             state === 'burned'
@@ -218,10 +303,18 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
               : undefined
           }
         >
+          {backEl}
           {offhandEl}
           {layers.weaponBehindBody && weaponEl}
-          <PixelLayer rects={layers.body} />
+          <g
+            className={slimeIdleClass}
+            style={{ transformOrigin: `${shadowCx}px ${shadowCy - 2}px` }}
+          >
+            <PixelLayer rects={layers.body} />
+          </g>
+          {upperEl}
           {!layers.weaponBehindBody && weaponEl}
+          {glowEl}
         </g>
 
         {/* Melee Weapon Crescent Slash Trail (Swords / Daggers / Clubs / Runeblade / Hammer) */}

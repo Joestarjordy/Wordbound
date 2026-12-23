@@ -176,8 +176,51 @@
 }
 
 @keyframes knightIdle {
-  0%, 100% { transform: translateY(0px) scale(1); }
-  50% { transform: translateY(-2px) scale(1.01); }
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-0.6px); }
+}
+
+/* --- Multi-Part Heroic Knight Idle Animations (GPU transform/opacity only) --- */
+@keyframes knightBodyBreathe {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50% { transform: translateY(-0.85px) scaleY(1.018); }
+}
+
+@keyframes knightHeadIdle {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-1.05px) rotate(1.3deg); }
+}
+
+@keyframes knightCapeIdle {
+  0%, 100% { transform: rotate(0deg) scaleX(1) skewY(0deg); }
+  35% { transform: rotate(-3.5deg) scaleX(1.05) skewY(-1.6deg); }
+  70% { transform: rotate(-1.4deg) scaleX(1.02) skewY(-0.6deg); }
+}
+
+@keyframes knightPlumeIdle {
+  0%, 100% { transform: rotate(0deg) translateX(0px); }
+  45% { transform: rotate(-6deg) translateX(-0.5px); }
+  80% { transform: rotate(1.5deg) translateX(0.2px); }
+}
+
+@keyframes knightShieldIdle {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-0.9px) rotate(-1.8deg); }
+}
+
+@keyframes knightSwordIdle {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-1.1px) rotate(3deg); }
+}
+
+@keyframes knightGlintPulse {
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 1; }
+}
+
+@keyframes knightShadowIdle {
+  0%, 100% { transform: scaleX(1); opacity: 0.52; }
+  50% { transform: scaleX(0.96); opacity: 0.44; }
 }
 
 @keyframes slashArc {
@@ -254,12 +297,88 @@
 
 @keyframes enemyFloat {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
+  50% { transform: translateY(-3px); }
 }
 
 @keyframes bossFloat {
-  0%, 100% { transform: translateY(0px) scale(1); filter: drop-shadow(0 0 10px rgba(239,68,68,0.4)); }
-  50% { transform: translateY(-8px) scale(1.03); filter: drop-shadow(0 0 20px rgba(239,68,68,0.8)); }
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-4px) scale(1.015); }
+}
+
+/* --- Multi-Part Enemy & Boss Idle Animations (GPU transform/opacity only) --- */
+@keyframes enemyUpperBreathe {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50% { transform: translateY(-1.15px) scaleY(1.024); }
+}
+
+@keyframes enemyUpperColossal {
+  0%, 100% { transform: translateY(0px) scale(1, 1); }
+  50% { transform: translateY(-1.35px) scale(1.012, 1.02); }
+}
+
+@keyframes enemyUpperStalk {
+  0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  45% { transform: translate(-0.85px, -0.95px) rotate(-1.6deg); }
+  80% { transform: translate(0.25px, -0.2px) rotate(0.6deg); }
+}
+
+@keyframes enemyHoverIdle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3.4px); }
+}
+
+@keyframes enemySlimeSquish {
+  0%, 100% { transform: scale(1, 1); }
+  35% { transform: scale(1.07, 0.92); }
+  70% { transform: scale(0.96, 1.05); }
+}
+
+@keyframes enemyWingFlap {
+  0%, 100% { transform: rotate(0deg) scaleY(1); }
+  40% { transform: rotate(-13deg) scaleY(0.86); }
+  75% { transform: rotate(7deg) scaleY(1.05); }
+}
+
+@keyframes enemyCapeSway {
+  0%, 100% { transform: rotate(0deg) skewX(0deg); }
+  45% { transform: rotate(4.2deg) skewX(-2.8deg); }
+  80% { transform: rotate(1.4deg) skewX(-1deg); }
+}
+
+@keyframes enemyTailSway {
+  0%, 100% { transform: rotate(0deg); }
+  40% { transform: rotate(9deg); }
+  75% { transform: rotate(-5.5deg); }
+}
+
+@keyframes enemyHaloFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-1.8px) scale(1.035); }
+}
+
+@keyframes enemyAuraPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@keyframes enemyWeaponIdle {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  50% { transform: rotate(4deg) translateY(-1.05px); }
+}
+
+@keyframes enemyStaffIdle {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  50% { transform: rotate(-3.2deg) translateY(-1.2px); }
+}
+
+@keyframes enemyOffhandIdle {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  50% { transform: rotate(-4deg) translateY(-0.95px); }
+}
+
+@keyframes enemyShadowIdle {
+  0%, 100% { transform: scaleX(1); opacity: 0.55; }
+  50% { transform: scaleX(0.91); opacity: 0.42; }
 }
 
 @keyframes enemyLunge {

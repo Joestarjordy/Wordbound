@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import { CharacterGender, KnightAnimState } from '../../types/game';
-import { compilePixelGrid, CompiledRect, PixelLayer } from './sprites/pixelUtils';
+import { PixelLayer } from './sprites/pixelUtils';
+import { KNIGHT_SPRITES } from './sprites/knightSprites';
 
 interface PixelKnightProps {
   gender: CharacterGender;
@@ -9,421 +10,75 @@ interface PixelKnightProps {
   className?: string;
 }
 
-const OUTLINE = '#0d0a18';
-
-// --- Shared Palettes ---
-const MALE_PALETTE: Record<string, string> = {
-  s: '#f1f5f9', // bright steel highlight
-  a: '#94a3b8', // armor base silver
-  d: '#475569', // armor mid shadow
-  v: '#1e293b', // deep steel shadow
-  c: '#3b82f6', // royal blue cape/crest base
-  C: '#93c5fd', // royal blue highlight
-  B: '#1d4ed8', // royal blue shadow
-  t: '#fbbf24', // gold trim/buckle
-  T: '#d97706', // gold shadow
-  l: '#78350f', // leather belt/straps
-  L: '#451a03', // leather dark
-  f: '#fbd3b0', // skin highlight
-  F: '#e5a97c', // skin shadow
-  w: '#ffffff', // eye white / glint
-  e: '#0284c7', // heroic eye iris
-  k: '#0d0a18', // ink dark crease / brow
-  u: '#f97316', // Fire Sword Magic mid flame
-  U: '#fef08a', // Fire Sword Magic solar core
-  g: '#dc2626', // Fire Sword Magic deep ember
-};
-
-const FEMALE_PALETTE: Record<string, string> = {
-  s: '#ffffff', // pearl steel highlight
-  a: '#cbd5e1', // armor base pearl silver
-  d: '#64748b', // armor mid shadow
-  v: '#334155', // deep steel shadow
-  c: '#ef476f', // crimson cloak/plume base
-  C: '#fda4af', // crimson highlight
-  B: '#be123c', // crimson shadow
-  t: '#ffd166', // gold filigree highlight
-  T: '#d97706', // gold shadow
-  h: '#fbbf24', // golden hair highlight
-  H: '#d97706', // hair mid
-  y: '#92400e', // hair shadow
-  l: '#78350f', // leather belt
-  L: '#451a03', // leather dark
-  f: '#fde2cc', // skin highlight
-  F: '#eab58f', // skin shadow
-  w: '#ffffff', // eye white / glint
-  e: '#0d9488', // emerald-teal eye iris
-  k: '#0d0a18', // ink dark crease / brow
-  u: '#38bdf8', // Frost Sword Magic mid crystal
-  U: '#e0f2fe', // Frost Sword Magic glacial core
-  g: '#0284c7', // Frost Sword Magic deep cryo
-};
-
-// --- Cape Layers ---
-function buildCapeSprites(p: Record<string, string>) {
-  return {
-    idle: compilePixelGrid(
-      [
-        '.....CCCcc',
-        '....CCcccB',
-        '...CCccBBB',
-        '...CccBBBB',
-        '..CccBBBB.',
-        '..ccBBBB..',
-        '.ccBBBB...',
-        '.cBBBB....',
-        '.BBBB.....',
-        '..BB......',
-      ],
-      p,
-      { outlineColor: OUTLINE, offsetX: 4, offsetY: 15 }
-    ),
-    walk: compilePixelGrid(
-      [
-        '......CCCcc',
-        '....CCCcccB',
-        '..CCCcccBBB',
-        '.CCcccBBBB.',
-        'CCccBBBB...',
-        'ccBBBB.....',
-        '.BBBB......',
-        '..BB.......',
-      ],
-      p,
-      { outlineColor: OUTLINE, offsetX: 1, offsetY: 15 }
-    ),
-    action: compilePixelGrid(
-      [
-        '.......CCCcc',
-        '....CCCCcccB',
-        '..CCCCcccBBB',
-        'CCCcccBBBB..',
-        '.ccBBBB.....',
-        '..BBBB......',
-      ],
-      p,
-      { outlineColor: OUTLINE, offsetX: 0, offsetY: 15 }
-    ),
-  };
-}
-
-// --- Boots & Greaves ---
-function buildLegSprites(p: Record<string, string>) {
-  return {
-    left: compilePixelGrid(
-      [
-        '.dad.',
-        '.sad.',
-        '.dad.',
-        '.dvd.',
-        'sadd.',
-        'aaddd',
-        'ddddd',
-        'vvvvv',
-      ],
-      p,
-      { outlineColor: OUTLINE, offsetX: 14, offsetY: 26 }
-    ),
-    right: compilePixelGrid(
-      [
-        '.sad..',
-        '.sad..',
-        '.dad..',
-        '.dvd..',
-        'saadd.',
-        'aaaddd',
-        'dddddd',
-        'vvvvvv',
-      ],
-      p,
-      { outlineColor: OUTLINE, offsetX: 21, offsetY: 26 }
-    ),
-    kneel: compilePixelGrid(
-      [
-        '...sad..sad..',
-        '...dad..aad..',
-        '..saadd.dddd.',
-        'vvvddd..vvvv.',
-      ],
-      p,
-      { outlineColor: OUTLINE, offsetX: 12, offsetY: 30 }
-    ),
-  };
-}
-
-// --- Torso Breastplate ---
-function buildTorsoSprite(p: Record<string, string>): CompiledRect[] {
-  return compilePixelGrid(
-    [
-      '..ssaaaaaaas..',
-      '.ssaaatttaaad.',
-      '.saaaatTtaadd.',
-      '.aaaattttaddd.',
-      '.daaaatTtaadd.',
-      '..dddddddddd..',
-      '..llllTTllll..',
-      '..LLLLtTLLLL..',
-      '...ccBBBBcc...',
-      '...cBBBBBBc...',
-    ],
-    p,
-    { outlineColor: OUTLINE, offsetX: 13, offsetY: 16 }
-  );
-}
-
-// --- Expressive Dan-the-Man Inspired Heads ---
-function buildHeadSprites(p: Record<string, string>, isFemale: boolean) {
-  if (isFemale) {
-    return {
-      normal: compilePixelGrid(
-        [
-          '.........ttt.......',
-          '........tCCct......',
-          '......sssstttss....',
-          '.....ssaaaaaaaaas..',
-          '..hhh.sattttttass..',
-          '.hhHHsaakffffkaaas.',
-          'hhHHyaakwfkffwkfaad',
-          'hHHy..akwfkffwkfadd',
-          '.Hy...akffFFFFffadd',
-          '.y....aaffkkkkffadd',
-          '......ddffffffffddd',
-          '.......ddddddddddd.',
-        ],
-        p,
-        { outlineColor: OUTLINE, offsetX: 9, offsetY: 4 }
-      ),
-      hurt: compilePixelGrid(
-        [
-          '.........ttt.......',
-          '........tCCct......',
-          '......sssstttss....',
-          '.....ssaaaaaaaaas..',
-          '..hhh.sattttttass..',
-          '.hhHHsaakffffkaaas.',
-          'hhHHyaakkkfkkfkfaad',
-          'hHHy..akffFFFFffadd',
-          '.Hy...akfFkkkkFfadd',
-          '.y....ddffffffffddd',
-          '.......ddddddddddd.',
-        ],
-        p,
-        { outlineColor: OUTLINE, offsetX: 9, offsetY: 5 }
-      ),
-    };
-  }
-
-  return {
-    normal: compilePixelGrid(
-      [
-        '........CCCCcc.....',
-        '.......CCcccBBB....',
-        '.....sssssssssss...',
-        '....ssaaaaaaaaaas..',
-        '.CCCsaatttttttaas..',
-        'CCccsaakfffffkaaas.',
-        '.BBB.aakwfkkfwkfaad',
-        '.....aakwfkkfwkfadd',
-        '.....aakffFFFFffadd',
-        '.....ddaffkkkkffddd',
-        '......dddddddddddd.',
-      ],
-      p,
-      { outlineColor: OUTLINE, offsetX: 9, offsetY: 5 }
-    ),
-    hurt: compilePixelGrid(
-      [
-        '........CCCCcc.....',
-        '.......CCcccBBB....',
-        '.....sssssssssss...',
-        '....ssaaaaaaaaaas..',
-        '.CCCsaatttttttaas..',
-        'CCccsaakfffffkaaas.',
-        '.BBB.aakkfkffkkfaad',
-        '.....aakffFFFFffadd',
-        '.....aafFkkkkkFfadd',
-        '.....ddddddddddddd.',
-      ],
-      p,
-      { outlineColor: OUTLINE, offsetX: 9, offsetY: 6 }
-    ),
-  };
-}
-
-// --- Shield & Swords ---
-function buildShieldSprite(p: Record<string, string>): CompiledRect[] {
-  return compilePixelGrid(
-    [
-      '.sssssss.',
-      'saaatttas',
-      'saatTTtas',
-      'saaatttas',
-      'daaatTdad',
-      '.daatdad.',
-      '..dadad..',
-      '...ddd...',
-    ],
-    p,
-    { outlineColor: OUTLINE, offsetX: 9, offsetY: 18 }
-  );
-}
-
-function buildSwordSprites(p: Record<string, string>) {
-  return {
-    idle: compilePixelGrid(
-      [
-        '..............www',
-        '.............wsww',
-        '............wssaw',
-        '...........wsasw.',
-        '..........wsasw..',
-        '.........wsasw...',
-        '........wsasw....',
-        '.......wsasw.....',
-        '......ttasw......',
-        '.....tTttw.......',
-        '...tTettt........',
-        '..sslllt.........',
-        '.ssallt..........',
-        'saadd............',
-        'dddd.............',
-      ],
-      p,
-      { outlineColor: OUTLINE, offsetX: 25, offsetY: 5 }
-    ),
-    swing: compilePixelGrid(
-      [
-        '................www',
-        '...............wsww',
-        '..............wssaw',
-        '.............wsasw.',
-        '............wsasw..',
-        '...........wsasw...',
-        '..........wsasw....',
-        '.........wsasw.....',
-        '........wsasw......',
-        '.......ttasw.......',
-        '......tTttw........',
-        '....tTettt.........',
-        '..ssslllt..........',
-        '.ssaaalt...........',
-        'saadd..............',
-        'dddd...............',
-      ],
-      p,
-      { outlineColor: OUTLINE, offsetX: 25, offsetY: 3 }
-    ),
-    ultimateSword: compilePixelGrid(
-      [
-        '.................www',
-        '................wUww',
-        '...............gUuww',
-        '..............guUwg.',
-        '.............guUwg..',
-        '............guUwg...',
-        '...........guUwg....',
-        '..........guUwg.....',
-        '.........guUwg......',
-        '.......ttTUuw.......',
-        '......tTTetw........',
-        '....ttTettt.........',
-        '...tTlllt...........',
-        '..ssallt............',
-        '.saadd..............',
-        '.dddd...............',
-      ],
-      p,
-      { outlineColor: OUTLINE, offsetX: 25, offsetY: 2 }
-    ),
-    victory: compilePixelGrid(
-      [
-        '..ww..',
-        '.wsaw.',
-        '.wsaw.',
-        '.wsaw.',
-        '.wsaw.',
-        '.wsaw.',
-        '.wsaw.',
-        '.wsaw.',
-        '.wsaw.',
-        '.wsaw.',
-        'ttett.',
-        'tTTt..',
-        '.ll...',
-        'saad..',
-        'dddd..',
-      ],
-      p,
-      { outlineColor: OUTLINE, offsetX: 26, offsetY: 1 }
-    ),
-    defeat: compilePixelGrid(
-      [
-        '..tT..',
-        '..ll..',
-        'ttett.',
-        '.wsaw.',
-        '.wsaw.',
-        '.wsaw.',
-        '.ssad.',
-      ],
-      p,
-      { outlineColor: OUTLINE, offsetX: 27, offsetY: 27 }
-    ),
-  };
-}
-
-// Pre-compile both gender sprite sets once at module load
-const SPRITE_CACHE = {
-  male: {
-    cape: buildCapeSprites(MALE_PALETTE),
-    legs: buildLegSprites(MALE_PALETTE),
-    torso: buildTorsoSprite(MALE_PALETTE),
-    head: buildHeadSprites(MALE_PALETTE, false),
-    shield: buildShieldSprite(MALE_PALETTE),
-    sword: buildSwordSprites(MALE_PALETTE),
-  },
-  female: {
-    cape: buildCapeSprites(FEMALE_PALETTE),
-    legs: buildLegSprites(FEMALE_PALETTE),
-    torso: buildTorsoSprite(FEMALE_PALETTE),
-    head: buildHeadSprites(FEMALE_PALETTE, true),
-    shield: buildShieldSprite(FEMALE_PALETTE),
-    sword: buildSwordSprites(FEMALE_PALETTE),
-  },
-};
-
 export const PixelKnight: React.FC<PixelKnightProps> = ({
   gender,
   state,
-  size = 120,
+  size = 110,
   className = '',
 }) => {
   const uid = useId().replace(/:/g, '');
-  const victoryGlowId = `victoryGlow-${uid}`;
   const slashGradId = `slashGrad-${uid}`;
+  const victoryGlowId = `victoryGlow-${uid}`;
   const ultAuraId = `ultAura-${uid}`;
 
-  const isFemale = gender === 'female';
-  const sprites = isFemale ? SPRITE_CACHE.female : SPRITE_CACHE.male;
-  const elemPrimary = isFemale ? '#38bdf8' : '#f97316';
-  const elemCore = isFemale ? '#e0f2fe' : '#fef08a';
-  const elemDeep = isFemale ? '#0284c7' : '#dc2626';
+  const sprites = KNIGHT_SPRITES[gender];
+
+  // Elemental identity: Male Knight = Solar Fire, Female Knight = Glacial Frost
+  const isFire = gender === 'male';
+  const elemPrimary = isFire ? '#f97316' : '#38bdf8';
+  const elemCore = isFire ? '#fef08a' : '#e0f2fe';
+  const elemDeep = isFire ? '#dc2626' : '#0284c7';
 
   let animClass = '';
+  if (state === 'idle') animClass = 'animate-[knightIdle_2.6s_ease-in-out_infinite]';
   if (state === 'walk') animClass = 'animate-[knightWalk_0.6s_ease-in-out_infinite]';
-  if (state === 'idle') animClass = 'animate-[knightIdle_2.4s_ease-in-out_infinite]';
-  if (state === 'attack') animClass = 'animate-[knightSlash_0.65s_cubic-bezier(0.3,0,0.2,1)]';
-  if (state === 'ultimate') animClass = 'animate-[knightUltimate_0.9s_cubic-bezier(0.16,1,0.3,1)]';
-  if (state === 'hurt') animClass = 'animate-[knightHurt_0.35s_ease-in-out]';
-  if (state === 'victory') animClass = 'animate-[knightVictory_1.5s_ease-in-out_infinite]';
-  if (state === 'defeat') animClass = 'opacity-50 grayscale transition-all duration-500';
+  if (state === 'attack') animClass = 'animate-[knightSlash_0.65s_cubic-bezier(0.2,0.8,0.2,1)]';
+  if (state === 'ultimate') animClass = 'animate-[knightUltimate_0.95s_cubic-bezier(0.16,1,0.3,1)]';
+  if (state === 'hurt') animClass = 'animate-[knightHurt_0.4s_ease-in-out]';
+  if (state === 'victory') animClass = 'animate-[knightVictory_0.9s_ease-in-out_infinite]';
+  if (state === 'defeat') animClass = 'opacity-70 grayscale-[40%] translate-y-2';
 
-  const capeRects =
-    state === 'walk'
-      ? sprites.cape.walk
-      : state === 'attack' || state === 'ultimate'
-      ? sprites.cape.action
-      : sprites.cape.idle;
+  const isIdle = state === 'idle';
+  const isWalk = state === 'walk';
+  const isAction = state === 'attack' || state === 'ultimate';
+
+  const capeAnim = isWalk
+    ? 'animate-[capeFlutter_0.5s_ease-in-out_infinite_alternate]'
+    : isAction
+    ? 'animate-[capeFlutter_0.3s_ease-in-out_infinite_alternate]'
+    : isIdle
+    ? 'animate-[knightCapeIdle_2.8s_ease-in-out_infinite]'
+    : '';
+
+  const torsoAnim = isWalk
+    ? 'animate-[torsoWalk_0.6s_ease-in-out_infinite]'
+    : isIdle
+    ? 'animate-[knightBodyBreathe_2.4s_ease-in-out_infinite]'
+    : '';
+
+  const headAnim = isWalk
+    ? 'animate-[headBob_0.6s_ease-in-out_infinite]'
+    : isIdle
+    ? 'animate-[knightHeadIdle_2.4s_ease-in-out_infinite]'
+    : '';
+
+  const plumeAnim = isWalk || isAction
+    ? 'animate-[plumeFlutter_0.42s_ease-in-out_infinite_alternate]'
+    : isIdle
+    ? 'animate-[knightPlumeIdle_2.6s_ease-in-out_infinite]'
+    : '';
+
+  const shieldAnim = isWalk
+    ? 'animate-[shieldWalk_0.6s_ease-in-out_infinite]'
+    : isIdle
+    ? 'animate-[knightShieldIdle_2.4s_ease-in-out_infinite]'
+    : '';
+
+  const swordIdleAnim = isWalk
+    ? 'animate-[swordWalk_0.6s_ease-in-out_infinite]'
+    : isIdle
+    ? 'animate-[knightSwordIdle_2.4s_ease-in-out_infinite]'
+    : '';
 
   return (
     <div
@@ -432,7 +87,7 @@ export const PixelKnight: React.FC<PixelKnightProps> = ({
       aria-label={`${gender} Knight (${state})`}
     >
       <svg
-        viewBox="0 0 40 40"
+        viewBox="0 0 48 48"
         width="100%"
         height="100%"
         className="w-full h-full overflow-visible drop-shadow-[0_6px_12px_rgba(0,0,0,0.75)]"
@@ -458,167 +113,190 @@ export const PixelKnight: React.FC<PixelKnightProps> = ({
 
         {/* Ground Shadow */}
         <ellipse
-          cx="20"
-          cy="35"
-          rx={state === 'defeat' ? 13 : 10}
-          ry={state === 'defeat' ? 2.5 : 2.2}
+          cx="22.5"
+          cy="44"
+          rx={state === 'defeat' ? 14 : 11.5}
+          ry={state === 'defeat' ? 2.8 : 2.5}
           fill="#000000"
-          opacity={state === 'walk' ? 0.45 : 0.4}
-          className={state === 'walk' ? 'animate-[shadowWalk_0.6s_ease-in-out_infinite]' : ''}
-          style={{ transformOrigin: '20px 35px' }}
+          opacity={isWalk ? 0.48 : 0.5}
+          className={
+            isWalk
+              ? 'animate-[shadowWalk_0.6s_ease-in-out_infinite]'
+              : isIdle
+              ? 'animate-[knightShadowIdle_2.4s_ease-in-out_infinite]'
+              : ''
+          }
+          style={{ transformOrigin: '22.5px 44px' }}
         />
 
         {/* Elemental Ultimate Aura (Fire for Male, Frost for Female) */}
         {state === 'ultimate' && (
           <g>
-            <circle cx="20" cy="20" r="19" fill={`url(#${ultAuraId})`} opacity="0.9" />
+            <circle cx="24" cy="24" r="23" fill={`url(#${ultAuraId})`} opacity="0.9" />
             <circle
-              cx="20"
-              cy="20"
-              r="16"
+              cx="24"
+              cy="24"
+              r="19"
               fill="none"
               stroke={elemPrimary}
-              strokeWidth="1.2"
+              strokeWidth="1.4"
               strokeDasharray="3,2"
             />
-            <rect x="19" y="0" width="2" height="4" fill={elemCore} />
-            <rect x="1" y="14" width="3" height="2" fill={elemPrimary} />
-            <rect x="36" y="14" width="3" height="2" fill={elemPrimary} />
-            <rect x="6" y="5" width="2" height="2" fill={elemCore} />
-            <rect x="32" y="5" width="2" height="2" fill={elemCore} />
+            <rect x="23" y="1" width="2" height="5" fill={elemCore} />
+            <rect x="2" y="18" width="4" height="2" fill={elemPrimary} />
+            <rect x="42" y="18" width="4" height="2" fill={elemPrimary} />
+            <rect x="7" y="6" width="2" height="2" fill={elemCore} />
+            <rect x="39" y="6" width="2" height="2" fill={elemCore} />
           </g>
         )}
 
         {/* Flowing Cape */}
         {state !== 'defeat' && (
-          <g
-            className={state === 'walk' ? 'animate-[capeFlutter_0.5s_ease-in-out_infinite_alternate]' : ''}
-            style={{ transformOrigin: '14px 16px' }}
-          >
-            <PixelLayer rects={capeRects} />
+          <g className={capeAnim} style={{ transformOrigin: '18px 18px' }}>
+            <PixelLayer rects={sprites.cape} />
           </g>
         )}
 
-        {/* Legs & Armored Sabatons */}
-        {state === 'walk' ? (
+        {/* Articulated Armored Legs & Sabatons */}
+        {isWalk ? (
           <g>
             <g
               className="animate-[legLeftWalk_0.6s_ease-in-out_infinite]"
-              style={{ transformOrigin: '16px 26px' }}
+              style={{ transformOrigin: '18px 31px' }}
             >
-              <PixelLayer rects={sprites.legs.left} />
+              <PixelLayer rects={sprites.legLeft} />
             </g>
             <g
               className="animate-[legRightWalk_0.6s_ease-in-out_infinite]"
-              style={{ transformOrigin: '24px 26px' }}
+              style={{ transformOrigin: '25px 31px' }}
             >
-              <PixelLayer rects={sprites.legs.right} />
+              <PixelLayer rects={sprites.legRight} />
             </g>
           </g>
         ) : state === 'defeat' ? (
-          <PixelLayer rects={sprites.legs.kneel} />
+          <g transform="translate(0, 4) scale(1, 0.85)" style={{ transformOrigin: '22px 43px' }}>
+            <PixelLayer rects={sprites.legLeft} />
+            <PixelLayer rects={sprites.legRight} />
+          </g>
         ) : (
           <g>
-            <PixelLayer rects={sprites.legs.left} />
-            <PixelLayer rects={sprites.legs.right} />
+            <PixelLayer rects={sprites.legLeft} />
+            <PixelLayer rects={sprites.legRight} />
           </g>
         )}
 
-        {/* Torso Breastplate */}
+        {/* Breathing Heroic Breastplate & Pauldrons */}
         <g
-          transform={state === 'defeat' ? 'translate(0, 4)' : undefined}
-          className={state === 'walk' ? 'animate-[torsoWalk_0.6s_ease-in-out_infinite]' : ''}
-          style={{ transformOrigin: '20px 22px' }}
+          transform={state === 'defeat' ? 'translate(1, 5) rotate(8 22 25)' : undefined}
+          className={torsoAnim}
+          style={{ transformOrigin: '22px 30px' }}
         >
           <PixelLayer rects={sprites.torso} />
         </g>
 
-        {/* Hero Head & Crest */}
+        {/* Animated Plume / Flowing Valkyrie Hair (behind helm) */}
         <g
-          transform={state === 'defeat' ? 'translate(1, 5)' : undefined}
-          className={state === 'walk' ? 'animate-[headBob_0.6s_ease-in-out_infinite]' : ''}
-          style={{ transformOrigin: '20px 13px' }}
+          transform={state === 'defeat' ? 'translate(2, 6) rotate(12 22 14)' : undefined}
+          className={plumeAnim}
+          style={{ transformOrigin: '19px 10px' }}
         >
-          <PixelLayer rects={state === 'hurt' ? sprites.head.hurt : sprites.head.normal} />
+          <PixelLayer rects={sprites.plume} />
         </g>
 
-        {/* Shield (Left / Front Hip) */}
-        {state !== 'defeat' && (
-          <g transform={state === 'attack' ? 'translate(-2, 2) rotate(-8 13 22)' : undefined}>
-            <g
-              className={state === 'walk' ? 'animate-[shieldWalk_0.6s_ease-in-out_infinite]' : ''}
-              style={{ transformOrigin: '13px 19px' }}
-            >
-              <PixelLayer rects={sprites.shield} />
-            </g>
-          </g>
-        )}
+        {/* Sculpted Heroic Helm / Head */}
+        <g
+          transform={
+            state === 'defeat'
+              ? 'translate(2, 6) rotate(14 22 14)'
+              : state === 'hurt'
+              ? 'translate(-1, 0) rotate(-6 22 14)'
+              : undefined
+          }
+          className={headAnim}
+          style={{ transformOrigin: '22px 17px' }}
+        >
+          <PixelLayer rects={sprites.head} />
+        </g>
 
-        {/* Sword & Combat Slash FX */}
+        {/* Sword & Combat Slash FX (right hand, drawn before front-left shield or layered cleanly) */}
         {state === 'ultimate' ? (
           <g>
             <path
-              d="M21,2 C43,4 48,20 40,37"
+              d="M25,2 C51,6 56,24 46,43"
               fill="none"
               stroke={elemCore}
-              strokeWidth="5"
+              strokeWidth="5.5"
               strokeLinecap="square"
               className="animate-[slashArc_0.7s_ease-out_forwards]"
             />
             <path
-              d="M24,5 C39,8 45,21 36,34"
+              d="M28,6 C47,10 53,25 43,40"
               fill="none"
               stroke={`url(#${slashGradId})`}
-              strokeWidth="3.5"
+              strokeWidth="3.8"
               strokeLinecap="square"
               className="animate-[slashArc_0.65s_ease-out_0.1s_forwards]"
             />
             <g
               className="animate-[swordSwing_0.75s_cubic-bezier(0.3,0,0.2,1)_forwards]"
-              style={{ transformOrigin: '26px 16px' }}
+              style={{ transformOrigin: '31px 26px' }}
             >
-              <PixelLayer rects={sprites.sword.ultimateSword} />
-              {/* Fire embers or Frost crystals orbiting blade */}
-              <rect x="34" y="6" width="2" height="2" fill={elemCore} />
-              <rect x="41" y="3" width="2" height="2" fill={elemPrimary} />
-              <rect x="30" y="12" width="2" height="2" fill={elemPrimary} />
+              <PixelLayer rects={sprites.swordUltimate} />
+              <rect x="40" y="7" width="2" height="2" fill={elemCore} />
+              <rect x="45" y="4" width="2" height="2" fill={elemPrimary} />
+              <rect x="35" y="15" width="2" height="2" fill={elemPrimary} />
             </g>
           </g>
         ) : state === 'attack' ? (
           <g>
             <path
-              d="M23,4 C40,8 45,21 38,34"
+              d="M27,5 C48,9 54,25 44,40"
               fill="none"
               stroke={`url(#${slashGradId})`}
-              strokeWidth="3.5"
+              strokeWidth="4"
               strokeLinecap="square"
               className="animate-[slashArc_0.5s_ease-out_forwards]"
             />
             <g
               className="animate-[swordSwing_0.55s_cubic-bezier(0.3,0,0.2,1)_forwards]"
-              style={{ transformOrigin: '26px 17px' }}
+              style={{ transformOrigin: '31px 26px' }}
             >
-              <PixelLayer rects={sprites.sword.swing} />
+              <PixelLayer rects={sprites.sword} />
             </g>
           </g>
         ) : state === 'victory' ? (
           <g>
-            <circle cx="28" cy="2" r="10" fill={`url(#${victoryGlowId})`} />
-            <PixelLayer rects={sprites.sword.victory} />
-            <g transform="translate(28, 1)" className="animate-spin" style={{ animationDuration: '4s' }}>
+            <circle cx="38" cy="4" r="11" fill={`url(#${victoryGlowId})`} />
+            <g transform="rotate(-18 31 26) translate(-1, -3)">
+              <PixelLayer rects={sprites.sword} />
+            </g>
+            <g transform="translate(38, 3)" className="animate-spin" style={{ animationDuration: '4s' }}>
               <rect x="-4" y="-1" width="8" height="2" fill="#fef08a" />
               <rect x="-1" y="-4" width="2" height="8" fill="#fef08a" />
               <rect x="-1" y="-1" width="2" height="2" fill="#ffffff" />
             </g>
           </g>
         ) : state === 'defeat' ? (
-          <PixelLayer rects={sprites.sword.defeat} />
+          <g transform="translate(3, 10) rotate(58 31 26)">
+            <PixelLayer rects={sprites.sword} />
+          </g>
         ) : (
-          <g
-            className={state === 'walk' ? 'animate-[swordWalk_0.6s_ease-in-out_infinite]' : ''}
-            style={{ transformOrigin: '26px 18px' }}
-          >
-            <PixelLayer rects={sprites.sword.idle} />
+          <g className={swordIdleAnim} style={{ transformOrigin: '31px 26px' }}>
+            <PixelLayer rects={sprites.sword} />
+            {isIdle && (
+              <g className="animate-[knightGlintPulse_2.2s_ease-in-out_infinite]">
+                <PixelLayer rects={sprites.bladeGlint} />
+              </g>
+            )}
+          </g>
+        )}
+
+        {/* Royal Kite Shield (Left Guard) */}
+        {state !== 'defeat' && (
+          <g transform={state === 'attack' ? 'translate(-2, 2) rotate(-10 18 27)' : undefined}>
+            <g className={shieldAnim} style={{ transformOrigin: '18px 27px' }}>
+              <PixelLayer rects={sprites.shield} />
+            </g>
           </g>
         )}
       </svg>

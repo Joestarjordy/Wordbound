@@ -8,9 +8,21 @@ export interface CompiledRect {
 }
 
 export type EnemyWeaponMotion = 'slash' | 'staff' | 'claw' | 'innate';
+export type EnemyIdleStyle = 'breathe' | 'hover' | 'slime' | 'stalk' | 'colossal';
+export type EnemyBackIdleAnim = 'wing' | 'cape' | 'tail' | 'halo' | 'aura';
 
 export interface AnimatedSpriteLayers {
+  /** Base layer: planted legs/feet for grounded units, or core body for floating/slime units */
   body: CompiledRect[];
+  /** Breathing upper torso & head (keeps grounded units' feet planted during idle) */
+  upperBody?: CompiledRect[];
+  upperPivot?: readonly [number, number];
+  /** Rear animated appendage: wings, cape, tail, halo, or floating spores/runes */
+  backLayer?: CompiledRect[];
+  backPivot?: readonly [number, number];
+  backIdleAnim?: EnemyBackIdleAnim;
+  /** Emissive highlights: glowing eyes, runes, embers, or magic cores pulsing softly */
+  glowLayer?: CompiledRect[];
   weapon?: CompiledRect[];
   weaponPivot?: readonly [number, number];
   offhandWeapon?: CompiledRect[];
@@ -18,6 +30,20 @@ export interface AnimatedSpriteLayers {
   weaponMotion: EnemyWeaponMotion;
   weaponBehindBody?: boolean;
   spellTip?: readonly [number, number];
+  idleStyle?: EnemyIdleStyle;
+}
+
+/** Flattens all compiled sprite layers in back-to-front draw order */
+export function flattenSpriteLayers(layers: AnimatedSpriteLayers): CompiledRect[] {
+  const out: CompiledRect[] = [];
+  if (layers.backLayer) out.push(...layers.backLayer);
+  if (layers.offhandWeapon) out.push(...layers.offhandWeapon);
+  if (layers.weaponBehindBody && layers.weapon) out.push(...layers.weapon);
+  out.push(...layers.body);
+  if (layers.upperBody) out.push(...layers.upperBody);
+  if (!layers.weaponBehindBody && layers.weapon) out.push(...layers.weapon);
+  if (layers.glowLayer) out.push(...layers.glowLayer);
+  return out;
 }
 
 export interface CompileOptions {
@@ -156,6 +182,56 @@ export class PixelGrid {
     const iy = Math.round(y);
     if (ix < 0 || ix >= this.width || iy < 0 || iy >= this.height) return null;
     return this.grid[iy][ix];
+  }
+
+  clear(x: number, y: number): void {
+    const ix = Math.round(x);
+    const iy = Math.round(y);
+    if (ix < 0 || ix >= this.width || iy < 0 || iy >= this.height) return;
+    this.grid[iy][ix] = null;
+    this.canOutlineFrom[iy][ix] = false;
+  }
+
+  /** Checkerboard pixel-art dithering for organic fur, armor sheen, and scale depth */
+  dither(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    color: string,
+    phase = 0,
+    outlineable = true
+  ): void {
+    const x0 = Math.round(x);
+    const y0 = Math.round(y);
+    const x1 = Math.round(x + w);
+    const y1 = Math.round(y + h);
+    for (let py = y0; py < y1; py++) {
+      for (let px = x0; px < x1; px++) {
+        if (((px + py + phase) & 1) === 0) {
+          this.set(px, py, color, outlineable);
+        }
+      }
+    }
+  }
+
+  /** Vertically beveled metallic/stone band with top highlight, mid body, and bottom shadow */
+  shadedRect(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    topCol: string,
+    midCol: string,
+    botCol: string,
+    outlineable = true
+  ): void {
+    const x0 = Math.round(x);
+    const y0 = Math.round(y);
+    const ih = Math.max(1, Math.round(h));
+    this.rect(x0, y0, w, ih, midCol, outlineable);
+    if (ih >= 2) this.rect(x0, y0, w, 1, topCol, outlineable);
+    if (ih >= 3) this.rect(x0, y0 + ih - 1, w, 1, botCol, outlineable);
   }
 
   rect(x: number, y: number, w: number, h: number, color: string, outlineable = true): void {
