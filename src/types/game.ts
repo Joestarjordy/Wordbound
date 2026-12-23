@@ -172,4 +172,5 @@ export interface CombatState {
   bossEnrageBonus?: number;
   scorchedTileId?: string;
   astralTileId?: string;
+  revealedHints: Record<number, string>;
 }

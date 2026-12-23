@@ -56,6 +56,15 @@ import { MainMenu } from './components/layout/MainMenu';
 import { CharacterSelectScreen } from './components/layout/CharacterSelectScreen';
 import { Maximize, RotateCw } from 'lucide-react';
 
+const HINT_COST = 500;
+
+function buildRowWithHints(
+  length: number,
+  revealedHints: Record<number, string>
+): string {
+  return Array.from({ length }, (_, idx) => revealedHints[idx] || ' ').join('');
+}
+
 export const App: React.FC = () => {
   const [screen, setScreen] = useState<'intro' | 'menu' | 'character-select' | 'game'>('intro');
   const [gameMode, setGameMode] = useState<GameMode>('campaign');
@@ -368,7 +377,7 @@ export const App: React.FC = () => {
         targetEntry: targetWord,
         letterPool,
         guesses: [],
-        currentGuess: '',
+        currentGuess: buildRowWithHints(targetWord.word.length, {}),
         evaluations: [],
         keyboardStatus: {},
         status: 'guessing',
@@ -385,6 +394,7 @@ export const App: React.FC = () => {
         bossEnrageBonus: 0,
         scorchedTileId,
         astralTileId,
+        revealedHints: {},
       });
 
       soundEngine.startBgm(enemy.type === 'boss' ? 'boss' : 'combat');
@@ -534,11 +544,18 @@ export const App: React.FC = () => {
 
       setCombatState((prev) => {
         if (!prev || prev.status !== 'guessing') return prev;
-        if (prev.currentGuess.length >= prev.targetWord.length) return prev;
+        const len = prev.targetWord.length;
+        const chars = Array.from({ length: len }, (_, idx) => {
+          const ch = prev.currentGuess[idx];
+          return ch && ch !== ' ' ? ch : prev.revealedHints[idx] || ' ';
+        });
+        const emptyIdx = chars.findIndex((c, idx) => c === ' ' && !(idx in prev.revealedHints));
+        if (emptyIdx === -1) return prev;
+        chars[emptyIdx] = char.toUpperCase();
 
         return {
           ...prev,
-          currentGuess: prev.currentGuess + char.toUpperCase(),
+          currentGuess: chars.join(''),
           invalidMessage: null,
         };
       });
@@ -548,14 +565,23 @@ export const App: React.FC = () => {
 
   const handleBackspace = useCallback(() => {
     setCombatState((prev) => {
-      if (!prev || prev.status !== 'guessing' || prev.currentGuess.length === 0) {
-        return prev;
+      if (!prev || prev.status !== 'guessing') return prev;
+      const len = prev.targetWord.length;
+      const chars = Array.from({ length: len }, (_, idx) => {
+        const ch = prev.currentGuess[idx];
+        return ch && ch !== ' ' ? ch : prev.revealedHints[idx] || ' ';
+      });
+      for (let idx = len - 1; idx >= 0; idx -= 1) {
+        if (chars[idx] !== ' ' && !(idx in prev.revealedHints)) {
+          chars[idx] = ' ';
+          return {
+            ...prev,
+            currentGuess: chars.join(''),
+            invalidMessage: null,
+          };
+        }
       }
-      return {
-        ...prev,
-        currentGuess: prev.currentGuess.slice(0, -1),
-        invalidMessage: null,
-      };
+      return prev;
     });
   }, []);
 
@@ -564,7 +590,7 @@ export const App: React.FC = () => {
       if (!prev || prev.status !== 'guessing') return prev;
       return {
         ...prev,
-        currentGuess: '',
+        currentGuess: buildRowWithHints(prev.targetWord.length, prev.revealedHints),
         invalidMessage: null,
       };
     });
@@ -573,27 +599,103 @@ export const App: React.FC = () => {
   const handleRemoveLetterAt = useCallback((index: number) => {
     setCombatState((prev) => {
       if (!prev || prev.status !== 'guessing') return prev;
-      const g = prev.currentGuess;
-      if (index < 0 || index >= g.length) return prev;
-      const next = g.slice(0, index) + g.slice(index + 1);
+      if (index in prev.revealedHints) return prev;
+      const len = prev.targetWord.length;
+      if (index < 0 || index >= len) return prev;
+      const chars = Array.from({ length: len }, (_, idx) => {
+        const ch = prev.currentGuess[idx];
+        return ch && ch !== ' ' ? ch : prev.revealedHints[idx] || ' ';
+      });
+      chars[index] = ' ';
       return {
         ...prev,
-        currentGuess: next,
+        currentGuess: chars.join(''),
         invalidMessage: null,
       };
     });
   }, []);
+
+  const handleUseHint = useCallback(() => {
+    const prev = combatStateRef.current;
+    if (!prev || prev.status !== 'guessing') return;
+
+    if (profile.totalPoints < HINT_COST) {
+      soundEngine.playTileResult('absent');
+      spawnFloatingText(`NEED ${HINT_COST.toLocaleString()} PTS FOR HINT!`, '#f43f5e', true);
+      return;
+    }
+
+    const len = prev.targetWord.length;
+    const unhintedIndices: number[] = [];
+    for (let i = 0; i < len; i += 1) {
+      if (!(i in prev.revealedHints)) {
+        unhintedIndices.push(i);
+      }
+    }
+    if (unhintedIndices.length === 0) return;
+
+    // Prefer unlocking a slot that hasn't already been solved green in a previous attempt
+    const greenSolvedIndices = new Set<number>();
+    prev.evaluations.forEach((row) => {
+      row.forEach((cell, idx) => {
+        if (cell.state === 'correct') {
+          greenSolvedIndices.add(idx);
+        }
+      });
+    });
+
+    const preferred = unhintedIndices.filter((idx) => !greenSolvedIndices.has(idx));
+    const pool = preferred.length > 0 ? preferred : unhintedIndices;
+    const chosenIndex = pool[Math.floor(Math.random() * pool.length)];
+    const chosenLetter = prev.targetWord[chosenIndex].toUpperCase();
+
+    setProfile((curr) => {
+      if (curr.totalPoints < HINT_COST) return curr;
+      const updated: PlayerProfile = {
+        ...curr,
+        totalPoints: Math.max(0, curr.totalPoints - HINT_COST),
+      };
+      saveProfile(updated);
+      return updated;
+    });
+
+    setCombatState((curr) => {
+      if (!curr || curr.status !== 'guessing') return curr;
+      const nextHints = {
+        ...curr.revealedHints,
+        [chosenIndex]: chosenLetter,
+      };
+      const chars = Array.from({ length: curr.targetWord.length }, (_, idx) => {
+        if (idx in nextHints) return nextHints[idx];
+        const ch = curr.currentGuess[idx];
+        return ch && ch !== ' ' ? ch : ' ';
+      });
+      return {
+        ...curr,
+        revealedHints: nextHints,
+        currentGuess: chars.join(''),
+        invalidMessage: null,
+      };
+    });
+
+    soundEngine.playUnlockSound();
+    spawnFloatingText(
+      `💡 HINT UNLOCKED: "${chosenLetter}" (-${HINT_COST.toLocaleString()} PTS)`,
+      '#38bdf8',
+      true
+    );
+  }, [profile.totalPoints, spawnFloatingText]);
 
   // --- Submit Wordle Guess & Turn-Based Combat Logic ---
   const handleEnter = useCallback(() => {
     const prev = combatStateRef.current;
     if (!prev || prev.status !== 'guessing') return;
 
-    const guess = prev.currentGuess.trim().toUpperCase();
+    const guess = prev.currentGuess.toUpperCase();
     const targetLen = prev.targetWord.length;
 
-    // Validate length
-    if (guess.length !== targetLen) {
+    // Validate length & ensure every blank is filled
+    if (guess.length !== targetLen || guess.includes(' ')) {
       soundEngine.playTileResult('absent');
       setCombatState((curr) =>
         curr
@@ -724,7 +826,10 @@ export const App: React.FC = () => {
         guesses: newGuesses,
         evaluations: newEvaluations,
         keyboardStatus: nextKeyboard,
-        currentGuess: '',
+        currentGuess:
+          isCorrect || isFatalMiss
+            ? ''
+            : buildRowWithHints(targetLen, curr.revealedHints),
         enemyHp: isCorrect && !isFirstTryUltimate ? 0 : nextEnemyHp,
         status: isCorrect ? 'victory' : isFatalMiss ? 'defeat' : 'guessing',
         earnedPoints: isCorrect ? 500 : 0,
@@ -1500,10 +1605,13 @@ export const App: React.FC = () => {
           {inCombat && combatState ? (
             <CombatOverlay
               combatState={combatState}
+              playerPoints={profile.totalPoints}
+              hintCost={HINT_COST}
               onChar={handleChar}
               onEnter={handleEnter}
               onBackspace={handleBackspace}
               onClear={handleClear}
+              onUseHint={handleUseHint}
               onRemoveLetterAt={handleRemoveLetterAt}
               disabled={combatState.status !== 'guessing'}
             />

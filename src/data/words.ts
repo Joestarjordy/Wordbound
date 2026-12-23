@@ -1,4 +1,9 @@
 import { DifficultyLevel, GuessEvaluation, LetterTile, WordEntry } from '../types/game';
+import {
+  GENERAL_EASY_WORDS,
+  GENERAL_HARD_WORDS,
+  GENERAL_MEDIUM_WORDS,
+} from './generalWords';
 
 export const EASY_WORDS: WordEntry[] = [
   // 4-letter universal words
@@ -522,6 +527,7 @@ export const EASY_WORDS: WordEntry[] = [
     example: 'Traveling across continents opened his eyes to the beauty of the world.',
     difficulty: 'easy',
   },
+  ...GENERAL_EASY_WORDS,
 ];
 
 export const MEDIUM_WORDS: WordEntry[] = [
@@ -1060,6 +1066,7 @@ export const MEDIUM_WORDS: WordEntry[] = [
     example: 'The veteran warrior trained new recruits at sunrise.',
     difficulty: 'medium',
   },
+  ...GENERAL_MEDIUM_WORDS,
 ];
 
 export const HARD_WORDS: WordEntry[] = [
@@ -1526,6 +1533,7 @@ export const HARD_WORDS: WordEntry[] = [
     example: 'Wraiths gathered around the ruined altar at midnight.',
     difficulty: 'hard',
   },
+  ...GENERAL_HARD_WORDS,
 ];
 
 export const ALL_WORDS: WordEntry[] = [

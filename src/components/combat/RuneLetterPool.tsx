@@ -1,30 +1,40 @@
 import React from 'react';
 import { GuessEvaluation, LetterState, LetterTile } from '../../types/game';
 import { soundEngine } from '../../utils/sound';
-import { Swords, RotateCcw, Delete } from 'lucide-react';
+import { Swords, RotateCcw, Delete, Lightbulb } from 'lucide-react';
 
 interface RuneLetterPoolProps {
   letterPool: LetterTile[];
   keyboardStatus: Record<string, LetterState>;
   evaluations?: GuessEvaluation[][];
+  revealedHints?: Record<number, string>;
   onSelectLetter: (letter: string, tile?: LetterTile) => void;
   onBackspace: () => void;
   onClear: () => void;
+  onUseHint: () => void;
   onEnter: () => void;
   disabled?: boolean;
   canSubmit: boolean;
+  canUseHint: boolean;
+  hintCost: number;
+  playerPoints: number;
 }
 
 export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
   letterPool,
   keyboardStatus,
   evaluations = [],
+  revealedHints = {},
   onSelectLetter,
   onBackspace,
   onClear,
+  onUseHint,
   onEnter,
   disabled = false,
   canSubmit,
+  canUseHint,
+  hintCost,
+  playerPoints,
 }) => {
   const handleLetterClick = (tile: LetterTile) => {
     if (disabled) return;
@@ -32,31 +42,36 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
     onSelectLetter(tile.letter, tile);
   };
 
-  // Track max occurrences of each letter marked 'correct' or 'present' across any guess
-  // This ensures that if duplicate letter tiles exist in the pool (e.g. 'P' and 'P'),
-  // only the exact number of instances actually cracked by the player turn green/yellow,
-  // preventing the duplicate letter from accidentally spilling/leaking to green.
-  const maxCorrectPerLetter: Record<string, number> = {};
+  // Track confirmed green positions (from past guesses + unlocked Hints) and present counts
+  // so duplicate letter tiles only turn green/yellow for the exact number of confirmed instances.
+  const confirmedGreenPositions: Record<string, Set<number>> = {};
   const maxPresentOrCorrectPerLetter: Record<string, number> = {};
+
+  Object.entries(revealedHints).forEach(([idxStr, char]) => {
+    const upper = char.toUpperCase();
+    if (!confirmedGreenPositions[upper]) {
+      confirmedGreenPositions[upper] = new Set<number>();
+    }
+    confirmedGreenPositions[upper].add(Number(idxStr));
+  });
 
   if (evaluations.length > 0) {
     evaluations.forEach((guessRow) => {
-      const correctInRow: Record<string, number> = {};
       const presentOrCorrectInRow: Record<string, number> = {};
 
-      guessRow.forEach(({ letter, state }) => {
+      guessRow.forEach(({ letter, state }, colIdx) => {
         if (!letter) return;
         if (state === 'correct') {
-          correctInRow[letter] = (correctInRow[letter] || 0) + 1;
+          if (!confirmedGreenPositions[letter]) {
+            confirmedGreenPositions[letter] = new Set<number>();
+          }
+          confirmedGreenPositions[letter].add(colIdx);
           presentOrCorrectInRow[letter] = (presentOrCorrectInRow[letter] || 0) + 1;
         } else if (state === 'present') {
           presentOrCorrectInRow[letter] = (presentOrCorrectInRow[letter] || 0) + 1;
         }
       });
 
-      Object.entries(correctInRow).forEach(([char, count]) => {
-        maxCorrectPerLetter[char] = Math.max(maxCorrectPerLetter[char] || 0, count);
-      });
       Object.entries(presentOrCorrectInRow).forEach(([char, count]) => {
         maxPresentOrCorrectPerLetter[char] = Math.max(
           maxPresentOrCorrectPerLetter[char] || 0,
@@ -65,6 +80,18 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
       });
     });
   }
+
+  const maxCorrectPerLetter: Record<string, number> = {};
+  Object.entries(confirmedGreenPositions).forEach(([char, idxSet]) => {
+    maxCorrectPerLetter[char] = idxSet.size;
+    maxPresentOrCorrectPerLetter[char] = Math.max(
+      maxPresentOrCorrectPerLetter[char] || 0,
+      idxSet.size
+    );
+  });
+
+  const hasAnyEvaluationOrHint =
+    evaluations.length > 0 || Object.keys(revealedHints).length > 0;
 
   // Counter to track which instance of a letter we are rendering (e.g. 1st 'P' vs 2nd 'P')
   const letterSeenCount: Record<string, number> = {};
@@ -87,7 +114,7 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
           const instanceIndex = letterSeenCount[char];
 
           let evalState: LetterState | undefined;
-          if (evaluations.length > 0) {
+          if (hasAnyEvaluationOrHint) {
             const maxCorrect = maxCorrectPerLetter[char] || 0;
             const maxPresentOrCorrect = maxPresentOrCorrectPerLetter[char] || 0;
 
@@ -154,8 +181,8 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
         })}
       </div>
 
-      {/* Action Controls in Sequence: Clear, Backspace, Submit Attack (Larger Touch Targets) */}
-      <div className="flex items-center justify-center gap-2 sm:gap-3 w-full max-w-md mx-auto mt-1.5">
+      {/* Action Controls in Sequence: Clear, Back, Hint (500 PTS), Submit Attack */}
+      <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 w-full max-w-xl mx-auto mt-1.5">
         <button
           type="button"
           onClick={() => {
@@ -163,10 +190,10 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
             onClear();
           }}
           disabled={disabled}
-          className="combat-action-btn pixel-btn flex-1 min-w-[82px] max-w-[120px] bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2.5 sm:py-3 px-2.5 rounded-xs font-pixel text-[11px] sm:text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
+          className="combat-action-btn pixel-btn flex-1 min-w-0 bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2.5 sm:py-3 px-1.5 sm:px-2.5 rounded-xs font-pixel text-[9px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
           title="Clear current guess"
         >
-          <RotateCcw className="w-4 h-4 text-rose-400 shrink-0" />
+          <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-400 shrink-0" />
           <span className="whitespace-nowrap">CLEAR</span>
         </button>
 
@@ -177,11 +204,44 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
             onBackspace();
           }}
           disabled={disabled}
-          className="combat-action-btn pixel-btn flex-1 min-w-[82px] max-w-[120px] bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2.5 sm:py-3 px-2.5 rounded-xs font-pixel text-[11px] sm:text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
+          className="combat-action-btn pixel-btn flex-1 min-w-0 bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2.5 sm:py-3 px-1.5 sm:px-2.5 rounded-xs font-pixel text-[9px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
           title="Remove last letter"
         >
-          <Delete className="w-4 h-4 text-amber-400 shrink-0" />
+          <Delete className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
           <span className="whitespace-nowrap">BACK</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            if (canUseHint) {
+              onUseHint();
+            }
+          }}
+          disabled={disabled || !canUseHint}
+          className={`combat-action-btn pixel-btn flex-[1.2] min-w-0 py-2.5 sm:py-3 px-1.5 sm:px-2.5 rounded-xs font-pixel text-[9px] sm:text-xs flex items-center justify-center gap-1 border transition-all whitespace-nowrap ${
+            canUseHint
+              ? 'bg-gradient-to-r from-sky-700 to-indigo-700 hover:from-sky-600 hover:to-indigo-600 text-cyan-100 border-cyan-400 shadow-pixel-sm cursor-pointer'
+              : 'bg-slate-900 border-slate-700 text-gray-500 cursor-not-allowed opacity-50'
+          }`}
+          title={
+            playerPoints < hintCost
+              ? `Need ${hintCost.toLocaleString()} PTS to unlock 1 random letter (You have ${playerPoints.toLocaleString()} PTS)`
+              : canUseHint
+              ? `Spend ${hintCost.toLocaleString()} PTS to unlock 1 random letter in the blanks`
+              : 'All blanks are already unlocked'
+          }
+          aria-label={`Use Hint for ${hintCost.toLocaleString()} points`}
+        >
+          <Lightbulb
+            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
+              canUseHint ? 'text-amber-300' : 'text-gray-500'
+            }`}
+          />
+          <span className="whitespace-nowrap">HINT</span>
+          <span className="text-[7px] sm:text-[9px] px-1 py-0.2 rounded bg-black/45 text-amber-300 border border-amber-400/40 shrink-0">
+            {hintCost.toLocaleString()}
+          </span>
         </button>
 
         <button
@@ -192,14 +252,14 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
             }
           }}
           disabled={disabled || !canSubmit}
-          className={`combat-action-btn pixel-btn flex-[1.5] min-w-[124px] max-w-[175px] py-2.5 sm:py-3 px-3.5 rounded-xs font-pixel text-xs sm:text-sm flex items-center justify-center gap-1.5 border transition-all cursor-pointer whitespace-nowrap ${
+          className={`combat-action-btn pixel-btn flex-[1.35] min-w-0 py-2.5 sm:py-3 px-2 sm:px-3.5 rounded-xs font-pixel text-[10px] sm:text-sm flex items-center justify-center gap-1 border transition-all cursor-pointer whitespace-nowrap ${
             canSubmit
               ? 'bg-gradient-to-r from-emerald-600 to-amber-600 hover:from-emerald-500 hover:to-amber-500 text-white border-emerald-400 shadow-pixel animate-pulse'
               : 'bg-slate-900 border-slate-700 text-gray-500 cursor-not-allowed opacity-50'
           }`}
           title="Submit guess to attack enemy"
         >
-          <Swords className="w-4 h-4 text-amber-300 shrink-0" />
+          <Swords className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300 shrink-0" />
           <span className="whitespace-nowrap">ATTACK</span>
         </button>
       </div>

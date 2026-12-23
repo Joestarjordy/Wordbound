@@ -9,6 +9,7 @@ interface WordleGridProps {
   shakeRowIndex: number | null;
   currentRow: number;
   maxChances?: number;
+  revealedHints?: Record<number, string>;
   onRemoveLetterAt?: (index: number) => void;
 }
 
@@ -20,6 +21,7 @@ export const WordleGrid: React.FC<WordleGridProps> = ({
   shakeRowIndex,
   currentRow,
   maxChances = 4,
+  revealedHints = {},
   onRemoveLetterAt,
 }) => {
   const rows = Array.from({ length: maxChances });
@@ -39,6 +41,12 @@ export const WordleGrid: React.FC<WordleGridProps> = ({
           : '';
         const rowEvaluations = evaluations[rowIndex] || [];
         const isShaking = shakeRowIndex === rowIndex;
+        const firstEmptySlot = isCurrent
+          ? Array.from({ length: targetLength }).findIndex((_, idx) => {
+              const ch = guess[idx];
+              return (!ch || ch === ' ') && !(idx in revealedHints);
+            })
+          : -1;
 
         return (
           <div
@@ -63,10 +71,16 @@ export const WordleGrid: React.FC<WordleGridProps> = ({
 
             {/* Letter Boxes / Placeholders */}
             {Array.from({ length: targetLength }).map((_, colIndex) => {
-              const letter = guess[colIndex] || '';
+              const isHintSlot = isCurrent && colIndex in revealedHints;
+              const rawChar = guess[colIndex] || '';
+              const letter = isCurrent
+                ? rawChar && rawChar !== ' '
+                  ? rawChar
+                  : revealedHints[colIndex] || ''
+                : rawChar;
               const evaluation = rowEvaluations[colIndex];
               const state = evaluation ? evaluation.state : 'empty';
-              const isActiveSlot = isCurrent && colIndex === currentGuess.length;
+              const isActiveSlot = isCurrent && colIndex === firstEmptySlot;
 
               let bgStyle = 'bg-slate-900/90 border-slate-700/80 text-white';
               let flipAnim = '';
@@ -80,6 +94,9 @@ export const WordleGrid: React.FC<WordleGridProps> = ({
               } else if (state === 'absent') {
                 bgStyle = 'bg-slate-800/90 border-slate-900 text-slate-400';
                 flipAnim = `animate-[flipIn_0.35s_ease-out_${colIndex * 90}ms_forwards]`;
+              } else if (isHintSlot) {
+                // Locked letter revealed by Hint — styled green as a confirmed correct letter
+                bgStyle = 'bg-emerald-600 border-emerald-400 text-white shadow-[0_0_10px_rgba(16,185,129,0.55)]';
               } else if (isCurrent && letter) {
                 // Filled slot in current attempt
                 bgStyle = 'bg-slate-800 border-amber-400 text-amber-200 scale-105 shadow-[0_0_8px_rgba(251,191,36,0.3)] cursor-pointer hover:border-rose-400';
@@ -98,10 +115,11 @@ export const WordleGrid: React.FC<WordleGridProps> = ({
                 <div
                   key={colIndex}
                   onClick={() => {
-                    if (isCurrent && letter && onRemoveLetterAt) {
+                    if (isCurrent && letter && !isHintSlot && onRemoveLetterAt) {
                       onRemoveLetterAt(colIndex);
                     }
                   }}
+                  title={isHintSlot ? 'Unlocked Hint Letter' : undefined}
                   className={`wordle-cell flex items-center justify-center font-pixel font-bold border-2 transition-all duration-200 rounded-xs select-none relative ${bgStyle} ${flipAnim}`}
                 >
                   {letter ? (
@@ -111,6 +129,12 @@ export const WordleGrid: React.FC<WordleGridProps> = ({
                       _
                     </span>
                   ) : null}
+                  {isHintSlot && (
+                    <span
+                      className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-amber-300 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                  )}
                 </div>
               );
             })}

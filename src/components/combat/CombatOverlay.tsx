@@ -6,20 +6,26 @@ import { Swords, AlertCircle, Heart } from 'lucide-react';
 
 interface CombatOverlayProps {
   combatState: CombatState;
+  playerPoints: number;
+  hintCost: number;
   onChar: (char: string, tile?: LetterTile) => void;
   onEnter: () => void;
   onBackspace: () => void;
   onClear: () => void;
+  onUseHint: () => void;
   onRemoveLetterAt: (index: number) => void;
   disabled?: boolean;
 }
 
 export const CombatOverlay: React.FC<CombatOverlayProps> = ({
   combatState,
+  playerPoints,
+  hintCost,
   onChar,
   onEnter,
   onBackspace,
   onClear,
+  onUseHint,
   onRemoveLetterAt,
   disabled = false,
 }) => {
@@ -34,12 +40,20 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
     invalidMessage,
     status,
     maxChances,
+    revealedHints,
   } = combatState;
 
   const targetLength = targetWord.length;
   const currentRow = guesses.length;
   const chancesLeft = maxChances - currentRow;
-  const canSubmit = currentGuess.length === targetLength;
+  const canSubmit =
+    currentGuess.length === targetLength && !currentGuess.includes(' ');
+  const hasUnrevealedSlot = Object.keys(revealedHints).length < targetLength;
+  const canUseHint =
+    !disabled &&
+    status === 'guessing' &&
+    playerPoints >= hintCost &&
+    hasUnrevealedSlot;
 
   // Physical Keyboard Listener
   useEffect(() => {
@@ -136,6 +150,7 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
           shakeRowIndex={shakeRowIndex}
           currentRow={currentRow}
           maxChances={maxChances}
+          revealedHints={revealedHints}
           onRemoveLetterAt={onRemoveLetterAt}
         />
       </div>
@@ -146,12 +161,17 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
           letterPool={letterPool}
           keyboardStatus={keyboardStatus}
           evaluations={evaluations}
+          revealedHints={revealedHints}
           onSelectLetter={onChar}
           onBackspace={onBackspace}
           onClear={onClear}
+          onUseHint={onUseHint}
           onEnter={onEnter}
           disabled={disabled || status !== 'guessing'}
           canSubmit={canSubmit}
+          canUseHint={canUseHint}
+          hintCost={hintCost}
+          playerPoints={playerPoints}
         />
       </div>
     </div>
