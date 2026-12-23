@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { CombatState, LetterTile } from '../../types/game';
+import { CombatState } from '../../types/game';
 import { WordleGrid } from './WordleGrid';
 import { RuneLetterPool } from './RuneLetterPool';
 import { Swords, AlertCircle, Heart } from 'lucide-react';
@@ -8,7 +8,8 @@ interface CombatOverlayProps {
   combatState: CombatState;
   playerPoints: number;
   hintCost: number;
-  onChar: (char: string, tile?: LetterTile) => void;
+  safeHintLimit: number;
+  onChar: (char: string) => void;
   onEnter: () => void;
   onBackspace: () => void;
   onClear: () => void;
@@ -21,6 +22,7 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
   combatState,
   playerPoints,
   hintCost,
+  safeHintLimit,
   onChar,
   onEnter,
   onBackspace,
@@ -118,19 +120,6 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
           </div>
         </div>
 
-        {/* Boss Runic Modifier Header Badge */}
-        {combatState.enemy.type === 'boss' && combatState.enemy.bossModifier && (
-          <div className="w-full flex items-center justify-between px-2.5 py-1 bg-red-950/80 border border-amber-500/50 rounded text-[8px] sm:text-[9px] font-pixel shadow-[0_0_8px_rgba(245,158,11,0.25)]">
-            <span className="text-amber-400 font-bold flex items-center gap-1 shrink-0">
-              <span>{combatState.enemy.bossModifier.icon}</span>
-              <span>{combatState.enemy.bossModifier.badge}</span>
-            </span>
-            <span className="text-gray-300 text-[8px] truncate ml-1 sm:ml-2">
-              {combatState.enemy.bossModifier.description}
-            </span>
-          </div>
-        )}
-
         {/* Invalid word / alert message */}
         {invalidMessage && (
           <div className="bg-rose-950/95 border border-rose-500 text-rose-200 px-2.5 py-0.5 rounded text-[9px] sm:text-[10px] font-pixel flex items-center gap-1.5 animate-bounce shadow-md">
@@ -171,6 +160,7 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
           canSubmit={canSubmit}
           canUseHint={canUseHint}
           hintCost={hintCost}
+          safeHintLimit={safeHintLimit}
           playerPoints={playerPoints}
         />
       </div>

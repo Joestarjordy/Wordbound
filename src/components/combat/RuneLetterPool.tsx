@@ -1,14 +1,14 @@
 import React from 'react';
 import { GuessEvaluation, LetterState, LetterTile } from '../../types/game';
 import { soundEngine } from '../../utils/sound';
-import { Swords, RotateCcw, Delete, Lightbulb } from 'lucide-react';
+import { Swords, RotateCcw, Delete, Lightbulb, AlertTriangle } from 'lucide-react';
 
 interface RuneLetterPoolProps {
   letterPool: LetterTile[];
   keyboardStatus: Record<string, LetterState>;
   evaluations?: GuessEvaluation[][];
   revealedHints?: Record<number, string>;
-  onSelectLetter: (letter: string, tile?: LetterTile) => void;
+  onSelectLetter: (letter: string) => void;
   onBackspace: () => void;
   onClear: () => void;
   onUseHint: () => void;
@@ -17,6 +17,7 @@ interface RuneLetterPoolProps {
   canSubmit: boolean;
   canUseHint: boolean;
   hintCost: number;
+  safeHintLimit: number;
   playerPoints: number;
 }
 
@@ -34,12 +35,13 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
   canSubmit,
   canUseHint,
   hintCost,
+  safeHintLimit,
   playerPoints,
 }) => {
   const handleLetterClick = (tile: LetterTile) => {
     if (disabled) return;
     soundEngine.playKeyClick();
-    onSelectLetter(tile.letter, tile);
+    onSelectLetter(tile.letter);
   };
 
   // Track confirmed green positions (from past guesses + unlocked Hints) and present counts
@@ -92,6 +94,9 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
 
   const hasAnyEvaluationOrHint =
     evaluations.length > 0 || Object.keys(revealedHints).length > 0;
+  const hintsUsedCount = Object.keys(revealedHints).length;
+  const safeHintsLeft = Math.max(0, safeHintLimit - hintsUsedCount);
+  const willProvokeEnemy = hintsUsedCount >= safeHintLimit;
 
   // Counter to track which instance of a letter we are rendering (e.g. 1st 'P' vs 2nd 'P')
   const letterSeenCount: Record<string, number> = {};
@@ -149,33 +154,9 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
               type="button"
               disabled={disabled}
               onClick={() => handleLetterClick(tile)}
-              className={`rune-tile-btn relative flex-1 min-w-0 max-w-[46px] h-11 sm:h-12 p-0 rounded-xs font-pixel text-xs sm:text-base font-bold border-2 flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed ${tileStyle} ${
-                tile.isScorched
-                  ? 'border-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.6)] animate-pulse'
-                  : ''
-              } ${
-                tile.isAstral
-                  ? 'border-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.7)] animate-pulse'
-                  : ''
-              }`}
+              className={`rune-tile-btn relative flex-1 min-w-0 max-w-[46px] h-11 sm:h-12 p-0 rounded-xs font-pixel text-xs sm:text-base font-bold border-2 flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed ${tileStyle}`}
             >
               {tile.letter}
-              {tile.isScorched && (
-                <span
-                  className="absolute -top-1.5 -right-1.5 text-[8px] sm:text-[9px] pointer-events-none drop-shadow-[0_0_4px_#f97316]"
-                  title="Scorched rune! Tapping inflicts fire recoil damage!"
-                >
-                  🔥
-                </span>
-              )}
-              {tile.isAstral && (
-                <span
-                  className="absolute -top-1.5 -right-1.5 text-[8px] sm:text-[9px] pointer-events-none drop-shadow-[0_0_4px_#22d3ee]"
-                  title="Astral rune! Deals x2 damage when cracked!"
-                >
-                  ⭐
-                </span>
-              )}
             </button>
           );
         })}
@@ -221,25 +202,43 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
           disabled={disabled || !canUseHint}
           className={`combat-action-btn pixel-btn flex-[1.2] min-w-0 py-2.5 sm:py-3 px-1.5 sm:px-2.5 rounded-xs font-pixel text-[9px] sm:text-xs flex items-center justify-center gap-1 border transition-all whitespace-nowrap ${
             canUseHint
-              ? 'bg-gradient-to-r from-sky-700 to-indigo-700 hover:from-sky-600 hover:to-indigo-600 text-cyan-100 border-cyan-400 shadow-pixel-sm cursor-pointer'
+              ? willProvokeEnemy
+                ? 'bg-gradient-to-r from-rose-800 to-amber-700 hover:from-rose-700 hover:to-amber-600 text-amber-100 border-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.45)] cursor-pointer'
+                : 'bg-gradient-to-r from-sky-700 to-indigo-700 hover:from-sky-600 hover:to-indigo-600 text-cyan-100 border-cyan-400 shadow-pixel-sm cursor-pointer'
               : 'bg-slate-900 border-slate-700 text-gray-500 cursor-not-allowed opacity-50'
           }`}
           title={
             playerPoints < hintCost
               ? `Need ${hintCost.toLocaleString()} PTS to unlock 1 random letter (You have ${playerPoints.toLocaleString()} PTS)`
               : canUseHint
-              ? `Spend ${hintCost.toLocaleString()} PTS to unlock 1 random letter in the blanks`
+              ? willProvokeEnemy
+                ? `WARNING: You used ${safeHintLimit}/${safeHintLimit} safe hints! Using another hint (-${hintCost.toLocaleString()} PTS) provokes an enemy attack!`
+                : `Spend ${hintCost.toLocaleString()} PTS to unlock 1 random letter (${safeHintsLeft} safe hint${safeHintsLeft === 1 ? '' : 's'} left before enemy counterattacks)`
               : 'All blanks are already unlocked'
           }
-          aria-label={`Use Hint for ${hintCost.toLocaleString()} points`}
+          aria-label={
+            willProvokeEnemy
+              ? `Use Hint for ${hintCost.toLocaleString()} points (Warning: provokes enemy attack)`
+              : `Use Hint for ${hintCost.toLocaleString()} points (${safeHintsLeft} safe left)`
+          }
         >
-          <Lightbulb
-            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
-              canUseHint ? 'text-amber-300' : 'text-gray-500'
-            }`}
-          />
+          {willProvokeEnemy && canUseHint ? (
+            <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-amber-300 animate-pulse" />
+          ) : (
+            <Lightbulb
+              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
+                canUseHint ? 'text-amber-300' : 'text-gray-500'
+              }`}
+            />
+          )}
           <span className="whitespace-nowrap">HINT</span>
-          <span className="text-[7px] sm:text-[9px] px-1 py-0.2 rounded bg-black/45 text-amber-300 border border-amber-400/40 shrink-0">
+          <span
+            className={`text-[7px] sm:text-[9px] px-1 py-0.2 rounded border shrink-0 ${
+              willProvokeEnemy && canUseHint
+                ? 'bg-rose-950/75 text-rose-200 border-rose-400/60'
+                : 'bg-black/45 text-amber-300 border-amber-400/40'
+            }`}
+          >
             {hintCost.toLocaleString()}
           </span>
         </button>

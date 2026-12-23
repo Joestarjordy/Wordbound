@@ -1,4 +1,4 @@
-import { BossModifier, DifficultyLevel, Enemy, Stage } from '../types/game';
+import { DifficultyLevel, Enemy, Stage } from '../types/game';
 import { BOSS_ENEMIES, COMMON_ENEMIES } from './enemies';
 
 export const CAMPAIGN_TOTAL_STAGES = 20;
@@ -116,7 +116,6 @@ interface StageBlueprint {
   bossName?: string;
   bossTitle?: string;
   bossDialogue?: string;
-  bossModifierOverride?: BossModifier;
 }
 
 const COMMON_PREFIXES: Record<DifficultyLevel, string[]> = {
@@ -163,7 +162,6 @@ function makeBossVariant(
     name: bp.bossName || base.name,
     title: bp.bossTitle || base.title,
     dialogue: bp.bossDialogue || base.dialogue,
-    bossModifier: bp.bossModifierOverride || base.bossModifier,
     maxHp: scaledHp,
     pointMultiplier: Number((base.pointMultiplier + stageId * 0.05).toFixed(2)),
   };

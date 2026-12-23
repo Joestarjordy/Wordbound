@@ -7,7 +7,6 @@ import {
   EnemyAnimState,
   GameMode,
   KnightAnimState,
-  LetterTile,
   PlayerProfile,
   Stage,
   WordEntry,
@@ -57,6 +56,7 @@ import { CharacterSelectScreen } from './components/layout/CharacterSelectScreen
 import { Maximize, RotateCw } from 'lucide-react';
 
 const HINT_COST = 500;
+const SAFE_HINT_LIMIT = 2;
 
 function buildRowWithHints(
   length: number,
@@ -117,6 +117,7 @@ export const App: React.FC = () => {
   const [knightState, setKnightState] = useState<KnightAnimState>('walk');
   const [enemyState, setEnemyState] = useState<EnemyAnimState>('idle');
   const [cutInState, setCutInState] = useState<'knight' | 'enemy' | null>(null);
+  const [isHintRetaliating, setIsHintRetaliating] = useState(false);
   const [floatingText, setFloatingText] = useState<
     { id: number; text: string; color: string; isCrit?: boolean }[]
   >([]);
@@ -292,6 +293,7 @@ export const App: React.FC = () => {
   const clearCombatTimers = useCallback(() => {
     combatTimersRef.current.forEach((t) => window.clearTimeout(t));
     combatTimersRef.current = [];
+    setIsHintRetaliating(false);
   }, []);
 
   const scheduleCombatTimer = useCallback((fn: () => void, delayMs: number) => {
@@ -333,32 +335,7 @@ export const App: React.FC = () => {
         getRandomWord(activeDifficulty, undefined, solvedWords);
       encounteredWordsRef.current.add(targetWord.word);
 
-      const targetLetters = new Set(targetWord.word.toUpperCase().split(''));
       const letterPool = generateLetterPool(targetWord.word, Math.max(10, targetWord.word.length + 5));
-
-      // Apply boss-specific runic tile modifiers
-      let scorchedTileId: string | undefined;
-      let astralTileId: string | undefined;
-
-      if (enemy.type === 'boss' && enemy.bossModifier) {
-        if (enemy.bossModifier.type === 'scorched') {
-          // Ignis the Dragon: 1 distractor rune is scorched with dragonfire
-          const distractorTiles = letterPool.filter((t) => !targetLetters.has(t.letter));
-          if (distractorTiles.length > 0) {
-            const chosen = distractorTiles[Math.floor(Math.random() * distractorTiles.length)];
-            chosen.isScorched = true;
-            scorchedTileId = chosen.id;
-          }
-        } else if (enemy.bossModifier.type === 'astral_rune') {
-          // Nidhogg Voidwyrm: 1 rune is celestial and deals x2 damage
-          const targetTiles = letterPool.filter((t) => targetLetters.has(t.letter));
-          if (targetTiles.length > 0) {
-            const chosen = targetTiles[Math.floor(Math.random() * targetTiles.length)];
-            chosen.isAstral = true;
-            astralTileId = chosen.id;
-          }
-        }
-      }
 
       setInCombat(true);
       setCutInState(null);
@@ -391,9 +368,6 @@ export const App: React.FC = () => {
         lastDamage: null,
         earnedPoints: 0,
         maxChances: 4, // strictly 4 chances
-        bossEnrageBonus: 0,
-        scorchedTileId,
-        astralTileId,
         revealedHints: {},
       });
 
@@ -522,46 +496,25 @@ export const App: React.FC = () => {
   ]);
 
   // --- Wordle Input Handling ---
-  const handleChar = useCallback(
-    (char: string, tile?: LetterTile) => {
-      // Scorched rune trap recoil (Ignis the Dragon)
-      if (tile?.isScorched) {
-        soundEngine.playBurn();
-        spawnFloatingText('🔥 -10 BURN!', '#f97316', true);
-        setCombatState((prev) => {
-          if (!prev) return prev;
-          const newHp = Math.max(1, prev.knightHp - 10);
-          return {
-            ...prev,
-            knightHp: newHp,
-          };
-        });
-        setKnightState('hurt');
-        scheduleCombatTimer(() => {
-          setKnightState('idle');
-        }, 400);
-      }
-
-      setCombatState((prev) => {
-        if (!prev || prev.status !== 'guessing') return prev;
-        const len = prev.targetWord.length;
-        const chars = Array.from({ length: len }, (_, idx) => {
-          const ch = prev.currentGuess[idx];
-          return ch && ch !== ' ' ? ch : prev.revealedHints[idx] || ' ';
-        });
-        const emptyIdx = chars.findIndex((c, idx) => c === ' ' && !(idx in prev.revealedHints));
-        if (emptyIdx === -1) return prev;
-        chars[emptyIdx] = char.toUpperCase();
-
-        return {
-          ...prev,
-          currentGuess: chars.join(''),
-          invalidMessage: null,
-        };
+  const handleChar = useCallback((char: string) => {
+    setCombatState((prev) => {
+      if (!prev || prev.status !== 'guessing') return prev;
+      const len = prev.targetWord.length;
+      const chars = Array.from({ length: len }, (_, idx) => {
+        const ch = prev.currentGuess[idx];
+        return ch && ch !== ' ' ? ch : prev.revealedHints[idx] || ' ';
       });
-    },
-    [scheduleCombatTimer, spawnFloatingText]
-  );
+      const emptyIdx = chars.findIndex((c, idx) => c === ' ' && !(idx in prev.revealedHints));
+      if (emptyIdx === -1) return prev;
+      chars[emptyIdx] = char.toUpperCase();
+
+      return {
+        ...prev,
+        currentGuess: chars.join(''),
+        invalidMessage: null,
+      };
+    });
+  }, []);
 
   const handleBackspace = useCallback(() => {
     setCombatState((prev) => {
@@ -617,7 +570,7 @@ export const App: React.FC = () => {
 
   const handleUseHint = useCallback(() => {
     const prev = combatStateRef.current;
-    if (!prev || prev.status !== 'guessing') return;
+    if (!prev || prev.status !== 'guessing' || isHintRetaliating) return;
 
     if (profile.totalPoints < HINT_COST) {
       soundEngine.playTileResult('absent');
@@ -649,6 +602,13 @@ export const App: React.FC = () => {
     const chosenIndex = pool[Math.floor(Math.random() * pool.length)];
     const chosenLetter = prev.targetWord[chosenIndex].toUpperCase();
 
+    const nextHintCount = Object.keys(prev.revealedHints).length + 1;
+    const triggersEnemyAttack = nextHintCount > SAFE_HINT_LIMIT;
+    const isBoss = prev.enemy.type === 'boss';
+    const knightDamage = prev.enemy.attack ?? 50;
+    const hpAfterRetaliation = Math.max(0, prev.knightHp - knightDamage);
+    const isFatalHintAttack = triggersEnemyAttack && hpAfterRetaliation <= 0;
+
     setProfile((curr) => {
       if (curr.totalPoints < HINT_COST) return curr;
       const updated: PlayerProfile = {
@@ -673,18 +633,108 @@ export const App: React.FC = () => {
       return {
         ...curr,
         revealedHints: nextHints,
-        currentGuess: chars.join(''),
+        currentGuess: isFatalHintAttack ? '' : chars.join(''),
+        status: isFatalHintAttack ? 'defeat' : curr.status,
         invalidMessage: null,
       };
     });
 
     soundEngine.playUnlockSound();
+
+    if (!triggersEnemyAttack) {
+      if (nextHintCount === SAFE_HINT_LIMIT) {
+        spawnFloatingText(
+          `💡 HINT "${chosenLetter}" (${SAFE_HINT_LIMIT}/${SAFE_HINT_LIMIT} SAFE — NEXT PROVOKES ATTACK!)`,
+          '#fbbf24',
+          true
+        );
+      } else {
+        spawnFloatingText(
+          `💡 HINT UNLOCKED: "${chosenLetter}" (-${HINT_COST.toLocaleString()} PTS)`,
+          '#38bdf8',
+          true
+        );
+      }
+      return;
+    }
+
+    // Using more than 2 hints provokes an immediate enemy ambush / counterattack!
+    setIsHintRetaliating(true);
     spawnFloatingText(
-      `💡 HINT UNLOCKED: "${chosenLetter}" (-${HINT_COST.toLocaleString()} PTS)`,
-      '#38bdf8',
+      `💡 HINT "${chosenLetter}" — ⚠️ ENEMY COUNTERATTACKS!`,
+      '#f97316',
       true
     );
-  }, [profile.totalPoints, spawnFloatingText]);
+
+    const counterSpell = getEnemySpell(prev.enemy.spriteType);
+
+    scheduleCombatTimer(() => {
+      setEnemyState(isFatalHintAttack ? 'ultimate' : 'attack');
+      if (isFatalHintAttack) {
+        soundEngine.playUltimateImpact('enemy');
+      } else if (counterSpell) {
+        soundEngine.playEnemySpell(counterSpell.school);
+      } else {
+        soundEngine.playSlash();
+      }
+    }, 180);
+
+    scheduleCombatTimer(() => {
+      setKnightState('hurt');
+      soundEngine.playHit();
+      spawnFloatingText(
+        isFatalHintAttack
+          ? `💀 HINT AMBUSH! -${knightDamage} HP 💀`
+          : counterSpell
+          ? `⚠️ AMBUSH! ${counterSpell.label.toUpperCase()} -${knightDamage} HP`
+          : `⚠️ HINT AMBUSH! -${knightDamage} HP`,
+        isFatalHintAttack
+          ? '#f43f5e'
+          : counterSpell
+          ? counterSpell.secondary
+          : '#f43f5e',
+        true
+      );
+      setCombatState((curr) => {
+        if (!curr) return null;
+        const newHp = Math.max(0, curr.knightHp - knightDamage);
+        if (newHp <= 50 && newHp > 0) {
+          soundEngine.startBgm(isBoss ? 'boss' : 'combat', true);
+        }
+        return { ...curr, knightHp: newHp };
+      });
+    }, 420);
+
+    if (isFatalHintAttack) {
+      scheduleCombatTimer(() => {
+        setIsHintRetaliating(false);
+        setEnemyState('idle');
+        setKnightState('defeat');
+        soundEngine.playDefeatSound();
+
+        setProfile((currentProf) => {
+          const updated: PlayerProfile = {
+            ...currentProf,
+            stats: {
+              ...currentProf.stats,
+              battlesLost: currentProf.stats.battlesLost + 1,
+              currentStreak: 0,
+            },
+          };
+          saveProfile(updated);
+          return updated;
+        });
+
+        setIsDefeatOpen(true);
+      }, 1050);
+    } else {
+      scheduleCombatTimer(() => {
+        setIsHintRetaliating(false);
+        setEnemyState('idle');
+        setKnightState('idle');
+      }, 820);
+    }
+  }, [isHintRetaliating, profile.totalPoints, scheduleCombatTimer, spawnFloatingText]);
 
   // --- Submit Wordle Guess & Turn-Based Combat Logic ---
   const handleEnter = useCallback(() => {
@@ -761,14 +811,11 @@ export const App: React.FC = () => {
     const yellowCount = evalResult.filter((e) => e.state === 'present').length;
 
     const isBoss = prev.enemy.type === 'boss';
-    const isBarrierBoss = prev.enemy.bossModifier?.type === 'barrier';
-    const minGreensRequired = isBarrierBoss ? 3 : 2;
 
     // If the player misses the full word:
     // - 0 or 1 GREEN ('correct') tile -> Enemy/Boss BLOCKS & counters the Knight's attack (0 DMG)
-    // - 2 or 3+ GREEN ('correct') tiles -> Knight's attack works and damages the enemy
-    // - Archon Vexalor (Barrier Boss) requires at least 3 GREEN tiles to pierce!
-    const isEnemyBlocked = !isCorrect && greenCount < minGreensRequired;
+    // - 2+ GREEN ('correct') tiles -> Knight's attack works and damages the enemy
+    const isEnemyBlocked = !isCorrect && greenCount < 2;
 
     let damageDealt = 0;
     if (isCorrect) {
@@ -780,43 +827,14 @@ export const App: React.FC = () => {
         Math.max(0, prev.enemyHp - 1),
         greenCount * 30 + yellowCount * 15
       );
-
-      // Astral rune bonus damage (Nidhogg Voidwyrm)
-      const astralTile = prev.letterPool.find((t) => t.isAstral);
-      if (astralTile && evalResult.some((e) => e.letter === astralTile.letter && e.state === 'correct')) {
-        damageDealt = Math.min(prev.enemyHp - 1, damageDealt * 2);
-        soundEngine.playAstralCrit();
-        scheduleCombatTimer(() => {
-          spawnFloatingText('⭐ ASTRAL CRIT x2!', '#22d3ee', true);
-        }, 320);
-      }
     }
 
-    let nextEnemyHp = isCorrect ? 0 : Math.max(1, prev.enemyHp - damageDealt);
-
-    // Malakor Soul Leech: counters steal +25 HP back
-    if (isEnemyBlocked && prev.enemy.bossModifier?.type === 'soul_leech') {
-      nextEnemyHp = Math.min(prev.enemyMaxHp, nextEnemyHp + 25);
-      scheduleCombatTimer(() => {
-        spawnFloatingText('💀 +25 SOUL LEECH!', '#a855f7', true);
-      }, 520);
-    }
-
+    const nextEnemyHp = isCorrect ? 0 : Math.max(1, prev.enemyHp - damageDealt);
     const isFirstTryUltimate = isCorrect && attemptsUsed === 1;
 
-    // Gorgok Brutal Frenzy (+10 ATK per missed attempt)
-    const enrageBonus = prev.bossEnrageBonus || 0;
-    const knightDamage = (prev.enemy.attack ?? 50) + enrageBonus;
+    const knightDamage = prev.enemy.attack ?? 50;
     const hpAfterMiss = Math.max(0, prev.knightHp - knightDamage);
     const isFatalMiss = !isCorrect && (hpAfterMiss <= 0 || attemptsUsed >= prev.maxChances);
-
-    let nextEnrageBonus = enrageBonus;
-    if (!isCorrect && prev.enemy.bossModifier?.type === 'frenzy') {
-      nextEnrageBonus += 10;
-      scheduleCombatTimer(() => {
-        spawnFloatingText('💥 GORGOK ENRAGES! (+10 ATK)', '#ef4444', true);
-      }, 500);
-    }
 
     // Immediately commit the guess submission and enemy HP deduction to combat state
     setCombatState((curr) => {
@@ -835,7 +853,6 @@ export const App: React.FC = () => {
         earnedPoints: isCorrect ? 500 : 0,
         shakeRowIndex: null,
         invalidMessage: null,
-        bossEnrageBonus: nextEnrageBonus,
       };
     });
 
@@ -994,13 +1011,8 @@ export const App: React.FC = () => {
     scheduleCombatTimer(() => {
       if (isEnemyBlocked) {
         setEnemyState('block');
-        if (isBarrierBoss && greenCount === 2) {
-          soundEngine.playBarrierBlock();
-          spawnFloatingText('👑 LEXICON BARRIER BLOCKED!', '#ec4899', true);
-        } else {
-          soundEngine.playBlock();
-          spawnFloatingText('🛡️ BLOCKED! 0 DMG', '#38bdf8', true);
-        }
+        soundEngine.playBlock();
+        spawnFloatingText('🛡️ BLOCKED! 0 DMG', '#38bdf8', true);
       } else {
         setEnemyState('hurt');
         soundEngine.playHit();
@@ -1607,13 +1619,14 @@ export const App: React.FC = () => {
               combatState={combatState}
               playerPoints={profile.totalPoints}
               hintCost={HINT_COST}
+              safeHintLimit={SAFE_HINT_LIMIT}
               onChar={handleChar}
               onEnter={handleEnter}
               onBackspace={handleBackspace}
               onClear={handleClear}
               onUseHint={handleUseHint}
               onRemoveLetterAt={handleRemoveLetterAt}
-              disabled={combatState.status !== 'guessing'}
+              disabled={combatState.status !== 'guessing' || isHintRetaliating}
             />
           ) : (
             <ExplorationConsole

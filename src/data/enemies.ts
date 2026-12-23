@@ -171,13 +171,6 @@ export const BOSS_ENEMIES: Record<string, Enemy> = {
     colorTheme: '#22c55e',
     dialogue: 'FOR A THOUSAND AUTUMNS I HAVE SLUMBERED. YOUR BLADE AND VOICE SHALL WITHER!',
     pointMultiplier: 2.0,
-    bossModifier: {
-      type: 'soul_leech',
-      name: 'Root Sap',
-      badge: '🌿 ROOT SAP',
-      description: 'Counters drain life through ironwood roots (+25 HP to Sylvanus!)',
-      icon: '🌿',
-    },
   },
   boss_ogre: {
     id: 'boss_ogre',
@@ -190,13 +183,6 @@ export const BOSS_ENEMIES: Record<string, Enemy> = {
     colorTheme: '#ef4444',
     dialogue: 'PUNY KNIGHT! MY WARCLUB SHALL FLATTEN YOUR ARMOR INTO SOUP CANS!',
     pointMultiplier: 2.1,
-    bossModifier: {
-      type: 'frenzy',
-      name: 'Brutal Frenzy',
-      badge: '💥 BRUTAL FRENZY',
-      description: 'Missed attacks enrage Gorgok (+10 ATK per miss!)',
-      icon: '💥',
-    },
   },
   boss_lich: {
     id: 'boss_lich',
@@ -209,13 +195,6 @@ export const BOSS_ENEMIES: Record<string, Enemy> = {
     colorTheme: '#2dd4bf',
     dialogue: 'RISE, MY SILENT LEGIONS! ETCH THIS KNIGHT’S EPITAPH IN NECROTIC RUNES!',
     pointMultiplier: 2.25,
-    bossModifier: {
-      type: 'astral_rune',
-      name: 'Phylactery Glyph',
-      badge: '🔮 PHYLACTERY GLYPH',
-      description: '1 rune holds Morvath’s soul (deals x2 damage if cracked green!)',
-      icon: '🔮',
-    },
   },
   boss_dragon: {
     id: 'boss_dragon',
@@ -228,13 +207,6 @@ export const BOSS_ENEMIES: Record<string, Enemy> = {
     colorTheme: '#f97316',
     dialogue: 'Mortal ash... you dare tread into the domain of the Everburning Flame?!',
     pointMultiplier: 2.5,
-    bossModifier: {
-      type: 'scorched',
-      name: 'Cinder Brand',
-      badge: '🔥 CINDER BRAND',
-      description: '1 distractor rune is scorched with dragonfire (-10 HP if tapped!)',
-      icon: '🔥',
-    },
   },
   boss_titan: {
     id: 'boss_titan',
@@ -247,13 +219,6 @@ export const BOSS_ENEMIES: Record<string, Enemy> = {
     colorTheme: '#38bdf8',
     dialogue: 'UNYIELDING GRANITE. IMPENETRABLE RUNES. SHATTER YOURSELF AGAINST MY AEGIS!',
     pointMultiplier: 2.75,
-    bossModifier: {
-      type: 'barrier',
-      name: 'Monolith Aegis',
-      badge: '🛡️ MONOLITH AEGIS',
-      description: 'Requires 3+ GREEN tiles to crack his runic stone plating!',
-      icon: '🛡️',
-    },
   },
   boss_deathknight: {
     id: 'boss_deathknight',
@@ -266,13 +231,6 @@ export const BOSS_ENEMIES: Record<string, Enemy> = {
     colorTheme: '#a855f7',
     dialogue: 'I was once a champion of the light like you. Now, witness true dominion!',
     pointMultiplier: 3.0,
-    bossModifier: {
-      type: 'soul_leech',
-      name: 'Soul Leech',
-      badge: '💀 SOUL LEECH',
-      description: 'Counters steal +25 HP back to Malakor!',
-      icon: '💀',
-    },
   },
   boss_wyrm: {
     id: 'boss_wyrm',
@@ -285,13 +243,6 @@ export const BOSS_ENEMIES: Record<string, Enemy> = {
     colorTheme: '#06b6d4',
     dialogue: 'Your words are fragile echoes in an infinite, starless abyss...',
     pointMultiplier: 3.2,
-    bossModifier: {
-      type: 'astral_rune',
-      name: 'Astral Surge',
-      badge: '🌌 ASTRAL SURGE',
-      description: '1 rune is celestial (deals x2 damage if green!)',
-      icon: '🌌',
-    },
   },
   boss_phoenix: {
     id: 'boss_phoenix',
@@ -304,13 +255,6 @@ export const BOSS_ENEMIES: Record<string, Enemy> = {
     colorTheme: '#fbbf24',
     dialogue: 'FROM SUPERNOVA ASHES I AM REBORN! CAN YOUR MORTAL LEXICON SURVIVE THE SUN?!',
     pointMultiplier: 3.35,
-    bossModifier: {
-      type: 'scorched',
-      name: 'Solar Nova',
-      badge: '☀️ SOLAR NOVA',
-      description: '1 distractor rune burns with solar flare (-10 HP if tapped!)',
-      icon: '☀️',
-    },
   },
   boss_overlord: {
     id: 'boss_overlord',
@@ -323,12 +267,5 @@ export const BOSS_ENEMIES: Record<string, Enemy> = {
     colorTheme: '#ec4899',
     dialogue: 'At last, a warrior worthy of the Grand Lexicon. Prove your mastery!',
     pointMultiplier: 3.5,
-    bossModifier: {
-      type: 'barrier',
-      name: 'Grand Lexicon Barrier',
-      badge: '👑 LEXICON BARRIER',
-      description: 'Requires 3+ GREEN tiles to pierce his divine ward!',
-      icon: '👑',
-    },
   },
 };
