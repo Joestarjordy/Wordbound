@@ -31,6 +31,8 @@ export interface AnimatedSpriteLayers {
   weaponBehindBody?: boolean;
   spellTip?: readonly [number, number];
   idleStyle?: EnemyIdleStyle;
+  /** Optional explicit coordinate grid size (defaults to 64 for bosses, 48 for common enemies) */
+  gridSize?: 48 | 64;
 }
 
 /** Flattens all compiled sprite layers in back-to-front draw order */

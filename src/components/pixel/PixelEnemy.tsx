@@ -47,11 +47,13 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
   const { spriteType } = enemy;
   const effectiveSize = size || getEnemyBaseSize(spriteType);
   const useBossGrid = isBossSprite(spriteType);
-  const vb = useBossGrid ? 64 : 48;
 
   const layers = isBossSprite(spriteType)
     ? BOSS_ENEMY_LAYERS[spriteType]
     : COMMON_ENEMY_LAYERS[spriteType as CommonSpriteKey];
+
+  const vb = layers.gridSize ?? (useBossGrid ? 64 : 48);
+  const useLargeGrid = vb >= 64;
 
   const enemySpell = getEnemySpell(spriteType);
   const isIdle = state === 'idle';
@@ -85,8 +87,8 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
     animClass = 'animate-[enemyFreezeDeath_0.95s_ease-out_forwards]';
   }
 
-  const shadowCy = useBossGrid ? 59.5 : 44.5;
-  const shadowCx = useBossGrid ? 32 : 24;
+  const shadowCy = useLargeGrid ? 59.5 : 44.5;
+  const shadowCx = useLargeGrid ? 32 : 24;
 
   const backIdleClass = isIdle
     ? layers.backIdleAnim === 'wing'
@@ -182,14 +184,14 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
           <circle
             cx="0"
             cy="0"
-            r={useBossGrid ? 6.5 : 4.8}
+            r={useLargeGrid ? 6.5 : 4.8}
             fill={enemySpell.primary}
             opacity="0.7"
           />
           <circle
             cx="0"
             cy="0"
-            r={useBossGrid ? 4 : 3}
+            r={useLargeGrid ? 4 : 3}
             fill={enemySpell.secondary}
           />
           <rect x="-1.5" y="-1.5" width="3" height="3" fill={enemySpell.core} />
@@ -254,8 +256,8 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
         <ellipse
           cx={shadowCx}
           cy={shadowCy}
-          rx={useBossGrid ? 22 : 14}
-          ry={useBossGrid ? 3.8 : 2.8}
+          rx={useLargeGrid ? 22 : 14}
+          ry={useLargeGrid ? 3.8 : 2.8}
           fill={state === 'frozen' ? '#0284c7' : state === 'burned' ? '#7c2d12' : '#000000'}
           opacity="0.55"
           className={
@@ -269,11 +271,11 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
         {/* Abyssal Ultimate Aura */}
         {state === 'ultimate' && (
           <g>
-            <circle cx={shadowCx} cy={shadowCx} r={useBossGrid ? 30 : 22} fill={`url(#${abyssGlowId})`} />
+            <circle cx={shadowCx} cy={shadowCx} r={useLargeGrid ? 30 : 22} fill={`url(#${abyssGlowId})`} />
             <circle
               cx={shadowCx}
               cy={shadowCx}
-              r={useBossGrid ? 26 : 19}
+              r={useLargeGrid ? 26 : 19}
               fill="none"
               stroke="#f43f5e"
               strokeWidth="1.5"
@@ -376,14 +378,14 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
         {state === 'attack' && enemySpell && (
           <g
             transform={`translate(${
-              layers.spellTip ? layers.spellTip[0] : useBossGrid ? 11 : 8
-            }, ${layers.spellTip ? layers.spellTip[1] : useBossGrid ? 30 : 22})`}
+              layers.spellTip ? layers.spellTip[0] : useLargeGrid ? 11 : 8
+            }, ${layers.spellTip ? layers.spellTip[1] : useLargeGrid ? 30 : 22})`}
           >
             <g className="animate-[spellChargePop_0.44s_ease-out_forwards]">
               <circle
                 cx="0"
                 cy="0"
-                r={useBossGrid ? 9 : 7}
+                r={useLargeGrid ? 9 : 7}
                 fill="none"
                 stroke={enemySpell.secondary}
                 strokeWidth="1.4"
@@ -479,7 +481,7 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
 
         {/* Enemy / Boss Active Block Shield & Deflection Ward */}
         {state === 'block' && (
-          <g transform={`translate(${useBossGrid ? 9 : 7}, ${useBossGrid ? 34 : 26}) scale(${useBossGrid ? 1.45 : 1.25})`}>
+          <g transform={`translate(${useLargeGrid ? 9 : 7}, ${useLargeGrid ? 34 : 26}) scale(${useLargeGrid ? 1.45 : 1.25})`}>
             <g className="animate-[shieldWardPop_0.45s_ease-out_forwards]">
               <path
                 d="M2,-14 C-7,-7 -7,7 2,14"

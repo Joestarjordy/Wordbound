@@ -403,65 +403,153 @@ function buildWolf(): AnimatedSpriteLayers {
   };
 }
 
-// 6. STORM HARPY (Fierce winged huntress with flapping obsidian-bronze raptor wings & golden talons)
+// 6. GALE HARPY (High-detail 64x64 Cliffside Storm Predator with layered raptor wings, talons & fierce harpy-eagle crest)
 function buildHarpy(): AnimatedSpriteLayers {
-  const back = new PixelGrid(48, 48);
-  const body = new PixelGrid(48, 48);
-  const glow = new PixelGrid(48, 48);
+  const back = new PixelGrid(64, 64);
+  const body = new PixelGrid(64, 64);
+  const glow = new PixelGrid(64, 64);
 
-  // Sweeping multi-layered feathered raptor wings (flapping back layer!)
-  // Rear left wing sweeping up-left
-  back.poly([[20, 20], [8, 8], [3, 13], [6, 22], [12, 26], [19, 25]], '#3f2a1d');
-  back.line(18, 20, 7, 10, '#b45309', 1.6);
-  back.line(15, 22, 5, 15, '#d97706', 1.2);
-  back.line(13, 24, 7, 20, '#78350f', 1.2);
-  // Broad right wing sweeping up-right
-  back.poly([[27, 20], [39, 7], [45, 13], [42, 23], [34, 27], [27, 25]], '#57361d');
-  back.line(29, 20, 40, 10, '#d97706', 1.8);
-  back.line(31, 22, 43, 16, '#f59e0b', 1.2);
-  back.line(32, 24, 40, 22, '#92400e', 1.2);
+  // --- Massive Layered Storm-Falcon Wings (flapping back layer!) ---
+  // Far left wing sweeping high up-left with individually carved primary pinions
+  back.poly([[27, 27], [16, 13], [6, 9], [10, 18], [4, 21], [11, 25], [8, 29], [16, 30], [26, 31]], '#1e293b');
+  back.poly([[26, 27], [17, 15], [10, 12], [14, 21], [19, 27]], '#334155');
+  // Wing arch leading edge + layered feather covert highlights
+  back.line(26, 26, 15, 13, '#94a3b8', 2.2);
+  back.line(15, 13, 6, 9, '#cbd5e1', 1.5);
+  // Individual primary feather shafts & frost-silver tips
+  back.line(18, 18, 7, 14, '#64748b', 1.2);
+  back.line(18, 21, 5, 21, '#64748b', 1.2);
+  back.line(20, 24, 9, 28, '#475569', 1.2);
+  back.set(6, 10, '#e0f2fe');
+  back.set(5, 21, '#bae6fd');
+  back.set(8, 28, '#7dd3fc');
 
-  // Raptor feather tail fan
-  body.poly([[25, 31], [34, 35], [32, 40], [24, 35]], '#3f2a1d');
-  body.line(26, 33, 33, 37, '#b45309', 1);
+  // Foreground right wing sweeping grandly upward-right with detailed falcon pinions
+  back.poly([[35, 27], [46, 10], [59, 6], [55, 15], [62, 18], [54, 23], [60, 27], [51, 30], [55, 34], [44, 34], [35, 32]], '#1e293b');
+  back.poly([[36, 27], [46, 13], [55, 10], [51, 21], [44, 28], [36, 29]], '#334155');
+  back.poly([[37, 26], [46, 15], [51, 14], [47, 23], [39, 27]], '#475569');
+  // Muscular feathered leading wing arch
+  back.line(35, 26, 46, 11, '#cbd5e1', 2.4);
+  back.line(46, 11, 58, 7, '#e2e8f0', 1.6);
+  // Layered covert plumage & fanned primary feather quills
+  back.line(45, 16, 58, 12, '#94a3b8', 1.2);
+  back.line(45, 20, 61, 18, '#94a3b8', 1.2);
+  back.line(44, 24, 59, 26, '#64748b', 1.2);
+  back.line(42, 28, 54, 33, '#475569', 1.2);
+  // Storm-touched silver-cyan pinion tips
+  back.set(59, 7, '#e0f2fe');
+  back.set(61, 18, '#bae6fd');
+  back.set(59, 27, '#7dd3fc');
+  back.set(54, 34, '#38bdf8');
+  // Subtle wind-gust wisps trailing off wingtips
+  back.line(3, 15, 1, 18, '#7dd3fc', 1, false);
+  back.line(61, 11, 63, 8, '#7dd3fc', 1, false);
 
-  // Feathered thighs & curved golden raptor talons (poised airborne)
-  body.poly([[18, 30], [22, 30], [20, 36], [17, 36]], '#78350f');
-  body.poly([[24, 30], [28, 30], [28, 36], [24, 36]], '#92400e');
-  body.line(18, 36, 15, 41, '#eab308', 2);
-  body.line(15, 41, 12, 42, '#fef08a', 1);
-  body.line(15, 41, 17, 43, '#ca8a04', 1);
-  body.line(26, 36, 24, 41, '#eab308', 2);
-  body.line(24, 41, 21, 42, '#fef08a', 1);
-  body.line(24, 41, 26, 43, '#ca8a04', 1);
+  // --- Fanned Raptor Tail Plumes (streaming dynamically behind hips) ---
+  body.poly([[34, 38], [46, 42], [49, 49], [42, 49], [44, 54], [36, 49], [32, 43]], '#1e293b');
+  body.line(35, 40, 47, 45, '#64748b', 1.4);
+  body.line(34, 42, 43, 52, '#475569', 1.4);
+  body.set(48, 48, '#bae6fd');
+  body.set(43, 53, '#7dd3fc');
 
-  // Sculpted armored dark-leather huntress torso & feathered collar
-  body.poly([[19, 19], [28, 19], [27, 31], [19, 31]], '#451a03');
-  body.poly([[20, 20], [27, 20], [26, 28], [20, 28]], '#7f1d1d');
-  body.line(20, 21, 27, 21, '#fbbf24', 1);
-  body.line(20, 28, 26, 28, '#d97706', 1);
-  // Clawed forward wing-arms
-  body.line(19, 21, 12, 27, '#b45309', 2.4);
-  body.set(11, 28, '#fef08a');
+  // --- Feathered Raptor Thighs, Scaly Avian Shins & Razor Curved Talons ---
+  // Rear right leg (bent gracefully in hover)
+  body.poly([[30, 38], [36, 38], [37, 46], [31, 46]], '#334155');
+  body.line(32, 39, 34, 45, '#94a3b8', 1.2); // Feathered thigh highlights
+  body.line(34, 46, 31, 53, '#64748b', 2.4); // Scaled avian shin
+  body.line(34, 46, 31, 52, '#cbd5e1', 1);
+  // Curled razor talons (rear foot)
+  body.line(31, 53, 27, 56, '#e2e8f0', 1.6);
+  body.line(31, 53, 30, 58, '#cbd5e1', 1.5);
+  body.line(31, 53, 35, 56, '#94a3b8', 1.4);
+  body.set(26, 57, '#ffffff');
+  body.set(30, 59, '#ffffff');
 
-  // Fierce Harpy head with wind-swept obsidian raven plumage & golden hawk crest
-  body.oval(22, 14, 4.4, 4.6, '#e2c2a8', '#f5dcc8', '#b88b6d');
-  body.poly([[21, 9], [28, 9], [33, 15], [29, 21], [25, 17], [25, 12]], '#1e1b4b');
-  body.line(23, 10, 31, 15, '#4338ca', 1.2);
-  body.poly([[18, 11], [23, 8], [26, 10], [21, 11]], '#f59e0b'); // Golden brow diadem
-  body.eye(19, 14, '#facc15', '#ffffff');
-  body.eye(23, 14, '#facc15', '#ffffff');
-  glow.set(20, 14, '#fef08a', false);
-  glow.set(24, 14, '#fef08a', false);
+  // Leading left leg (poised forward to rend)
+  body.poly([[23, 38], [29, 38], [26, 46], [21, 46]], '#475569');
+  body.line(24, 39, 22, 45, '#cbd5e1', 1.2);
+  body.line(23, 46, 19, 53, '#94a3b8', 2.6);
+  body.line(22, 46, 19, 52, '#e2e8f0', 1);
+  // Curled razor talons (front foot)
+  body.line(19, 53, 14, 55, '#f8fafc', 1.8);
+  body.line(19, 53, 17, 58, '#e2e8f0', 1.6);
+  body.line(19, 53, 22, 57, '#cbd5e1', 1.4);
+  body.set(13, 56, '#ffffff');
+  body.set(17, 59, '#ffffff');
+
+  // --- Sculpted Athletic Huntress Torso, Storm-Leather Corset & Feather Mantle ---
+  // Tapered waist & armored storm-blue corset
+  body.poly([[24, 24], [35, 24], [34, 39], [23, 39]], '#0f172a');
+  body.poly([[25, 25], [34, 25], [33, 36], [24, 36]], '#1e3a8a');
+  body.line(27, 26, 26, 35, '#38bdf8', 1.2); // Corset azure seam
+  body.line(31, 26, 31, 35, '#0c4a6e', 1.2);
+  // Silver filigree chest plate & gale waist-belt
+  body.poly([[25, 25], [34, 25], [32, 29], [26, 29]], '#94a3b8');
+  body.line(26, 26, 33, 26, '#f8fafc', 1);
+  body.set(29, 27, '#38bdf8'); // Storm sapphire brooch
+  body.shadedRect(23, 35, 11, 3, '#e2e8f0', '#64748b', '#1e293b');
+  body.rect(27, 35, 3, 3, '#38bdf8');
+  // Layered dark-silver feather ruff around shoulders & collarbone
+  body.poly([[21, 23], [37, 23], [35, 27], [23, 27]], '#334155');
+  body.line(22, 24, 36, 24, '#cbd5e1', 1);
+
+  // --- Clawed Winged Arms (poised forward-left in a predatory swoop) ---
+  // Rear right arm balancing
+  body.line(34, 26, 40, 32, '#e2c2a8', 2.4);
+  body.line(37, 29, 42, 34, '#334155', 2.2); // Feathered forearm bracer
+  body.line(42, 34, 44, 37, '#f8fafc', 1.2);
+  // Leading left arm slashing forward with razor raptor claws
+  body.line(24, 26, 17, 31, '#e2c2a8', 2.6);
+  body.line(20, 29, 14, 34, '#475569', 2.6); // Feathered storm bracer
+  body.line(18, 29, 14, 33, '#cbd5e1', 1);
+  // Wicked curved claws on leading hand
+  body.line(14, 34, 9, 36, '#f8fafc', 1.4);
+  body.line(14, 34, 11, 38, '#e2e8f0', 1.4);
+  body.line(14, 34, 13, 39, '#cbd5e1', 1.2);
+  body.set(8, 36, '#7dd3fc');
+
+  // --- Fierce Realistic Harpy Head, Harpy-Eagle Ear Plumes & Windswept Hair ---
+  // Neck & sculpted 3/4 left-facing face
+  body.rect(27, 20, 4, 4, '#d4a98e');
+  body.oval(27, 17, 4.8, 5.2, '#e8c4ab', '#f8dfd0', '#bd8c6d');
+  // Subtle facial structure (brow, nose bridge, determined expression)
+  body.line(23, 16, 26, 16, '#1e293b', 1);
+  body.set(22, 18, '#d4a98e'); // Nose profile
+  body.set(24, 20, '#9f5f52'); // Fierce lips
+  // Wild wind-whipped midnight-indigo & silver-streaked hair streaming right in the gale
+  body.poly([[25, 11], [34, 11], [42, 17], [39, 25], [34, 22], [32, 16], [29, 20]], '#0f172a');
+  body.line(27, 12, 39, 17, '#334155', 1.6);
+  body.line(29, 13, 40, 20, '#64748b', 1.1);
+  body.line(31, 15, 38, 23, '#38bdf8', 1); // Wind-charged cyan hair highlight
+  // Iconic Swept Harpy-Eagle Feather Ear-Tufts rising from temples
+  body.poly([[29, 15], [37, 8], [35, 14], [31, 17]], '#475569');
+  body.line(30, 15, 36, 9, '#e2e8f0', 1.1);
+  body.poly([[25, 13], [31, 7], [30, 12]], '#334155');
+  body.line(26, 12, 30, 8, '#cbd5e1', 1);
+  // Jagged Silver-Wing Brow Circlet with Storm Sapphire
+  body.poly([[22, 14], [28, 11], [31, 13], [26, 14]], '#e2e8f0');
+  body.set(25, 13, '#38bdf8');
+  // Piercing glowing storm-cyan predator eyes
+  body.eye(23, 17, '#38bdf8', '#ffffff');
+  body.eye(27, 17, '#38bdf8', '#ffffff');
+
+  // Pulsing gale-storm eyes, sapphire brooch & wind-charged feather glint
+  glow.set(24, 17, '#e0f2fe', false);
+  glow.set(28, 17, '#e0f2fe', false);
+  glow.set(25, 13, '#7dd3fc', false);
+  glow.set(29, 27, '#bae6fd', false);
+  glow.set(59, 7, '#ffffff', false);
+  glow.set(6, 10, '#ffffff', false);
 
   return {
     backLayer: back.compile(INK),
-    backPivot: [24, 21],
+    backPivot: [31, 28],
     backIdleAnim: 'wing',
     body: body.compile(INK),
     glowLayer: glow.compile(),
     weaponMotion: 'claw',
     idleStyle: 'hover',
+    gridSize: 64,
   };
 }
 
@@ -815,66 +903,115 @@ function buildWraith(): AnimatedSpriteLayers {
   };
 }
 
-// 12. EMBER DRAKE (Volcanic lesser dragon with obsidian-crimson scales, flapping wings & magma throat)
+// 12. OBSIDIAN DRAKE (High-detail 64x64 Volcanic Dragon/Wyvern with obsidian scales, massive ember-veined wings & magma jaws)
 function buildDrake(): AnimatedSpriteLayers {
-  const back = new PixelGrid(48, 48);
-  const body = new PixelGrid(48, 48);
-  const upper = new PixelGrid(48, 48);
-  const glow = new PixelGrid(48, 48);
+  const back = new PixelGrid(64, 64);
+  const body = new PixelGrid(64, 64);
+  const upper = new PixelGrid(64, 64);
+  const glow = new PixelGrid(64, 64);
 
-  // Flaring tattered volcanic dragon wings (back layer)
-  back.poly([[23, 21], [34, 7], [44, 12], [41, 23], [33, 22], [27, 27]], '#7f1d1d');
-  back.line(24, 21, 34, 8, '#334155', 2);
-  back.line(34, 8, 43, 12, '#475569', 1.6);
-  back.line(28, 22, 41, 16, '#f97316', 1.1);
-  back.line(29, 24, 38, 21, '#ea580c', 1);
+  // Far dragon wing peeking behind neck for realistic 3D depth
+  back.poly([[27, 29], [17, 11], [27, 13], [32, 26]], '#1e1b2e');
+  back.line(27, 29, 17, 11, '#475569', 1.8);
+  back.line(23, 21, 21, 14, '#c2410c', 1);
 
-  // Planted clawed obsidian drake hindlegs & spiked tail
-  body.poly([[30, 32], [38, 33], [45, 38], [43, 41], [32, 38]], '#7f1d1d');
-  body.line(33, 33, 44, 38, '#f97316', 1); // Tail dorsal ridge
-  body.poly([[16, 32], [22, 32], [19, 42], [14, 42]], '#991b1b');
-  body.poly([[26, 32], [32, 32], [32, 42], [26, 42]], '#7f1d1d');
-  body.set(13, 42, '#fef08a');
-  body.set(17, 42, '#fef08a');
-  body.set(25, 42, '#cbd5e1');
+  // Sweeping massive foreground obsidian dragon wing (flapping back layer!)
+  back.poly([[31, 30], [47, 6], [62, 13], [59, 30], [50, 27], [43, 36], [35, 34]], '#3f1518');
+  back.poly([[34, 29], [47, 10], [59, 16], [55, 27], [44, 30]], '#7f1d1d');
+  // Bony obsidian wing-arm, thumb claw & membrane ribs
+  back.line(31, 30, 47, 7, '#1e293b', 3);
+  back.line(31, 29, 47, 6, '#64748b', 1.1);
+  back.poly([[46, 7], [49, 3], [50, 8]], '#cbd5e1'); // Wing-joint talon
+  back.line(47, 7, 61, 13, '#334155', 2.2);
+  back.line(47, 7, 57, 28, '#334155', 1.6);
+  back.line(47, 7, 48, 28, '#1e293b', 1.5);
+  // Glowing molten magma veins stretching through wing membrane
+  back.line(38, 29, 57, 17, '#ea580c', 1.3);
+  back.line(41, 31, 54, 23, '#f97316', 1.1);
 
-  // Armored scaled drake torso, golden plated belly & fierce horned head
-  upper.oval(24, 29, 9.5, 6.8, '#991b1b', '#dc2626', '#450a0a');
-  upper.dither(18, 25, 12, 7, '#7f1d1d', 0);
-  // Ribbed golden volcanic belly plates
-  upper.poly([[16, 28], [24, 28], [26, 35], [17, 34]], '#d97706');
-  upper.line(17, 30, 24, 30, '#92400e', 1);
-  upper.line(18, 33, 25, 33, '#92400e', 1);
-  // Swept scaly neck + horned draconic skull (facing left)
-  upper.poly([[15, 26], [13, 16], [21, 15], [24, 25]], '#b91c1c');
-  upper.line(18, 16, 22, 23, '#f97316', 1.2); // Neck spines
-  upper.oval(14, 16, 5.4, 4.4, '#b91c1c', '#ef4444', '#7f1d1d');
-  // Curved obsidian dragon horns
-  upper.poly([[16, 13], [22, 7], [20, 14]], '#1e293b');
-  upper.line(17, 12, 21, 8, '#94a3b8', 1);
-  // Snout + fanged volcanic maw exhaling embers
-  upper.poly([[10, 15], [5, 16], [6, 19], [12, 19]], '#991b1b');
-  upper.poly([[7, 18], [13, 18], [12, 21], [7, 20]], '#ea580c');
-  upper.set(8, 18, '#ffffff');
-  upper.set(10, 18, '#ffffff');
-  upper.eye(12, 15, '#facc15', '#ffffff');
+  // Long muscular spiked obsidian tail curling to the right edge
+  body.poly([[39, 45], [51, 46], [62, 52], [60, 56], [50, 54], [40, 52]], '#1e293b');
+  body.line(42, 46, 61, 52, '#475569', 1.4);
+  body.poly([[59, 51], [63, 49], [62, 55]], '#f97316'); // Razor magma tail spade
+  // Tail dorsal obsidian spines
+  body.poly([[45, 45], [47, 41], [49, 46]], '#334155');
+  body.poly([[52, 47], [54, 43], [56, 48]], '#334155');
 
-  glow.set(13, 15, '#fef08a', false);
-  glow.set(8, 19, '#fef08a', false);
-  glow.set(5, 18, '#fb923c', false);
-  glow.set(20, 31, '#f97316', false);
+  // Heavy planted obsidian-scaled dragon hind leg & muscular clawed foreleg
+  body.poly([[35, 42], [44, 42], [46, 56], [37, 56]], '#1e293b');
+  body.line(39, 43, 42, 55, '#475569', 1.5);
+  body.poly([[34, 55], [45, 55], [46, 58], [34, 58]], '#0f172a');
+  // Forward-planted braced dragon foreleg + razor ivory claws
+  body.poly([[19, 42], [27, 42], [24, 56], [16, 56]], '#334155');
+  body.line(21, 43, 18, 55, '#64748b', 1.5);
+  body.poly([[14, 55], [24, 55], [24, 58], [14, 58]], '#1e293b');
+  body.set(13, 57, '#fef08a');
+  body.set(17, 57, '#fef08a');
+  body.set(21, 57, '#e2e8f0');
+  body.set(33, 57, '#e2e8f0');
+  body.set(38, 57, '#cbd5e1');
+
+  // Heavy Armored Obsidian Dragon Torso, Lava-Ribbed Belly & Long Arched Neck
+  upper.oval(33, 41, 13, 8.8, '#1e293b', '#475569', '#090d16');
+  upper.dither(24, 35, 17, 10, '#0f172a', 0);
+  // Armored basalt scale ridges along back
+  upper.line(26, 33, 41, 35, '#64748b', 1.4);
+  upper.poly([[31, 32], [33, 28], [36, 33]], '#334155');
+  upper.poly([[37, 34], [40, 30], [42, 35]], '#334155');
+  // Glowing molten-iron & volcanic amber segmented belly plates
+  upper.poly([[20, 39], [31, 39], [34, 48], [22, 47]], '#b45309');
+  upper.line(21, 41, 32, 41, '#f97316', 1.3);
+  upper.line(22, 44, 33, 44, '#ea580c', 1.2);
+  upper.line(23, 47, 33, 47, '#78350f', 1.2);
+  // Long sinuous muscular arched dragon neck with obsidian spine crest
+  upper.poly([[19, 39], [16, 21], [26, 20], [31, 36]], '#1e293b');
+  upper.line(18, 37, 17, 23, '#ea580c', 1.8); // Glowing molten throat scales
+  upper.line(24, 21, 30, 35, '#475569', 1.8);
+  upper.poly([[24, 23], [28, 20], [26, 27]], '#64748b');
+  upper.poly([[26, 28], [31, 25], [29, 31]], '#475569');
+
+  // Fierce Horned Obsidian Dragon Skull (facing left) with Roaring Molten Jaws
+  upper.oval(17, 20, 7.2, 5.4, '#1e293b', '#64748b', '#090d16');
+  upper.line(13, 16, 21, 16, '#94a3b8', 1.1); // Armored brow ridge
+  // Long swept volcanic obsidian great-horns
+  upper.poly([[19, 16], [30, 8], [25, 18]], '#0f172a');
+  upper.line(20, 15, 29, 9, '#94a3b8', 1.2);
+  upper.poly([[16, 16], [24, 10], [20, 17]], '#334155');
+  // Elongated jagged dragon snout, glowing nostril & roaring fanged volcanic jaw
+  upper.poly([[11, 18], [4, 20], [5, 24], [14, 23]], '#1e293b');
+  upper.line(5, 20, 12, 19, '#64748b', 1);
+  upper.set(6, 20, '#f97316'); // Smoking ember nostril
+  upper.poly([[6, 23], [16, 23], [14, 28], [7, 26]], '#c2410c');
+  upper.line(8, 24, 13, 24, '#f97316', 1.4);
+  upper.set(7, 23, '#ffffff');
+  upper.set(10, 23, '#ffffff');
+  upper.set(13, 23, '#ffffff');
+  upper.set(8, 26, '#fef08a');
+  upper.set(11, 26, '#fef08a');
+  // Piercing molten-gold dragon eye
+  upper.eye(13, 19, '#f97316', '#fef08a', INK, true);
+
+  // Pulsing volcanic magma glow (eyes, fiery maw, throat vents & chest magma fissures)
+  glow.set(14, 19, '#fef08a', false);
+  glow.line(8, 25, 13, 25, '#fef08a', 1.2, false);
+  glow.set(5, 22, '#fb923c', false);
+  glow.line(18, 26, 18, 35, '#fb923c', 1, false);
+  glow.set(25, 41, '#fef08a', false);
+  glow.set(28, 44, '#f97316', false);
+  glow.set(61, 52, '#fef08a', false);
 
   return {
     backLayer: back.compile(INK),
-    backPivot: [25, 22],
+    backPivot: [33, 30],
     backIdleAnim: 'wing',
     body: body.compile(INK),
     upperBody: upper.compile(INK),
-    upperPivot: [24, 32],
+    upperPivot: [32, 43],
     glowLayer: glow.compile(),
     weaponMotion: 'innate',
-    spellTip: [6, 18],
-    idleStyle: 'stalk',
+    spellTip: [6, 23],
+    idleStyle: 'colossal',
+    gridSize: 64,
   };
 }
 

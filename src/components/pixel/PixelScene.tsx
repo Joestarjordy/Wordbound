@@ -120,11 +120,11 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
       const h = el.clientHeight;
       const w = el.clientWidth;
       if (h <= 0 || w <= 0) return;
-      // Preserve exact Knight-to-Enemy proportions while guaranteeing colossal bosses
-      // never clip on short mobile screens and look imposing on tall desktop screens.
-      const heightScale = h / 305;
+      // Preserve exact Knight-to-Enemy proportions while guaranteeing colossal dragons
+      // and bosses never clip on short mobile screens and look imposing on tall desktop screens.
+      const heightScale = h / 325;
       const widthScale = w / 420;
-      const clamped = Math.max(0.62, Math.min(1.12, Math.min(heightScale, widthScale)));
+      const clamped = Math.max(0.58, Math.min(1.1, Math.min(heightScale, widthScale)));
       setSceneScale(clamped);
     };
 
