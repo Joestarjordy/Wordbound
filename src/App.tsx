@@ -14,6 +14,8 @@ import {
 import { KNIGHT_SKILLS } from './data/knightSkills';
 import { getEnemySpell } from './data/enemySpells';
 import {
+  CAMPAIGN_REGEN_LIMITS,
+  KNIGHT_MAX_HP,
   addWordToCodex,
   checkAndUnlockDifficulties,
   getHighestUnlockedCampaignStage,
@@ -57,6 +59,7 @@ import { Maximize, RotateCw } from 'lucide-react';
 
 const HINT_COST = 500;
 const SAFE_HINT_LIMIT = 2;
+const REGEN_COST = 1000;
 
 function buildRowWithHints(
   length: number,
@@ -78,6 +81,10 @@ export const App: React.FC = () => {
   const currentStageId = profile.stageProgress[currentDiff]?.currentStage || 1;
   const currentCampaignStage: Stage =
     stagesForDiff.find((s) => s.id === currentStageId) || stagesForDiff[0];
+  const currentCampaignKnightHp = profile.campaignKnightHp[currentDiff] ?? KNIGHT_MAX_HP;
+  const currentCampaignRegensLeft =
+    profile.campaignRegensLeft[currentDiff] ?? CAMPAIGN_REGEN_LIMITS[currentDiff];
+  const currentCampaignMaxRegens = CAMPAIGN_REGEN_LIMITS[currentDiff];
 
   const [currentEncounterIndex, setCurrentEncounterIndex] = useState(0);
   const [endlessWave, setEndlessWave] = useState(1);
@@ -347,7 +354,7 @@ export const App: React.FC = () => {
           ? startingKnightHp
           : gameMode === 'endless'
           ? endlessKnightHp
-          : 200;
+          : (profile.campaignKnightHp[profile.currentDifficulty] ?? KNIGHT_MAX_HP);
 
       setCombatState({
         targetWord: targetWord.word,
@@ -362,7 +369,7 @@ export const App: React.FC = () => {
         enemyHp: enemy.maxHp,
         enemyMaxHp: enemy.maxHp,
         knightHp: initialKnightHp,
-        knightMaxHp: 200,
+        knightMaxHp: KNIGHT_MAX_HP,
         shakeRowIndex: null,
         invalidMessage: null,
         lastDamage: null,
@@ -371,7 +378,7 @@ export const App: React.FC = () => {
         revealedHints: {},
       });
 
-      soundEngine.startBgm(enemy.type === 'boss' ? 'boss' : 'combat');
+      soundEngine.startBgm(enemy.type === 'boss' ? 'boss' : 'combat', initialKnightHp <= 50);
       spawnFloatingText(
         gameMode === 'endless'
           ? `WAVE ${endlessWave}: ${enemy.name.toUpperCase()}!`
@@ -386,6 +393,7 @@ export const App: React.FC = () => {
       endlessWave,
       endlessWaveDifficulty,
       gameMode,
+      profile.campaignKnightHp,
       profile.codex,
       profile.currentDifficulty,
       spawnFloatingText,
@@ -703,6 +711,19 @@ export const App: React.FC = () => {
         }
         return { ...curr, knightHp: newHp };
       });
+      if (gameMode === 'campaign' && !isFatalHintAttack) {
+        setProfile((currentProf) => {
+          const updated: PlayerProfile = {
+            ...currentProf,
+            campaignKnightHp: {
+              ...currentProf.campaignKnightHp,
+              [currentDiff]: Math.max(1, hpAfterRetaliation),
+            },
+          };
+          saveProfile(updated);
+          return updated;
+        });
+      }
     }, 420);
 
     if (isFatalHintAttack) {
@@ -734,7 +755,84 @@ export const App: React.FC = () => {
         setKnightState('idle');
       }, 820);
     }
-  }, [isHintRetaliating, profile.totalPoints, scheduleCombatTimer, spawnFloatingText]);
+  }, [
+    currentDiff,
+    gameMode,
+    isHintRetaliating,
+    profile.totalPoints,
+    scheduleCombatTimer,
+    spawnFloatingText,
+  ]);
+
+  const handleUseRegen = useCallback(() => {
+    const prev = combatStateRef.current;
+    if (!prev || prev.status !== 'guessing' || isHintRetaliating || gameMode !== 'campaign') {
+      return;
+    }
+
+    const regensLeft =
+      profile.campaignRegensLeft[currentDiff] ?? CAMPAIGN_REGEN_LIMITS[currentDiff];
+    const maxRegens = CAMPAIGN_REGEN_LIMITS[currentDiff];
+
+    if (regensLeft <= 0) {
+      soundEngine.playTileResult('absent');
+      spawnFloatingText(`NO REGEN USES LEFT (${regensLeft}/${maxRegens})!`, '#f43f5e', true);
+      return;
+    }
+
+    if (prev.knightHp >= prev.knightMaxHp) {
+      soundEngine.playTileResult('absent');
+      spawnFloatingText('HP IS ALREADY AT 100%!', '#34d399', true);
+      return;
+    }
+
+    if (profile.totalPoints < REGEN_COST) {
+      soundEngine.playTileResult('absent');
+      spawnFloatingText(`NEED ${REGEN_COST.toLocaleString()} PTS FOR REGEN!`, '#f43f5e', true);
+      return;
+    }
+
+    const nextRegensLeft = Math.max(0, regensLeft - 1);
+
+    setProfile((curr) => {
+      const currRegens =
+        curr.campaignRegensLeft[currentDiff] ?? CAMPAIGN_REGEN_LIMITS[currentDiff];
+      if (curr.totalPoints < REGEN_COST || currRegens <= 0) return curr;
+      const updated: PlayerProfile = {
+        ...curr,
+        totalPoints: Math.max(0, curr.totalPoints - REGEN_COST),
+        campaignKnightHp: {
+          ...curr.campaignKnightHp,
+          [currentDiff]: KNIGHT_MAX_HP,
+        },
+        campaignRegensLeft: {
+          ...curr.campaignRegensLeft,
+          [currentDiff]: Math.max(0, currRegens - 1),
+        },
+      };
+      saveProfile(updated);
+      return updated;
+    });
+
+    setCombatState((curr) =>
+      curr ? { ...curr, knightHp: curr.knightMaxHp, invalidMessage: null } : curr
+    );
+
+    soundEngine.playHeal();
+    soundEngine.startBgm(prev.enemy.type === 'boss' ? 'boss' : 'combat', false);
+    spawnFloatingText(
+      `💚 FULL REGEN! 100% HP (${nextRegensLeft}/${maxRegens} LEFT · -${REGEN_COST.toLocaleString()} PTS)`,
+      '#34d399',
+      true
+    );
+  }, [
+    currentDiff,
+    gameMode,
+    isHintRetaliating,
+    profile.campaignRegensLeft,
+    profile.totalPoints,
+    spawnFloatingText,
+  ]);
 
   // --- Submit Wordle Guess & Turn-Based Combat Logic ---
   const handleEnter = useCallback(() => {
@@ -911,6 +1009,13 @@ export const App: React.FC = () => {
               ? Math.max(withCodex.endlessBestWave[currentDiff] || 0, endlessWave)
               : withCodex.endlessBestWave[currentDiff] || 0;
 
+          const remainingCampaignHp = Math.max(
+            1,
+            combatStateRef.current?.knightHp ??
+              withCodex.campaignKnightHp[currentDiff] ??
+              KNIGHT_MAX_HP
+          );
+
           const profWithPoints: PlayerProfile = {
             ...withCodex,
             totalPoints,
@@ -929,6 +1034,13 @@ export const App: React.FC = () => {
               ...withCodex.campaignCompletedStages,
               [currentDiff]: nextCompletedForDiff,
             },
+            campaignKnightHp:
+              gameMode === 'campaign'
+                ? {
+                    ...withCodex.campaignKnightHp,
+                    [currentDiff]: remainingCampaignHp,
+                  }
+                : withCodex.campaignKnightHp,
             endlessBestWave: {
               ...withCodex.endlessBestWave,
               [currentDiff]: nextEndlessBest,
@@ -1105,6 +1217,19 @@ export const App: React.FC = () => {
         }
         return { ...curr, knightHp: newHp };
       });
+      if (gameMode === 'campaign') {
+        setProfile((currentProf) => {
+          const updated: PlayerProfile = {
+            ...currentProf,
+            campaignKnightHp: {
+              ...currentProf.campaignKnightHp,
+              [currentDiff]: Math.max(1, hpAfterMiss),
+            },
+          };
+          saveProfile(updated);
+          return updated;
+        });
+      }
     }, 880);
     scheduleCombatTimer(() => {
       setEnemyState('idle');
@@ -1171,7 +1296,20 @@ export const App: React.FC = () => {
             ),
           },
         };
-        const updated = { ...curr, stageProgress: updatedProgress };
+        // HP and Regen uses persist across stages; only reset when starting a fresh cycle after clearing Stage 20
+        const updated: PlayerProfile = {
+          ...curr,
+          stageProgress: updatedProgress,
+          campaignKnightHp: hasNextStage
+            ? curr.campaignKnightHp
+            : { ...curr.campaignKnightHp, [currentDiff]: KNIGHT_MAX_HP },
+          campaignRegensLeft: hasNextStage
+            ? curr.campaignRegensLeft
+            : {
+                ...curr.campaignRegensLeft,
+                [currentDiff]: CAMPAIGN_REGEN_LIMITS[currentDiff],
+              },
+        };
         saveProfile(updated);
         return updated;
       });
@@ -1244,9 +1382,25 @@ export const App: React.FC = () => {
       combatState?.targetWord,
       usedWords
     );
+    setProfile((curr) => {
+      const tier = curr.currentDifficulty;
+      const updated: PlayerProfile = {
+        ...curr,
+        campaignKnightHp: {
+          ...curr.campaignKnightHp,
+          [tier]: KNIGHT_MAX_HP,
+        },
+        campaignRegensLeft: {
+          ...curr.campaignRegensLeft,
+          [tier]: CAMPAIGN_REGEN_LIMITS[tier],
+        },
+      };
+      saveProfile(updated);
+      return updated;
+    });
     setCurrentEncounterIndex(0);
     const firstEnemy = currentCampaignStage.encounters[0];
-    startCombat(firstEnemy, newWord, 200);
+    startCombat(firstEnemy, newWord, KNIGHT_MAX_HP);
   }, [
     clearCombatTimers,
     combatState?.targetWord,
@@ -1605,8 +1759,11 @@ export const App: React.FC = () => {
             cutInState={cutInState}
             floatingText={floatingText}
             explorationProgress={explorationProgress}
-            knightHp={combatState?.knightHp ?? (gameMode === 'endless' ? endlessKnightHp : 200)}
-            knightMaxHp={combatState?.knightMaxHp ?? 200}
+            knightHp={
+              combatState?.knightHp ??
+              (gameMode === 'endless' ? endlessKnightHp : currentCampaignKnightHp)
+            }
+            knightMaxHp={combatState?.knightMaxHp ?? KNIGHT_MAX_HP}
             enemyHp={combatState?.enemyHp}
             enemyMaxHp={combatState?.enemyMaxHp}
           />
@@ -1620,11 +1777,16 @@ export const App: React.FC = () => {
               playerPoints={profile.totalPoints}
               hintCost={HINT_COST}
               safeHintLimit={SAFE_HINT_LIMIT}
+              showRegen={gameMode === 'campaign'}
+              regenCost={REGEN_COST}
+              regensLeft={currentCampaignRegensLeft}
+              maxRegens={currentCampaignMaxRegens}
               onChar={handleChar}
               onEnter={handleEnter}
               onBackspace={handleBackspace}
               onClear={handleClear}
               onUseHint={handleUseHint}
+              onUseRegen={handleUseRegen}
               onRemoveLetterAt={handleRemoveLetterAt}
               disabled={combatState.status !== 'guessing' || isHintRetaliating}
             />
@@ -1638,7 +1800,7 @@ export const App: React.FC = () => {
               totalEncounters={activeStage.encounters.length}
               endlessWave={endlessWave}
               endlessBestWave={highestEndlessWave}
-              knightHp={gameMode === 'endless' ? endlessKnightHp : 200}
+              knightHp={gameMode === 'endless' ? endlessKnightHp : currentCampaignKnightHp}
               explorationProgress={explorationProgress}
               onOpenCodex={() => setIsCodexOpen(true)}
               onOpenStageSelect={() => setIsStageSelectOpen(true)}

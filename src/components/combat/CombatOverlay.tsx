@@ -9,11 +9,16 @@ interface CombatOverlayProps {
   playerPoints: number;
   hintCost: number;
   safeHintLimit: number;
+  showRegen: boolean;
+  regenCost: number;
+  regensLeft: number;
+  maxRegens: number;
   onChar: (char: string) => void;
   onEnter: () => void;
   onBackspace: () => void;
   onClear: () => void;
   onUseHint: () => void;
+  onUseRegen: () => void;
   onRemoveLetterAt: (index: number) => void;
   disabled?: boolean;
 }
@@ -23,11 +28,16 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
   playerPoints,
   hintCost,
   safeHintLimit,
+  showRegen,
+  regenCost,
+  regensLeft,
+  maxRegens,
   onChar,
   onEnter,
   onBackspace,
   onClear,
   onUseHint,
+  onUseRegen,
   onRemoveLetterAt,
   disabled = false,
 }) => {
@@ -56,6 +66,14 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
     status === 'guessing' &&
     playerPoints >= hintCost &&
     hasUnrevealedSlot;
+  const knightAtFullHp = combatState.knightHp >= combatState.knightMaxHp;
+  const canUseRegen =
+    showRegen &&
+    !disabled &&
+    status === 'guessing' &&
+    regensLeft > 0 &&
+    !knightAtFullHp &&
+    playerPoints >= regenCost;
 
   // Physical Keyboard Listener
   useEffect(() => {
@@ -155,12 +173,19 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
           onBackspace={onBackspace}
           onClear={onClear}
           onUseHint={onUseHint}
+          onUseRegen={onUseRegen}
           onEnter={onEnter}
           disabled={disabled || status !== 'guessing'}
           canSubmit={canSubmit}
           canUseHint={canUseHint}
           hintCost={hintCost}
           safeHintLimit={safeHintLimit}
+          showRegen={showRegen}
+          canUseRegen={canUseRegen}
+          regenCost={regenCost}
+          regensLeft={regensLeft}
+          maxRegens={maxRegens}
+          knightAtFullHp={knightAtFullHp}
           playerPoints={playerPoints}
         />
       </div>

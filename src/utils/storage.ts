@@ -4,6 +4,14 @@ import { CAMPAIGN_TOTAL_STAGES, DIFFICULTY_THRESHOLDS } from '../data/stages';
 const STORAGE_KEY = 'wordbound_pixel_rpg_profile_v1';
 const CODEX_RESET_KEY = 'wordbound_pixel_rpg_codex_reset_v1';
 
+export const STARTER_POINTS = 1000;
+export const KNIGHT_MAX_HP = 200;
+export const CAMPAIGN_REGEN_LIMITS: Record<DifficultyLevel, number> = {
+  easy: 3,
+  medium: 2,
+  hard: 1,
+};
+
 /** Returns the highest stage reachable sequentially from Stage 1 based on cleared bosses */
 export function getHighestUnlockedCampaignStage(completedStages: number[] = []): number {
   const cleared = new Set(completedStages);
@@ -29,7 +37,7 @@ export function isCampaignStageUnlocked(
 export const DEFAULT_PROFILE: PlayerProfile = {
   characterClass: 'knight',
   gender: 'male',
-  totalPoints: 500,
+  totalPoints: STARTER_POINTS,
   unlockedDifficulties: ['easy'],
   currentDifficulty: 'easy',
   stageProgress: {
@@ -41,6 +49,16 @@ export const DEFAULT_PROFILE: PlayerProfile = {
     easy: [],
     medium: [],
     hard: [],
+  },
+  campaignKnightHp: {
+    easy: KNIGHT_MAX_HP,
+    medium: KNIGHT_MAX_HP,
+    hard: KNIGHT_MAX_HP,
+  },
+  campaignRegensLeft: {
+    easy: CAMPAIGN_REGEN_LIMITS.easy,
+    medium: CAMPAIGN_REGEN_LIMITS.medium,
+    hard: CAMPAIGN_REGEN_LIMITS.hard,
   },
   endlessBestWave: {
     easy: 0,
@@ -74,10 +92,11 @@ export function loadProfile(): PlayerProfile {
     const parsed = JSON.parse(raw);
     const initialPoints =
       typeof parsed.totalPoints === 'number'
-        ? parsed.totalPoints === 0 && (!parsed.stats?.battlesWon || parsed.stats.battlesWon === 0)
-          ? 500
+        ? parsed.totalPoints < STARTER_POINTS &&
+          (!parsed.stats?.battlesWon || parsed.stats.battlesWon === 0)
+          ? STARTER_POINTS
           : parsed.totalPoints
-        : 500;
+        : STARTER_POINTS;
     const completedByTier: Record<DifficultyLevel, number[]> = {
       easy: Array.isArray(parsed.campaignCompletedStages?.easy)
         ? parsed.campaignCompletedStages.easy
@@ -106,6 +125,23 @@ export function loadProfile(): PlayerProfile {
       };
     };
 
+    const normalizeCampaignHp = (tier: DifficultyLevel): number => {
+      const savedHp = parsed.campaignKnightHp?.[tier];
+      if (typeof savedHp === 'number' && savedHp >= 1 && savedHp <= KNIGHT_MAX_HP) {
+        return Math.round(savedHp);
+      }
+      return KNIGHT_MAX_HP;
+    };
+
+    const normalizeCampaignRegens = (tier: DifficultyLevel): number => {
+      const limit = CAMPAIGN_REGEN_LIMITS[tier];
+      const savedRegens = parsed.campaignRegensLeft?.[tier];
+      if (typeof savedRegens === 'number' && savedRegens >= 0 && savedRegens <= limit) {
+        return Math.floor(savedRegens);
+      }
+      return limit;
+    };
+
     const profile: PlayerProfile = {
       ...DEFAULT_PROFILE,
       ...parsed,
@@ -116,6 +152,16 @@ export function loadProfile(): PlayerProfile {
         hard: normalizeStageProgress('hard'),
       },
       campaignCompletedStages: completedByTier,
+      campaignKnightHp: {
+        easy: normalizeCampaignHp('easy'),
+        medium: normalizeCampaignHp('medium'),
+        hard: normalizeCampaignHp('hard'),
+      },
+      campaignRegensLeft: {
+        easy: normalizeCampaignRegens('easy'),
+        medium: normalizeCampaignRegens('medium'),
+        hard: normalizeCampaignRegens('hard'),
+      },
       endlessBestWave: {
         ...DEFAULT_PROFILE.endlessBestWave,
         ...(parsed.endlessBestWave || {}),

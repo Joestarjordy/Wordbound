@@ -473,6 +473,31 @@ class SoundEngine {
     noise.start(now + 0.12);
   }
 
+  public playHeal() {
+    if (this.sfxMuted) return;
+    const ctx = this.initCtx();
+    if (!ctx) return;
+
+    // Warm ascending emerald healing arpeggio
+    const notes = [392.0, 493.88, 587.33, 783.99, 987.77]; // G4, B4, D5, G5, B5
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + idx * 0.055;
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.22, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.32);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain || ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.34);
+    });
+  }
+
   public playAstralCrit() {
     if (this.sfxMuted) return;
     const ctx = this.initCtx();

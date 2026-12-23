@@ -45,6 +45,8 @@ export interface PlayerProfile {
   currentDifficulty: DifficultyLevel;
   stageProgress: Record<DifficultyLevel, { currentStage: number; maxStageReached: number }>;
   campaignCompletedStages: Record<DifficultyLevel, number[]>;
+  campaignKnightHp: Record<DifficultyLevel, number>;
+  campaignRegensLeft: Record<DifficultyLevel, number>;
   endlessBestWave: Record<DifficultyLevel, number>;
   seenStoryIds: string[];
   codex: Record<string, CodexEntry>;
