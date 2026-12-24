@@ -28,6 +28,7 @@ import {
   evaluateGuess,
   getRandomWord,
   isValidGuess,
+  isValidVocabularyWord,
 } from './data/words';
 import { CAMPAIGN_TOTAL_STAGES, STAGES_BY_DIFFICULTY } from './data/stages';
 import {
@@ -944,7 +945,10 @@ export const App: React.FC = () => {
     const nextEnemyHp = isCorrect ? 0 : Math.max(1, prev.enemyHp - damageDealt);
     const isFirstTryUltimate = isCorrect && attemptsUsed === 1;
 
-    const knightDamage = prev.enemy.attack ?? 50;
+    // Valid English vocabulary word (not the target word) lets the Knight COUNTER / PARRY for 0 DMG!
+    const isValidVocabCounter = !isCorrect && isValidVocabularyWord(guess);
+    const enemyAttackDamage = prev.enemy.attack ?? 50;
+    const knightDamage = isValidVocabCounter ? 0 : enemyAttackDamage;
     const hpAfterMiss = Math.max(0, prev.knightHp - knightDamage);
     const isFatalMiss = !isCorrect && (hpAfterMiss <= 0 || attemptsUsed >= prev.maxChances);
 
@@ -1169,13 +1173,13 @@ export const App: React.FC = () => {
         soundEngine.playHit();
         spawnFloatingText(
           isBoss
-            ? `💀 CRITICAL BOSS STRIKE! -${knightDamage} HP 💀`
-            : `💀 FATAL STRIKE! -${knightDamage} HP 💀`,
+            ? `💀 CRITICAL BOSS STRIKE! -${enemyAttackDamage} HP 💀`
+            : `💀 FATAL STRIKE! -${enemyAttackDamage} HP 💀`,
           '#f43f5e',
           true
         );
         setCombatState((curr) =>
-          curr ? { ...curr, knightHp: Math.max(0, curr.knightHp - knightDamage) } : curr
+          curr ? { ...curr, knightHp: Math.max(0, curr.knightHp - enemyAttackDamage) } : curr
         );
       }, 1820);
 
@@ -1212,6 +1216,17 @@ export const App: React.FC = () => {
       }
     }, 700);
     scheduleCombatTimer(() => {
+      if (isValidVocabCounter) {
+        setKnightState('counter');
+        soundEngine.playBlock();
+        spawnFloatingText(
+          `🛡️ COUNTER! "${guess}" · 0 DMG`,
+          '#38bdf8',
+          true
+        );
+        return;
+      }
+
       setKnightState('hurt');
       soundEngine.playHit();
       spawnFloatingText(

@@ -2,7 +2,15 @@ export type CharacterGender = 'male' | 'female';
 export type CharacterClass = 'knight';
 export type DifficultyLevel = 'easy' | 'medium' | 'hard';
 export type GameMode = 'campaign' | 'endless';
-export type KnightAnimState = 'walk' | 'idle' | 'attack' | 'ultimate' | 'hurt' | 'victory' | 'defeat';
+export type KnightAnimState =
+  | 'walk'
+  | 'idle'
+  | 'attack'
+  | 'ultimate'
+  | 'counter'
+  | 'hurt'
+  | 'victory'
+  | 'defeat';
 export type EnemyAnimState =
   | 'idle'
   | 'attack'

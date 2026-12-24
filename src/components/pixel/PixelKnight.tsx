@@ -34,13 +34,15 @@ export const PixelKnight: React.FC<PixelKnightProps> = ({
   if (state === 'walk') animClass = 'animate-[knightWalk_0.6s_ease-in-out_infinite]';
   if (state === 'attack') animClass = 'animate-[knightSlash_0.65s_cubic-bezier(0.2,0.8,0.2,1)]';
   if (state === 'ultimate') animClass = 'animate-[knightUltimate_0.95s_cubic-bezier(0.16,1,0.3,1)]';
+  if (state === 'counter') animClass = 'animate-[knightCounter_0.48s_cubic-bezier(0.16,1,0.3,1)]';
   if (state === 'hurt') animClass = 'animate-[knightHurt_0.4s_ease-in-out]';
   if (state === 'victory') animClass = 'animate-[knightVictory_0.9s_ease-in-out_infinite]';
   if (state === 'defeat') animClass = 'opacity-70 grayscale-[40%] translate-y-2';
 
   const isIdle = state === 'idle';
   const isWalk = state === 'walk';
-  const isAction = state === 'attack' || state === 'ultimate';
+  const isCounter = state === 'counter';
+  const isAction = state === 'attack' || state === 'ultimate' || isCounter;
 
   const capeAnim = isWalk
     ? 'animate-[capeFlutter_0.5s_ease-in-out_infinite_alternate]'
@@ -68,7 +70,9 @@ export const PixelKnight: React.FC<PixelKnightProps> = ({
     ? 'animate-[knightPlumeIdle_2.6s_ease-in-out_infinite]'
     : '';
 
-  const shieldAnim = isWalk
+  const shieldAnim = isCounter
+    ? 'animate-[knightShieldParry_0.46s_ease-out]'
+    : isWalk
     ? 'animate-[shieldWalk_0.6s_ease-in-out_infinite]'
     : isIdle
     ? 'animate-[knightShieldIdle_2.4s_ease-in-out_infinite]'
@@ -264,6 +268,17 @@ export const PixelKnight: React.FC<PixelKnightProps> = ({
               <PixelLayer rects={sprites.sword} />
             </g>
           </g>
+        ) : state === 'counter' ? (
+          <g>
+            <g
+              className="animate-[knightSwordCounter_0.46s_cubic-bezier(0.2,0.8,0.2,1)]"
+              style={{ transformOrigin: '31px 26px' }}
+            >
+              <PixelLayer rects={sprites.sword} />
+              <rect x="37" y="10" width="2" height="2" fill="#ffffff" />
+              <rect x="40" y="7" width="2" height="2" fill="#fde047" />
+            </g>
+          </g>
         ) : state === 'victory' ? (
           <g>
             <circle cx="38" cy="4" r="11" fill={`url(#${victoryGlowId})`} />
@@ -297,6 +312,35 @@ export const PixelKnight: React.FC<PixelKnightProps> = ({
             <g className={shieldAnim} style={{ transformOrigin: '18px 27px' }}>
               <PixelLayer rects={sprites.shield} />
             </g>
+          </g>
+        )}
+
+        {/* Knight Parry / Counter Aegis Ward */}
+        {state === 'counter' && (
+          <g
+            className="animate-[shieldWardPop_0.46s_ease-out_forwards]"
+            style={{ transformOrigin: '37px 24px' }}
+          >
+            {/* Outer Aegis Arc */}
+            <rect x="34" y="10" width="3" height="2" fill="#0d0a18" />
+            <rect x="37" y="12" width="3" height="3" fill="#0d0a18" />
+            <rect x="39" y="15" width="3" height="18" fill="#0d0a18" />
+            <rect x="37" y="33" width="3" height="3" fill="#0d0a18" />
+            <rect x="34" y="36" width="3" height="2" fill="#0d0a18" />
+
+            {/* Glowing Sky-Gold Barrier */}
+            <rect x="35" y="11" width="2" height="2" fill="#38bdf8" />
+            <rect x="37" y="13" width="2" height="3" fill="#38bdf8" />
+            <rect x="38" y="16" width="3" height="16" fill="#38bdf8" />
+            <rect x="37" y="32" width="2" height="3" fill="#38bdf8" />
+            <rect x="35" y="35" width="2" height="2" fill="#38bdf8" />
+
+            {/* Bright White-Gold Core Spark */}
+            <rect x="38" y="18" width="2" height="12" fill="#e0f2fe" />
+            <rect x="39" y="21" width="2" height="6" fill="#fef08a" />
+            <rect x="42" y="13" width="2" height="2" fill="#fde047" />
+            <rect x="43" y="23" width="2" height="2" fill="#ffffff" />
+            <rect x="42" y="33" width="2" height="2" fill="#7dd3fc" />
           </g>
         )}
       </svg>

@@ -40,6 +40,15 @@ const KNIGHT_HURT_SPARKS = [
   { x: 14, y: -44, size: 5, color: '#ffffff' },
 ] as const;
 
+const KNIGHT_COUNTER_SPARKS = [
+  { x: 42, y: -34, size: 6, color: '#38bdf8' },
+  { x: 50, y: -12, size: 5, color: '#ffffff' },
+  { x: 46, y: 20, size: 6, color: '#fde047' },
+  { x: 26, y: -44, size: 5, color: '#7dd3fc' },
+  { x: 24, y: 38, size: 5, color: '#ffffff' },
+  { x: -14, y: -36, size: 5, color: '#fef08a' },
+] as const;
+
 const WALK_DUST = [
   { left: '24%', delay: '0s', dx: '-14px', dy: '-6px', dx2: '-26px', dy2: '-12px', size: 6 },
   { left: '30%', delay: '0.22s', dx: '-10px', dy: '-9px', dx2: '-20px', dy2: '-16px', size: 5 },
@@ -404,6 +413,53 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                   fill="#ffffff"
                 />
               </svg>
+            </div>
+          )}
+
+          {/* Knight Counter / Parry Deflection FX */}
+          {knightState === 'counter' && (
+            <div
+              key="knight-counter-fx"
+              className="absolute left-[74%] -translate-x-1/2 pointer-events-none z-25"
+              style={{ bottom: knightSize * 0.46 }}
+              aria-hidden="true"
+            >
+              <div className="relative w-0 h-0">
+                <div className="fx-motion absolute -left-[30px] -top-[30px] w-[60px] h-[60px] border-2 border-sky-300 animate-[pixelRingPop_0.44s_ease-out_forwards]" />
+                <svg
+                  width="76"
+                  height="76"
+                  viewBox="-38 -38 76 76"
+                  shapeRendering="crispEdges"
+                  className="fx-motion absolute -left-[38px] -top-[38px] overflow-visible animate-[parryRiposteFlash_0.44s_ease-out_forwards]"
+                >
+                  {/* Pixel Parry Cross-Flare */}
+                  <polygon
+                    points="0,-30 6,-7 28,0 6,7 0,30 -6,7 -28,0 -6,-7"
+                    fill="#38bdf8"
+                    stroke="#0d0a18"
+                    strokeWidth="3"
+                  />
+                  <polygon
+                    points="0,-20 4,-4 18,0 4,4 0,20 -4,4 -18,0 -4,-4"
+                    fill="#fef08a"
+                  />
+                  <rect x="-3" y="-3" width="6" height="6" fill="#ffffff" />
+                </svg>
+                {KNIGHT_COUNTER_SPARKS.map((s, i) => (
+                  <div
+                    key={i}
+                    className="fx-motion absolute border border-[#0d0a18] animate-[sparkFly_0.48s_ease-out_forwards]"
+                    style={{
+                      width: s.size,
+                      height: s.size,
+                      backgroundColor: s.color,
+                      ['--sx' as string]: `${s.x}px`,
+                      ['--sy' as string]: `${s.y}px`,
+                    }}
+                  />
+                ))}
+              </div>
             </div>
           )}
 

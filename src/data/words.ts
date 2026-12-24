@@ -4,6 +4,7 @@ import {
   GENERAL_HARD_WORDS,
   GENERAL_MEDIUM_WORDS,
 } from './generalWords';
+import { COMMON_VOCABULARY_SET } from './dictionary';
 
 export const EASY_WORDS: WordEntry[] = [
   // 4-letter universal words
@@ -1689,4 +1690,33 @@ export function evaluateGuess(guess: string, target: string): GuessEvaluation[] 
 
 export function lookupWord(word: string): WordEntry | undefined {
   return ALL_WORDS_MAP.get(word.toUpperCase());
+}
+
+/**
+ * Checks whether a guessed string is a recognized real English vocabulary word
+ * (from our curated target words, everyday dictionary, or simple regular inflections).
+ */
+export function isValidVocabularyWord(word: string): boolean {
+  const upper = word.trim().toUpperCase();
+  if (!upper || !/^[A-Z]{4,8}$/.test(upper)) return false;
+  if (ALL_WORDS_MAP.has(upper) || COMMON_VOCABULARY_SET.has(upper)) return true;
+
+  // Recognize common regular plural / tense inflections of known vocabulary roots
+  const hasRoot = (root: string): boolean =>
+    root.length >= 4 && (ALL_WORDS_MAP.has(root) || COMMON_VOCABULARY_SET.has(root));
+
+  if (upper.endsWith('S') && hasRoot(upper.slice(0, -1))) return true;
+  if (upper.endsWith('ES') && hasRoot(upper.slice(0, -2))) return true;
+  if (upper.endsWith('ED') && (hasRoot(upper.slice(0, -2)) || hasRoot(upper.slice(0, -1)))) {
+    return true;
+  }
+  if (upper.endsWith('ER') && (hasRoot(upper.slice(0, -2)) || hasRoot(upper.slice(0, -1)))) {
+    return true;
+  }
+  if (upper.endsWith('ING')) {
+    const stem = upper.slice(0, -3);
+    if (hasRoot(stem) || hasRoot(`${stem}E`)) return true;
+  }
+
+  return false;
 }

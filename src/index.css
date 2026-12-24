@@ -289,6 +289,35 @@
   70% { transform: translateX(-2px); }
 }
 
+@keyframes knightCounter {
+  0% { transform: translateX(0px) scale(1); }
+  18% { transform: translateX(10px) scale(1.06); }
+  45% { transform: translateX(-4px) scale(1.02); }
+  72% { transform: translateX(5px) scale(1.04); }
+  100% { transform: translateX(0px) scale(1); }
+}
+
+@keyframes knightShieldParry {
+  0% { transform: translate(0px, 0px) rotate(0deg); }
+  24% { transform: translate(6px, -1.5px) rotate(12deg); }
+  62% { transform: translate(5px, -1px) rotate(8deg); }
+  100% { transform: translate(0px, 0px) rotate(0deg); }
+}
+
+@keyframes knightSwordCounter {
+  0% { transform: rotate(0deg); }
+  24% { transform: rotate(-42deg); }
+  58% { transform: rotate(28deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes parryRiposteFlash {
+  0% { opacity: 0; transform: scale(0.45) rotate(-14deg); }
+  28% { opacity: 1; transform: scale(1.12) rotate(0deg); }
+  65% { opacity: 0.92; transform: scale(1.02) rotate(6deg); }
+  100% { opacity: 0; transform: scale(1.25) rotate(12deg); }
+}
+
 @keyframes knightVictory {
   0% { transform: translateY(0); }
   50% { transform: translateY(-10px); }

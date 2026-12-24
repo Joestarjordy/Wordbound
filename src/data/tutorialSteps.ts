@@ -27,8 +27,8 @@ export const TUTORIAL_STEPS: TutorialStepData[] = [
       { letter: 'X', state: 'absent', caption: 'Not in target word' },
     ],
     bullets: [
-      '0–1 Green letters: the enemy BLOCKS your slash and counterattacks.',
-      '2+ Green letters: your strike breaks through and deals damage.',
+      '0–1 Green letters: the enemy BLOCKS your slash; 2+ Green letters breaks through for damage.',
+      'Valid English word (wrong target): your Knight COUNTERS the enemy’s strike for 0 DMG!',
       'Crack the word on Try #1 to unleash your Knight’s Elemental Ultimate!',
     ],
     tip: 'Tap any placed letter in the active row (or press BACK / CLEAR) to fix mistakes before attacking.',
