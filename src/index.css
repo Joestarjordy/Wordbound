@@ -745,17 +745,17 @@
   }
 
   .wordle-cell {
-    width: clamp(26px, min(9.2dvh, calc((48vw - 54px) / var(--word-cols, 6) - 4px)), 40px);
-    height: clamp(26px, min(9.2dvh, calc((48vw - 54px) / var(--word-cols, 6) - 4px)), 40px);
-    font-size: clamp(11px, min(4dvh, calc((48vw - 54px) / var(--word-cols, 6) * 0.44)), 18px);
+    width: clamp(24px, min(8.2dvh, calc((48vw - 54px) / var(--word-cols, 6) - 4px)), 38px);
+    height: clamp(24px, min(8.2dvh, calc((48vw - 54px) / var(--word-cols, 6) - 4px)), 38px);
+    font-size: clamp(11px, min(3.8dvh, calc((48vw - 54px) / var(--word-cols, 6) * 0.44)), 17px);
   }
 
   .rune-tile-btn {
-    height: 2.25rem !important;
+    height: 2.05rem !important;
   }
 
   .combat-action-btn {
-    padding-top: 0.45rem !important;
-    padding-bottom: 0.45rem !important;
+    padding-top: 0.38rem !important;
+    padding-bottom: 0.38rem !important;
   }
 }

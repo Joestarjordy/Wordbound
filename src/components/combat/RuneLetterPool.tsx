@@ -174,127 +174,133 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
         })}
       </div>
 
-      {/* Action Controls in Sequence: Clear, Back, Hint, [Regen in Campaign], Attack */}
-      <div className="flex items-center justify-center gap-2 sm:gap-2.5 w-full max-w-xl mx-auto mt-1.5">
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playKeyClick();
-            onClear();
-          }}
-          disabled={disabled}
-          className="combat-action-btn pixel-btn flex-1 min-w-0 bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2.5 sm:py-3 px-1.5 sm:px-2.5 rounded-xs font-pixel text-[9px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
-          title="Clear current guess"
-        >
-          <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-400 shrink-0" />
-          <span className="whitespace-nowrap">CLEAR</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playKeyClick();
-            onBackspace();
-          }}
-          disabled={disabled}
-          className="combat-action-btn pixel-btn flex-1 min-w-0 bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2.5 sm:py-3 px-1.5 sm:px-2.5 rounded-xs font-pixel text-[9px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs"
-          title="Remove last letter"
-        >
-          <Delete className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
-          <span className="whitespace-nowrap">BACK</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            if (canUseHint) {
-              onUseHint();
-            }
-          }}
-          disabled={disabled || !canUseHint}
-          className={`combat-action-btn pixel-btn relative flex-1 min-w-0 py-2.5 sm:py-3 px-1.5 sm:px-2.5 rounded-xs font-pixel text-[9px] sm:text-xs flex items-center justify-center gap-1 border transition-all whitespace-nowrap ${
-            canUseHint
-              ? willProvokeEnemy
-                ? 'bg-gradient-to-r from-rose-800 to-amber-700 hover:from-rose-700 hover:to-amber-600 text-amber-100 border-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.45)] cursor-pointer'
-                : 'bg-gradient-to-r from-sky-700 to-indigo-700 hover:from-sky-600 hover:to-indigo-600 text-cyan-100 border-cyan-400 shadow-pixel-sm cursor-pointer'
-              : 'bg-slate-900 border-slate-700 text-gray-500 cursor-not-allowed opacity-50'
+      {/* Action Controls: Row 1 = Utility & Skills (Clear, Back, Hint, [Regen]), Row 2 = Full-Width Attack */}
+      <div className="w-full max-w-xl mx-auto mt-1.5 flex flex-col gap-1.5 sm:gap-2">
+        <div
+          className={`grid w-full gap-1.5 sm:gap-2 ${
+            showRegen ? 'grid-cols-4' : 'grid-cols-3'
           }`}
-          title={
-            canUseHint
-              ? willProvokeEnemy
-                ? `WARNING: You used ${safeHintLimit}/${safeHintLimit} safe hints! Using another hint provokes an enemy attack!`
-                : `Unlock 1 random letter (${safeHintsLeft}/${safeHintLimit} safe hint${safeHintsLeft === 1 ? '' : 's'} left before enemy counterattacks)`
-              : 'All blanks are already unlocked'
-          }
-          aria-label={
-            willProvokeEnemy
-              ? 'Use Hint (Warning: provokes enemy attack)'
-              : `Use Hint (${safeHintsLeft} of ${safeHintLimit} safe left)`
-          }
         >
-          {willProvokeEnemy && canUseHint ? (
-            <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-amber-300 animate-pulse" />
-          ) : (
-            <Lightbulb
-              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
-                canUseHint ? 'text-amber-300' : 'text-gray-500'
-              }`}
-            />
-          )}
-          <span className="whitespace-nowrap">HINT</span>
-          <span
-            className={`absolute -top-2 right-0.5 px-1 py-0.2 rounded text-[7px] sm:text-[8px] font-pixel border leading-none pointer-events-none ${
-              willProvokeEnemy
-                ? 'bg-rose-950 text-amber-300 border-rose-400/80'
-                : 'bg-sky-950 text-cyan-300 border-cyan-400/80'
-            }`}
-          >
-            {willProvokeEnemy ? 'ATK!' : `${safeHintsLeft}/${safeHintLimit}`}
-          </span>
-        </button>
-
-        {showRegen && onUseRegen && (
           <button
             type="button"
             onClick={() => {
-              if (canUseRegen) {
-                onUseRegen();
+              soundEngine.playKeyClick();
+              onClear();
+            }}
+            disabled={disabled}
+            className="combat-action-btn pixel-btn min-w-0 bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2 sm:py-2.5 px-1 sm:px-2 rounded-xs font-pixel text-[8px] sm:text-[10px] flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs overflow-hidden"
+            title="Clear current guess"
+          >
+            <RotateCcw className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-rose-400 shrink-0" />
+            <span className="truncate">CLEAR</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playKeyClick();
+              onBackspace();
+            }}
+            disabled={disabled}
+            className="combat-action-btn pixel-btn min-w-0 bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2 sm:py-2.5 px-1 sm:px-2 rounded-xs font-pixel text-[8px] sm:text-[10px] flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 whitespace-nowrap shadow-xs overflow-hidden"
+            title="Remove last letter"
+          >
+            <Delete className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400 shrink-0" />
+            <span className="truncate">BACK</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (canUseHint) {
+                onUseHint();
               }
             }}
-            disabled={disabled || !canUseRegen}
-            className={`combat-action-btn pixel-btn relative flex-1 min-w-0 py-2.5 sm:py-3 px-1.5 sm:px-2.5 rounded-xs font-pixel text-[9px] sm:text-xs flex items-center justify-center gap-1 border transition-all whitespace-nowrap ${
-              canUseRegen
-                ? 'bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-emerald-100 border-emerald-400 shadow-pixel-sm cursor-pointer'
+            disabled={disabled || !canUseHint}
+            className={`combat-action-btn pixel-btn min-w-0 py-2 sm:py-2.5 px-1 sm:px-2 rounded-xs font-pixel text-[8px] sm:text-[10px] flex items-center justify-center gap-1 border transition-all whitespace-nowrap overflow-hidden ${
+              canUseHint
+                ? willProvokeEnemy
+                  ? 'bg-gradient-to-r from-rose-800 to-amber-700 hover:from-rose-700 hover:to-amber-600 text-amber-100 border-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.45)] cursor-pointer'
+                  : 'bg-gradient-to-r from-sky-700 to-indigo-700 hover:from-sky-600 hover:to-indigo-600 text-cyan-100 border-cyan-400 shadow-pixel-sm cursor-pointer'
                 : 'bg-slate-900 border-slate-700 text-gray-500 cursor-not-allowed opacity-50'
             }`}
             title={
-              regensLeft <= 0
-                ? `No Regen uses left (${regensLeft}/${maxRegens} remaining)`
-                : knightAtFullHp
-                ? `Knight HP is already 100% full (${regensLeft}/${maxRegens} Regen uses left)`
-                : playerPoints < regenCost
-                ? `Need ${regenCost.toLocaleString()} PTS to restore 100% HP (You have ${playerPoints.toLocaleString()} PTS)`
-                : `Spend ${regenCost.toLocaleString()} PTS to restore Knight HP to 100% (${regensLeft}/${maxRegens} uses left)`
+              canUseHint
+                ? willProvokeEnemy
+                  ? `WARNING: You used ${safeHintLimit}/${safeHintLimit} safe hints! Using another hint provokes an enemy attack!`
+                  : `Unlock 1 random letter (${safeHintsLeft}/${safeHintLimit} safe hint${safeHintsLeft === 1 ? '' : 's'} left before enemy counterattacks)`
+                : 'All blanks are already unlocked'
             }
-            aria-label={`Regen Health to 100% for ${regenCost.toLocaleString()} points (${regensLeft} of ${maxRegens} left)`}
+            aria-label={
+              willProvokeEnemy
+                ? 'Use Hint (Warning: provokes enemy attack)'
+                : `Use Hint (${safeHintsLeft} of ${safeHintLimit} safe left)`
+            }
           >
-            <HeartPulse
-              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
-                canUseRegen ? 'text-emerald-300' : 'text-gray-500'
-              }`}
-            />
-            <span className="whitespace-nowrap">REGEN</span>
+            {willProvokeEnemy && canUseHint ? (
+              <AlertTriangle className="hidden sm:block w-3.5 h-3.5 shrink-0 text-amber-300 animate-pulse" />
+            ) : (
+              <Lightbulb
+                className={`hidden sm:block w-3.5 h-3.5 shrink-0 ${
+                  canUseHint ? 'text-amber-300' : 'text-gray-500'
+                }`}
+              />
+            )}
+            <span>HINT</span>
             <span
-              className={`absolute -top-2 right-0.5 px-1 py-0.2 rounded text-[7px] sm:text-[8px] font-pixel border leading-none pointer-events-none ${
-                regensLeft > 0
-                  ? 'bg-emerald-950 text-emerald-300 border-emerald-400/80'
-                  : 'bg-slate-900 text-rose-400 border-rose-500/60'
+              className={`px-1 py-0.2 rounded text-[7px] sm:text-[8px] font-pixel border leading-none shrink-0 ${
+                willProvokeEnemy
+                  ? 'bg-rose-950/85 text-amber-300 border-rose-400/70'
+                  : 'bg-black/40 text-cyan-200 border-cyan-400/50'
               }`}
             >
-              {regensLeft}/{maxRegens}
+              {willProvokeEnemy ? '!' : `${safeHintsLeft}/${safeHintLimit}`}
             </span>
           </button>
-        )}
+
+          {showRegen && onUseRegen && (
+            <button
+              type="button"
+              onClick={() => {
+                if (canUseRegen) {
+                  onUseRegen();
+                }
+              }}
+              disabled={disabled || !canUseRegen}
+              className={`combat-action-btn pixel-btn min-w-0 py-2 sm:py-2.5 px-1 sm:px-2 rounded-xs font-pixel text-[8px] sm:text-[10px] flex items-center justify-center gap-1 border transition-all whitespace-nowrap overflow-hidden ${
+                canUseRegen
+                  ? 'bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-emerald-100 border-emerald-400 shadow-pixel-sm cursor-pointer'
+                  : 'bg-slate-900 border-slate-700 text-gray-500 cursor-not-allowed opacity-50'
+              }`}
+              title={
+                regensLeft <= 0
+                  ? `No Regen uses left (${regensLeft}/${maxRegens} remaining)`
+                  : knightAtFullHp
+                  ? `Knight HP is already 100% full (${regensLeft}/${maxRegens} Regen uses left)`
+                  : playerPoints < regenCost
+                  ? `Need ${regenCost.toLocaleString()} PTS to restore 100% HP (You have ${playerPoints.toLocaleString()} PTS)`
+                  : `Spend ${regenCost.toLocaleString()} PTS to restore Knight HP to 100% (${regensLeft}/${maxRegens} uses left)`
+              }
+              aria-label={`Regen Health to 100% for ${regenCost.toLocaleString()} points (${regensLeft} of ${maxRegens} left)`}
+            >
+              <HeartPulse
+                className={`hidden sm:block w-3.5 h-3.5 shrink-0 ${
+                  canUseRegen ? 'text-emerald-300' : 'text-gray-500'
+                }`}
+              />
+              <span>REGEN</span>
+              <span
+                className={`px-1 py-0.2 rounded text-[7px] sm:text-[8px] font-pixel border leading-none shrink-0 ${
+                  regensLeft > 0
+                    ? 'bg-black/40 text-emerald-300 border-emerald-400/60'
+                    : 'bg-slate-950 text-rose-400 border-rose-500/60'
+                }`}
+              >
+                {regensLeft}/{maxRegens}
+              </span>
+            </button>
+          )}
+        </div>
 
         <button
           type="button"
@@ -304,15 +310,15 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
             }
           }}
           disabled={disabled || !canSubmit}
-          className={`combat-action-btn pixel-btn flex-[1.15] min-w-0 py-2.5 sm:py-3 px-2 sm:px-3 rounded-xs font-pixel text-[9px] sm:text-xs flex items-center justify-center gap-1 border transition-all cursor-pointer whitespace-nowrap ${
+          className={`combat-action-btn pixel-btn w-full py-2.5 sm:py-3 px-4 rounded-xs font-pixel text-[10px] sm:text-sm flex items-center justify-center gap-2 border transition-all cursor-pointer whitespace-nowrap ${
             canSubmit
               ? 'bg-gradient-to-r from-emerald-600 to-amber-600 hover:from-emerald-500 hover:to-amber-500 text-white border-emerald-400 shadow-pixel animate-pulse'
               : 'bg-slate-900 border-slate-700 text-gray-500 cursor-not-allowed opacity-50'
           }`}
           title="Submit guess to attack enemy"
         >
-          <Swords className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300 shrink-0" />
-          <span className="whitespace-nowrap">ATTACK</span>
+          <Swords className="w-4 h-4 text-amber-300 shrink-0" />
+          <span>ATTACK</span>
         </button>
       </div>
     </div>
