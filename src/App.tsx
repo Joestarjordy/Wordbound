@@ -1709,6 +1709,12 @@ export const App: React.FC = () => {
             setIsTutorialOpen(true);
           }}
           onOpenProfile={() => setIsProfileOpen(true)}
+          bgmMuted={bgmMuted}
+          sfxMuted={sfxMuted}
+          onToggleBgm={handleToggleBgm}
+          onToggleSfx={handleToggleSfx}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={handleToggleFullscreen}
         />
       )}
 

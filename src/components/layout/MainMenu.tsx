@@ -1,5 +1,22 @@
 import React from 'react';
-import { BookOpen, Crown, HelpCircle, Infinity as InfinityIcon, Map, Swords, Trophy } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronRight,
+  Crown,
+  Flame,
+  HelpCircle,
+  Infinity as InfinityIcon,
+  Map,
+  Maximize,
+  Minimize,
+  Snowflake,
+  Sparkles,
+  Swords,
+  Trophy,
+  User,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { GameMode, PlayerProfile } from '../../types/game';
 import { KNIGHT_SKILLS } from '../../data/knightSkills';
 import { CAMPAIGN_TOTAL_STAGES } from '../../data/stages';
@@ -14,7 +31,30 @@ interface MainMenuProps {
   onOpenLeaderboard: () => void;
   onOpenTutorial: () => void;
   onOpenProfile: () => void;
+  bgmMuted: boolean;
+  sfxMuted: boolean;
+  onToggleBgm: () => void;
+  onToggleSfx: () => void;
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
 }
+
+const MENU_STARS = [
+  { left: '8%', top: '12%', size: 2, delay: '0s' },
+  { left: '19%', top: '24%', size: 3, delay: '0.6s' },
+  { left: '34%', top: '9%', size: 2, delay: '1.1s' },
+  { left: '52%', top: '16%', size: 2, delay: '0.3s' },
+  { left: '68%', top: '10%', size: 3, delay: '1.4s' },
+  { left: '83%', top: '20%', size: 2, delay: '0.8s' },
+  { left: '92%', top: '12%', size: 2, delay: '1.7s' },
+] as const;
+
+const HERO_MOTES = [
+  { left: '18%', bottom: '20%', delay: '0s' },
+  { left: '76%', bottom: '28%', delay: '0.7s' },
+  { left: '30%', bottom: '46%', delay: '1.3s' },
+  { left: '68%', bottom: '52%', delay: '1.9s' },
+] as const;
 
 export const MainMenu: React.FC<MainMenuProps> = ({
   profile,
@@ -24,13 +64,19 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   onOpenLeaderboard,
   onOpenTutorial,
   onOpenProfile,
+  bgmMuted,
+  sfxMuted,
+  onToggleBgm,
+  onToggleSfx,
+  isFullscreen,
+  onToggleFullscreen,
 }) => {
   const knightSkill = KNIGHT_SKILLS[profile.gender];
   const isFireKnight = knightSkill.magicType === 'fire';
 
   const currentDiff = profile.currentDifficulty;
-  const campaignClearedCount =
-    profile.campaignCompletedStages[currentDiff]?.length || 0;
+  const currentStageId = profile.stageProgress[currentDiff]?.currentStage || 1;
+  const campaignClearedCount = profile.campaignCompletedStages[currentDiff]?.length || 0;
   const totalBossesCleared =
     (profile.campaignCompletedStages.easy?.length || 0) +
     (profile.campaignCompletedStages.medium?.length || 0) +
@@ -40,144 +86,403 @@ export const MainMenu: React.FC<MainMenuProps> = ({
     profile.endlessBestWave.medium || 0,
     profile.endlessBestWave.hard || 0
   );
+  const codexCount = Object.keys(profile.codex).length;
 
   return (
-    <main className="relative min-h-screen min-h-[100dvh] overflow-x-hidden bg-[#0b0a14] text-gray-100 flex flex-col px-4 py-6">
-      <div className="fixed inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(17,138,178,0.2),transparent_38%),linear-gradient(180deg,#141224_0%,#0b0a14_78%)] pointer-events-none" />
-      <div className="fixed inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#1b1932]/80 to-transparent pointer-events-none" />
-      <div className="fixed inset-0 scanlines opacity-35 pointer-events-none" />
+    <main className="relative min-h-screen min-h-[100dvh] overflow-x-hidden overflow-y-auto bg-[#0b0a14] text-gray-100 flex flex-col px-3 sm:px-6 py-4 sm:py-6">
+      {/* Layered Atmospheric RPG Sky & Citadel Silhouette */}
+      <div className="fixed inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(245,158,11,0.12),transparent_42%),radial-gradient(circle_at_78%_18%,rgba(56,189,248,0.16),transparent_44%),linear-gradient(180deg,#15122b_0%,#0c0a18_68%,#080710_100%)] pointer-events-none" />
 
-      <div className="relative z-10 w-full max-w-lg mx-auto my-auto text-center animate-[popIn_0.45s_ease-out]">
-        <div className="flex items-center justify-center gap-2 mb-3 text-amber-300">
-          <Swords className="w-5 h-5" />
-          <span className="font-pixel text-[10px] tracking-[0.25em]">WORDBOUND</span>
-          <Swords className="w-5 h-5" />
-        </div>
-
-        <div className="pixel-border bg-[#141224]/95 rounded-lg p-5 sm:p-6">
-          <p className="font-retro text-xl text-gray-300 mb-1">Welcome back, knight.</p>
-          <p className="font-pixel text-[10px] text-sky-300 mb-5">
-            {profile.totalPoints.toLocaleString()} POINTS · {Object.keys(profile.codex).length} CODEX WORDS
-          </p>
-
-          {/* Two Primary Game Modes */}
-          <div className="space-y-3 text-left">
-            {/* Campaign Mode Button */}
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playKeyClick();
-                onSelectMode('campaign');
-              }}
-              className="pixel-btn w-full bg-gradient-to-r from-amber-950/90 via-orange-900/75 to-rose-950/85 hover:from-amber-900 hover:via-orange-800 hover:to-rose-900 text-white border-2 border-amber-400/80 p-3.5 rounded-lg shadow-pixel-gold cursor-pointer flex flex-col items-stretch text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-            >
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="font-pixel text-xs sm:text-sm text-amber-300 flex items-center gap-1.5">
-                  <Crown className="w-4 h-4 text-amber-400 shrink-0" />
-                  CAMPAIGN MODE
-                </span>
-                <span className="font-pixel text-[8px] px-2 py-0.5 rounded bg-black/50 border border-amber-400/50 text-amber-200 shrink-0">
-                  {campaignClearedCount}/{CAMPAIGN_TOTAL_STAGES} {currentDiff.toUpperCase()}
-                </span>
-              </div>
-              <p className="font-silkscreen text-[10px] sm:text-[11px] text-amber-100/90 leading-snug">
-                Heroic Story: Save Aethelgard from Archon Vexalor! Journey through 20 stages across Easy, Medium &amp; Hard to restore the Grand Lexicon.
-              </p>
-              <div className="mt-2 text-[9px] font-pixel text-orange-300 flex items-center justify-between">
-                <span>GUARDIANS FREED: {totalBossesCleared}/60</span>
-                <span className="text-amber-200">PLAY STORY →</span>
-              </div>
-            </button>
-
-            {/* Endless Mode Button */}
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playKeyClick();
-                onSelectMode('endless');
-              }}
-              className="pixel-btn w-full bg-gradient-to-r from-sky-950/90 via-indigo-950/80 to-purple-950/85 hover:from-sky-900 hover:via-indigo-900 hover:to-purple-900 text-white border-2 border-sky-400/80 p-3.5 rounded-lg shadow-pixel cursor-pointer flex flex-col items-stretch text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-            >
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="font-pixel text-xs sm:text-sm text-sky-300 flex items-center gap-1.5">
-                  <InfinityIcon className="w-4 h-4 text-cyan-300 shrink-0" />
-                  ENDLESS MODE
-                </span>
-                <span className="font-pixel text-[8px] px-2 py-0.5 rounded bg-black/50 border border-sky-400/50 text-cyan-200 shrink-0">
-                  BEST WAVE: {highestEndlessWave}
-                </span>
-              </div>
-              <p className="font-silkscreen text-[10px] sm:text-[11px] text-sky-100/90 leading-snug">
-                Vocabulary Survival: Anytime you enter a wave, the word level (Easy, Medium, Hard) and realm change randomly!
-              </p>
-              <div className="mt-2 text-[9px] font-pixel text-cyan-300 flex items-center justify-between">
-                <span>RANDOM LEVEL EVERY ENTRY</span>
-                <span className="text-sky-200">SURVIVE →</span>
-              </div>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
-            <button
-              type="button"
-              onClick={onOpenStageSelect}
-              className="pixel-btn bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2 px-1 rounded text-[9px] font-pixel cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-            >
-              <Map className="w-3.5 h-3.5 mr-1 text-emerald-400 shrink-0" />
-              REALMS
-            </button>
-            <button
-              type="button"
-              onClick={onOpenCodex}
-              className="pixel-btn bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2 px-1 rounded text-[9px] font-pixel cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-            >
-              <BookOpen className="w-3.5 h-3.5 mr-1 text-amber-400 shrink-0" />
-              CODEX
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playKeyClick();
-                onOpenLeaderboard();
-              }}
-              className="pixel-btn bg-amber-950/75 hover:bg-amber-900/75 text-amber-200 border border-amber-500/60 py-2 px-1 rounded text-[9px] font-pixel cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-              title="View Top 10 Global Leaderboard"
-            >
-              <Trophy className="w-3.5 h-3.5 mr-1 text-amber-400 shrink-0" />
-              RANKS
-            </button>
-            <button
-              type="button"
-              onClick={onOpenProfile}
-              className={`pixel-btn border py-2 px-1 rounded text-[9px] font-pixel cursor-pointer flex items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
-                isFireKnight
-                  ? 'bg-orange-950/70 hover:bg-orange-900/70 text-amber-200 border-orange-500/60'
-                  : 'bg-sky-950/70 hover:bg-sky-900/70 text-sky-200 border-sky-500/60'
-              }`}
-              title={`${knightSkill.title} Profile (${knightSkill.magicLabel})`}
-            >
-              <span className="w-4 h-4 flex items-center justify-center overflow-hidden shrink-0">
-                <PixelKnight gender={profile.gender} state="idle" size={20} />
-              </span>
-              <span>PROFILE</span>
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playKeyClick();
-              onOpenTutorial();
+      {/* Twinkling Pixel Stars */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        {MENU_STARS.map((star, idx) => (
+          <div
+            key={idx}
+            className="absolute bg-amber-100/80 animate-[starTwinkle_3.2s_ease-in-out_infinite]"
+            style={{
+              left: star.left,
+              top: star.top,
+              width: star.size,
+              height: star.size,
+              animationDelay: star.delay,
             }}
-            className="mt-3 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-sky-500/40 font-pixel text-[9px] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-          >
-            <HelpCircle className="w-3.5 h-3.5 text-sky-400" />
-            <span>HOW TO PLAY (STARTER GUIDE)</span>
-          </button>
+          />
+        ))}
+      </div>
 
-          <p className="font-silkscreen text-[10px] text-gray-500 mt-4">
-            Crack words. Save the realm. Restore the Grand Lexicon.
-          </p>
+      {/* Distant Pixel Fortress Skyline */}
+      <svg
+        viewBox="0 0 320 64"
+        preserveAspectRatio="none"
+        className="fixed inset-x-0 bottom-0 w-full h-24 sm:h-32 opacity-45 pointer-events-none"
+        style={{ shapeRendering: 'crispEdges' }}
+        aria-hidden="true"
+      >
+        <path
+          d="M0,64 L0,46 L18,46 L18,34 L24,34 L24,26 L30,26 L30,34 L36,34 L36,44 L64,44 L76,30 L92,42 L116,42 L116,28 L122,28 L122,18 L128,12 L134,18 L134,28 L140,28 L140,42 L176,42 L192,26 L208,38 L236,38 L236,22 L242,22 L242,14 L248,14 L248,22 L254,22 L254,38 L286,38 L302,28 L320,40 L320,64 Z"
+          fill="#1b1736"
+        />
+        <rect x="126" y="24" width="4" height="5" fill="#fbbf24" opacity="0.65" />
+        <rect x="244" y="26" width="3" height="4" fill="#38bdf8" opacity="0.65" />
+        <rect x="26" y="38" width="2" height="3" fill="#fbbf24" opacity="0.5" />
+      </svg>
+
+      <div className="fixed inset-0 scanlines opacity-30 pointer-events-none" />
+
+      {/* Main Centered RPG Menu Container */}
+      <div className="relative z-10 w-full max-w-4xl mx-auto my-auto flex flex-col gap-3 sm:gap-4 animate-[popIn_0.4s_ease-out]">
+        {/* Top Bar: Game Title + Quick Audio & Display Settings */}
+        <header className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#141224]/95 border-2 border-[#3b385e] rounded-lg shadow-pixel">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.35)] shrink-0">
+              <Swords className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="font-pixel text-sm sm:text-base text-amber-300 tracking-wider">
+                  WORDBOUND
+                </h1>
+                <span className="hidden sm:inline-block font-pixel text-[8px] px-1.5 py-0.5 rounded bg-sky-950/90 text-sky-300 border border-sky-500/50">
+                  MAIN MENU
+                </span>
+              </div>
+              <p className="font-silkscreen text-[10px] text-gray-400 truncate">
+                Pixel Wordle RPG · Every word is a weapon
+              </p>
+            </div>
+          </div>
+
+          {/* Audio & Fullscreen Settings Bar */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleBgm}
+              aria-label={bgmMuted ? 'Unmute background music' : 'Mute background music'}
+              title={bgmMuted ? 'Unmute BGM' : 'Mute BGM'}
+              className={`pixel-btn px-2 py-1.5 rounded border font-pixel text-[8px] sm:text-[9px] flex items-center gap-1 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
+                bgmMuted
+                  ? 'bg-slate-900 border-slate-700 text-gray-500'
+                  : 'bg-slate-800 hover:bg-slate-700 border-amber-400/60 text-amber-300'
+              }`}
+            >
+              {bgmMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+              <span>BGM</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleSfx}
+              aria-label={sfxMuted ? 'Unmute sound effects' : 'Mute sound effects'}
+              title={sfxMuted ? 'Unmute SFX' : 'Mute SFX'}
+              className={`pixel-btn px-2 py-1.5 rounded border font-pixel text-[8px] sm:text-[9px] flex items-center gap-1 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
+                sfxMuted
+                  ? 'bg-slate-900 border-slate-700 text-gray-500 line-through'
+                  : 'bg-slate-800 hover:bg-slate-700 border-emerald-400/60 text-emerald-300'
+              }`}
+            >
+              <span>SFX</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playKeyClick();
+                onToggleFullscreen();
+              }}
+              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+              className="pixel-btn bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 p-1.5 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            >
+              {isFullscreen ? <Minimize className="w-3.5 h-3.5" /> : <Maximize className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        </header>
+
+        {/* Main 2-Column RPG Hub */}
+        <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-3 sm:gap-4">
+          {/* LEFT COLUMN: Animated Knight Showcase Pedestal */}
+          <section
+            aria-label="Active Knight Showcase"
+            className={`pixel-border rounded-lg p-4 flex flex-col items-center justify-between text-center relative overflow-hidden ${
+              isFireKnight
+                ? 'bg-gradient-to-b from-[#231426]/95 via-[#161228]/95 to-[#120e1f]/95 border-amber-400/70'
+                : 'bg-gradient-to-b from-[#122036]/95 via-[#13142b]/95 to-[#0f1021]/95 border-sky-400/70'
+            }`}
+          >
+            {/* Knight Identity Header */}
+            <div className="w-full flex items-center justify-between text-[8px] font-pixel mb-1">
+              <span
+                className={`px-1.5 py-0.5 rounded border inline-flex items-center gap-1 ${
+                  isFireKnight
+                    ? 'bg-orange-950/80 text-orange-300 border-orange-500/60'
+                    : 'bg-sky-950/80 text-sky-300 border-sky-400/60'
+                }`}
+              >
+                {isFireKnight ? (
+                  <Flame className="w-2.5 h-2.5 text-orange-400" />
+                ) : (
+                  <Snowflake className="w-2.5 h-2.5 text-cyan-300" />
+                )}
+                {knightSkill.magicLabel.toUpperCase()}
+              </span>
+              <span className="text-amber-300 bg-black/50 px-1.5 py-0.5 rounded border border-amber-400/40">
+                {currentDiff.toUpperCase()}
+              </span>
+            </div>
+
+            {/* Live Animated Pixel Knight on Rune Pedestal */}
+            <div className="relative w-full py-4 flex flex-col items-center justify-center">
+              <div
+                className={`absolute w-32 h-32 rounded-full opacity-25 pointer-events-none ${
+                  isFireKnight
+                    ? 'bg-[radial-gradient(circle,#f97316_0%,transparent_70%)]'
+                    : 'bg-[radial-gradient(circle,#38bdf8_0%,transparent_70%)]'
+                }`}
+                aria-hidden="true"
+              />
+              {HERO_MOTES.map((mote, i) => (
+                <div
+                  key={i}
+                  className={`absolute w-1.5 h-1.5 pointer-events-none animate-[fireflyDrift_2.8s_ease-in-out_infinite] ${
+                    isFireKnight ? 'bg-amber-300' : 'bg-sky-300'
+                  }`}
+                  style={{ left: mote.left, bottom: mote.bottom, animationDelay: mote.delay }}
+                  aria-hidden="true"
+                />
+              ))}
+
+              <PixelKnight gender={profile.gender} state="idle" size={124} />
+
+              {/* Stone Pedestal Base */}
+              <div className="w-36 h-3 -mt-2 rounded-xs bg-gradient-to-b from-slate-600 to-slate-800 border-2 border-[#0d0a18] shadow-[0_6px_14px_rgba(0,0,0,0.8)]" />
+              <div className="w-40 h-1.5 bg-slate-900 border-x-2 border-b-2 border-[#0d0a18]" />
+            </div>
+
+            <div className="mb-3">
+              <h2 className="font-pixel text-xs sm:text-sm text-white tracking-wide">
+                {knightSkill.title.toUpperCase()}
+              </h2>
+              <p
+                className={`font-silkscreen text-[10px] mt-0.5 ${
+                  isFireKnight ? 'text-amber-300/90' : 'text-sky-300/90'
+                }`}
+              >
+                {knightSkill.skillName}
+              </p>
+            </div>
+
+            {/* Compact Hero Stats Grid */}
+            <div className="w-full grid grid-cols-2 gap-1.5 mb-3 text-left">
+              <div className="bg-black/45 border border-amber-500/35 rounded px-2 py-1.5">
+                <div className="font-pixel text-[7px] text-gray-400">POINTS</div>
+                <div className="font-pixel text-[10px] text-amber-300 flex items-center gap-1 mt-0.5">
+                  <Sparkles className="w-3 h-3 text-amber-400 shrink-0" />
+                  <span className="truncate">{profile.totalPoints.toLocaleString()}</span>
+                </div>
+              </div>
+              <div className="bg-black/45 border border-emerald-500/35 rounded px-2 py-1.5">
+                <div className="font-pixel text-[7px] text-gray-400">BOSSES</div>
+                <div className="font-pixel text-[10px] text-emerald-300 mt-0.5">
+                  {totalBossesCleared}/60
+                </div>
+              </div>
+              <div className="bg-black/45 border border-sky-500/35 rounded px-2 py-1.5">
+                <div className="font-pixel text-[7px] text-gray-400">CODEX</div>
+                <div className="font-pixel text-[10px] text-sky-300 mt-0.5">
+                  {codexCount} WORDS
+                </div>
+              </div>
+              <div className="bg-black/45 border border-purple-500/35 rounded px-2 py-1.5">
+                <div className="font-pixel text-[7px] text-gray-400">ENDLESS</div>
+                <div className="font-pixel text-[10px] text-cyan-300 mt-0.5">
+                  BEST W{highestEndlessWave}
+                </div>
+              </div>
+            </div>
+
+            {/* Hero Profile / Customize Button */}
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playKeyClick();
+                onOpenProfile();
+              }}
+              className="pixel-btn w-full bg-slate-800 hover:bg-slate-700 text-gray-100 border border-slate-500 py-2 px-3 rounded font-pixel text-[9px] flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            >
+              <User className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span>HERO PROFILE</span>
+            </button>
+          </section>
+
+          {/* RIGHT COLUMN: RPG Command Menu (Play Modes + Sanctuary Tools) */}
+          <section
+            aria-label="Game Modes and Menu Options"
+            className="pixel-border bg-[#141224]/95 rounded-lg p-4 sm:p-5 flex flex-col justify-between gap-3.5"
+          >
+            {/* Primary Play Modes */}
+            <div>
+              <div className="flex items-center justify-between mb-2.5">
+                <span className="font-pixel text-[9px] sm:text-[10px] text-amber-300 tracking-widest">
+                  SELECT ADVENTURE
+                </span>
+                <span className="font-silkscreen text-[10px] text-gray-400">
+                  {profile.stats.battlesWon} Battles Won
+                </span>
+              </div>
+
+              <div className="space-y-2.5">
+                {/* Campaign Mode Primary Card */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playKeyClick();
+                    onSelectMode('campaign');
+                  }}
+                  className="group pixel-btn w-full bg-gradient-to-r from-amber-950/95 via-orange-900/80 to-rose-950/90 hover:from-amber-900 hover:via-orange-800 hover:to-rose-900 text-white border-2 border-amber-400/85 p-3.5 rounded-lg shadow-pixel-gold cursor-pointer flex flex-col items-stretch text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="font-pixel text-xs sm:text-sm text-amber-300 flex items-center gap-1.5">
+                      <Crown className="w-4 h-4 text-amber-400 shrink-0" />
+                      PLAY CAMPAIGN
+                    </span>
+                    <span className="font-pixel text-[8px] px-2 py-0.5 rounded bg-black/55 border border-amber-400/50 text-amber-200 shrink-0">
+                      STAGE {currentStageId}/{CAMPAIGN_TOTAL_STAGES} · {currentDiff.toUpperCase()}
+                    </span>
+                  </div>
+                  <p className="font-silkscreen text-[10px] sm:text-[11px] text-amber-100/90 leading-snug">
+                    Heroic Story Mode: Defeat all 20 bosses across Easy, Medium &amp; Hard with persistent HP and limited Regen.
+                  </p>
+                  <div className="mt-2 pt-1.5 border-t border-amber-400/20 text-[9px] font-pixel text-orange-300 flex items-center justify-between">
+                    <span>CLEARED: {campaignClearedCount}/{CAMPAIGN_TOTAL_STAGES}</span>
+                    <span className="text-amber-200 inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                      CHOOSE KNIGHT <ChevronRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </button>
+
+                {/* Endless Mode Primary Card */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playKeyClick();
+                    onSelectMode('endless');
+                  }}
+                  className="group pixel-btn w-full bg-gradient-to-r from-sky-950/95 via-indigo-950/85 to-purple-950/90 hover:from-sky-900 hover:via-indigo-900 hover:to-purple-900 text-white border-2 border-sky-400/85 p-3.5 rounded-lg shadow-pixel cursor-pointer flex flex-col items-stretch text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="font-pixel text-xs sm:text-sm text-sky-300 flex items-center gap-1.5">
+                      <InfinityIcon className="w-4 h-4 text-cyan-300 shrink-0" />
+                      ENDLESS SURVIVAL
+                    </span>
+                    <span className="font-pixel text-[8px] px-2 py-0.5 rounded bg-black/55 border border-sky-400/50 text-cyan-200 shrink-0">
+                      BEST WAVE {highestEndlessWave}
+                    </span>
+                  </div>
+                  <p className="font-silkscreen text-[10px] sm:text-[11px] text-sky-100/90 leading-snug">
+                    Infinite Vocabulary Gauntlet: Every wave randomizes difficulty and heals on clear—survive as long as you can!
+                  </p>
+                  <div className="mt-2 pt-1.5 border-t border-sky-400/20 text-[9px] font-pixel text-cyan-300 flex items-center justify-between">
+                    <span>RANDOMIZED EASY / MED / HARD</span>
+                    <span className="text-sky-200 inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                      ENTER GAUNTLET <ChevronRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            {/* Sanctuary Navigation Grid: Leaderboard, Codex, Realms, Tutorial */}
+            <div>
+              <div className="font-pixel text-[9px] text-gray-400 tracking-widest mb-2">
+                SANCTUARY &amp; ARCHIVES
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playKeyClick();
+                    onOpenLeaderboard();
+                  }}
+                  className="pixel-btn bg-amber-950/65 hover:bg-amber-900/75 text-amber-200 border border-amber-500/60 p-2.5 rounded-lg text-left cursor-pointer flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                >
+                  <div className="w-8 h-8 rounded bg-amber-500/15 border border-amber-400/60 flex items-center justify-center shrink-0">
+                    <Trophy className="w-4 h-4 text-amber-400" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-pixel text-[9px] sm:text-[10px] text-amber-300 truncate">
+                      LEADERBOARD
+                    </div>
+                    <div className="font-silkscreen text-[9px] text-amber-100/75 truncate">
+                      Global Top 10
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playKeyClick();
+                    onOpenCodex();
+                  }}
+                  className="pixel-btn bg-slate-800/90 hover:bg-slate-700 text-gray-100 border border-slate-600 p-2.5 rounded-lg text-left cursor-pointer flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                >
+                  <div className="w-8 h-8 rounded bg-amber-500/10 border border-amber-400/50 flex items-center justify-center shrink-0">
+                    <BookOpen className="w-4 h-4 text-amber-400" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-pixel text-[9px] sm:text-[10px] text-gray-100 truncate">
+                      CODEX
+                    </div>
+                    <div className="font-silkscreen text-[9px] text-gray-400 truncate">
+                      {codexCount} Words Saved
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playKeyClick();
+                    onOpenStageSelect();
+                  }}
+                  className="pixel-btn bg-slate-800/90 hover:bg-slate-700 text-gray-100 border border-slate-600 p-2.5 rounded-lg text-left cursor-pointer flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                >
+                  <div className="w-8 h-8 rounded bg-emerald-500/10 border border-emerald-400/50 flex items-center justify-center shrink-0">
+                    <Map className="w-4 h-4 text-emerald-400" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-pixel text-[9px] sm:text-[10px] text-gray-100 truncate">
+                      REALMS
+                    </div>
+                    <div className="font-silkscreen text-[9px] text-gray-400 truncate">
+                      Stages &amp; Tiers
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playKeyClick();
+                    onOpenTutorial();
+                  }}
+                  className="pixel-btn bg-sky-950/60 hover:bg-sky-900/70 text-sky-200 border border-sky-500/60 p-2.5 rounded-lg text-left cursor-pointer flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                >
+                  <div className="w-8 h-8 rounded bg-sky-500/15 border border-sky-400/60 flex items-center justify-center shrink-0">
+                    <HelpCircle className="w-4 h-4 text-sky-300" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-pixel text-[9px] sm:text-[10px] text-sky-200 truncate">
+                      TUTORIAL
+                    </div>
+                    <div className="font-silkscreen text-[9px] text-sky-100/75 truncate">
+                      How to Play
+                    </div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </main>
