@@ -169,7 +169,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                 HALL OF HEROES
               </h2>
               <p className="font-silkscreen text-[10px] text-gray-400 truncate">
-                Global Top 10 · No Login Required
+                Campaign Top 10 · No Login Required
               </p>
             </div>
           </div>

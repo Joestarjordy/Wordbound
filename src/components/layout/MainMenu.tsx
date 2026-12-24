@@ -413,7 +413,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                       LEADERBOARD
                     </div>
                     <div className="font-silkscreen text-[9px] text-amber-100/75 truncate">
-                      Global Top 10
+                      Campaign Top 10
                     </div>
                   </div>
                 </button>

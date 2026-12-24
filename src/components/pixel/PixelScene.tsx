@@ -110,7 +110,7 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
     enemyState === 'ultimate';
 
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const [sceneScale, setSceneScale] = useState(1);
+  const [stageMetrics, setStageMetrics] = useState({ width: 640, scale: 1 });
 
   useEffect(() => {
     const el = stageRef.current;
@@ -122,10 +122,10 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
       if (h <= 0 || w <= 0) return;
       // Preserve exact Knight-to-Enemy proportions while guaranteeing colossal dragons
       // and bosses never clip on short mobile screens and look imposing on tall desktop screens.
-      const heightScale = h / 325;
-      const widthScale = w / 420;
-      const clamped = Math.max(0.58, Math.min(1.1, Math.min(heightScale, widthScale)));
-      setSceneScale(clamped);
+      const heightScale = h / 335;
+      const widthScale = w / 440;
+      const clamped = Math.max(0.54, Math.min(1.1, Math.min(heightScale, widthScale)));
+      setStageMetrics({ width: w, scale: clamped });
     };
 
     updateScale();
@@ -137,12 +137,38 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
     };
   }, []);
 
+  const sceneScale = stageMetrics.scale;
+  const stageWidth = stageMetrics.width;
+  const isCompactStage = stageWidth < 480;
+  const stagePadX =
+    stageWidth < 460 ? 10 : stageWidth < 680 ? 20 : Math.round(Math.min(72, stageWidth * 0.08));
+
   const knightSize = Math.round(
     (inCombat ? KNIGHT_BASE_COMBAT_SIZE : KNIGHT_BASE_EXPLORE_SIZE) * sceneScale
   );
   const enemySize = currentEnemy
     ? getEnemyDisplaySize(currentEnemy.spriteType, inCombat, sceneScale)
     : Math.round(108 * sceneScale);
+
+  // Container-aware dash & spell travel distances so fighters ALWAYS stop cleanly
+  // in front of each other and never pass through or disappear off-screen on mobile.
+  const arenaWidth = Math.min(stageWidth, 1024);
+  const fighterGap = Math.max(18, arenaWidth - stagePadX * 2 - knightSize - enemySize);
+  const attackDashPx = Math.round(Math.max(22, Math.min(185, fighterGap * 0.72)));
+  const ultDashPx = Math.round(Math.max(28, Math.min(210, fighterGap * 0.84)));
+  const windupPx = isCompactStage ? 5 : 8;
+  const spellDistPx = Math.round(
+    Math.max(60, Math.min(360, fighterGap + (knightSize + enemySize) * 0.32))
+  );
+  const spellDistEndPx = spellDistPx + (isCompactStage ? 14 : 24);
+  const stageAnimVars = {
+    '--attack-dash': `${attackDashPx}px`,
+    '--ult-dash': `${ultDashPx}px`,
+    '--windup': `${windupPx}px`,
+    '--spell-dist': `${spellDistPx}px`,
+    '--spell-dist-end': `${spellDistEndPx}px`,
+  } as React.CSSProperties;
+
   const effectiveKnightHp = knightHp;
   const effectiveKnightMaxHp = knightMaxHp;
   const effectiveEnemyHp = enemyHp ?? currentEnemy?.maxHp ?? 100;
@@ -154,6 +180,7 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
   return (
     <div
       ref={stageRef}
+      style={stageAnimVars}
       className={`relative w-full h-full flex-1 min-h-0 overflow-hidden pixel-border select-none bg-black transition-all duration-300 ${
         hasShake ? 'animate-[screenShake_0.35s_ease-out]' : ''
       }`}
@@ -273,16 +300,23 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
       )}
 
       {/* Characters on Stage with HP Bars and Stats ABOVE Sprites */}
-      <div className="absolute inset-0 flex items-end justify-between px-3 sm:px-[8vw] pb-2 pointer-events-none z-10 max-w-5xl mx-auto w-full">
+      <div
+        className="absolute inset-0 flex items-end justify-between gap-6 sm:gap-10 pb-2 pointer-events-none z-10 max-w-5xl mx-auto w-full"
+        style={{ paddingLeft: stagePadX, paddingRight: stagePadX }}
+      >
         {/* Knight Character Column */}
         <div
           className={`relative transition-all duration-500 ease-out flex flex-col items-center ${
-            inCombat ? 'translate-x-0' : 'translate-x-3 sm:translate-x-6'
+            inCombat ? 'translate-x-0' : 'translate-x-2 sm:translate-x-6'
           }`}
         >
           {/* Knight Stats & HP Bar ABOVE Knight Sprite */}
-          <div className="flex flex-col items-center gap-0.5 mb-1 bg-black/85 px-2 py-1 rounded border border-sky-400/60 shadow-[0_2px_8px_rgba(0,0,0,0.8)] min-w-[92px] sm:min-w-[120px] transition-all">
-            <span className="text-sky-300 font-pixel font-bold text-[8px] sm:text-[9px] whitespace-nowrap leading-tight">
+          <div
+            className={`flex flex-col items-center gap-0.5 mb-2.5 sm:mb-3 bg-black/85 rounded border border-sky-400/60 shadow-[0_2px_8px_rgba(0,0,0,0.8)] transition-all ${
+              isCompactStage ? 'w-[84px] px-1.5 py-0.5' : 'w-[122px] px-2 py-1'
+            }`}
+          >
+            <span className="text-sky-300 font-pixel font-bold text-[7px] sm:text-[9px] whitespace-nowrap leading-tight">
               🛡️ KNIGHT
             </span>
             {/* HP Bar */}
@@ -292,7 +326,7 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                 style={{ width: `${knightHpPercent}%` }}
               />
             </div>
-            <span className="text-emerald-300 font-mono text-[8px] sm:text-[9px] whitespace-nowrap leading-tight">
+            <span className="text-emerald-300 font-mono text-[7px] sm:text-[9px] whitespace-nowrap leading-tight">
               HP {effectiveKnightHp}/{effectiveKnightMaxHp}
             </span>
           </div>
@@ -512,12 +546,17 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
             <>
               {/* Enemy Stats & HP Bar ABOVE Enemy Sprite */}
               <div
-                className="flex flex-col items-center gap-0.5 mb-1 bg-black/85 px-2 py-1 rounded border shadow-[0_2px_8px_rgba(0,0,0,0.8)] min-w-[92px] max-w-[42vw] sm:max-w-[200px] sm:min-w-[120px] transition-all"
+                className={`flex flex-col items-center gap-0.5 mb-2.5 sm:mb-3 bg-black/85 rounded border shadow-[0_2px_8px_rgba(0,0,0,0.8)] transition-all ${
+                  isCompactStage
+                    ? 'min-w-[88px] max-w-[116px] px-1.5 py-0.5'
+                    : 'min-w-[122px] max-w-[185px] px-2 py-1'
+                }`}
                 style={{ borderColor: currentEnemy.colorTheme }}
               >
                 <span
-                  className="font-pixel font-bold text-[8px] sm:text-[9px] text-center leading-tight break-words"
+                  className="w-full font-pixel font-bold text-[7px] sm:text-[9px] text-center leading-tight truncate"
                   style={{ color: currentEnemy.colorTheme }}
+                  title={currentEnemy.name}
                 >
                   {isBossEncounter ? '👑 ' : '⚔️ '}
                   {currentEnemy.name.toUpperCase()}
@@ -529,7 +568,7 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                     style={{ width: `${enemyHpPercent}%` }}
                   />
                 </div>
-                <span className="text-rose-300 font-mono text-[8px] sm:text-[9px] whitespace-nowrap leading-tight">
+                <span className="text-rose-300 font-mono text-[7px] sm:text-[9px] whitespace-nowrap leading-tight">
                   HP {effectiveEnemyHp}/{effectiveEnemyMaxHp}
                 </span>
               </div>

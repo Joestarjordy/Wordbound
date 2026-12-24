@@ -14,7 +14,10 @@ const CAST_SPARKS = [
 ] as const;
 
 export const EnemySpellFx: React.FC<EnemySpellFxProps> = ({ spell, enemySize }) => {
-  const projSize = spell.isBossScale ? 64 : 46;
+  const projSize = Math.max(
+    30,
+    Math.min(spell.isBossScale ? 60 : 46, Math.round(enemySize * (spell.isBossScale ? 0.36 : 0.42)))
+  );
   const bottomOffset = Math.round(enemySize * 0.42);
 
   return (

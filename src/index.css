@@ -231,9 +231,9 @@
 
 @keyframes knightSlash {
   0% { transform: translateX(0px) scale(1); }
-  20% { transform: translateX(-10px) scale(0.95); }
-  50% { transform: translateX(var(--dash, min(30vw, 220px))) scale(1.12); }
-  75% { transform: translateX(calc(var(--dash, min(30vw, 220px)) - 12px)) scale(1.05); }
+  20% { transform: translateX(calc(-1 * var(--windup, 6px))) scale(0.96); }
+  50% { transform: translateX(var(--attack-dash, 140px)) scale(1.07); }
+  75% { transform: translateX(calc(var(--attack-dash, 140px) - 8px)) scale(1.03); }
   100% { transform: translateX(0px) scale(1); }
 }
 
@@ -284,9 +284,9 @@
 
 @keyframes knightHurt {
   0%, 100% { transform: translateX(0); filter: brightness(1); }
-  20% { transform: translateX(-12px); filter: brightness(2.5) drop-shadow(0 0 12px #ef4444); }
-  40% { transform: translateX(6px); filter: brightness(1.8); }
-  70% { transform: translateX(-3px); }
+  20% { transform: translateX(calc(-1 * var(--windup, 8px))) ; filter: brightness(2.5) drop-shadow(0 0 12px #ef4444); }
+  40% { transform: translateX(4px); filter: brightness(1.8); }
+  70% { transform: translateX(-2px); }
 }
 
 @keyframes knightVictory {
@@ -383,15 +383,15 @@
 
 @keyframes enemyLunge {
   0% { transform: translateX(0) scale(1); }
-  25% { transform: translateX(14px) scale(0.94); }
-  55% { transform: translateX(calc(-1 * min(30vw, 220px))) scale(1.12); }
+  25% { transform: translateX(var(--windup, 6px)) scale(0.95); }
+  55% { transform: translateX(calc(-1 * var(--attack-dash, 140px))) scale(1.07); }
   100% { transform: translateX(0) scale(1); }
 }
 
 @keyframes enemyHurt {
   0%, 100% { transform: translateX(0); filter: brightness(1); }
-  20% { transform: translateX(14px); filter: brightness(3) drop-shadow(0 0 14px #ef4444); }
-  60% { transform: translateX(-4px); filter: brightness(1.5); }
+  20% { transform: translateX(var(--windup, 8px)); filter: brightness(3) drop-shadow(0 0 14px #ef4444); }
+  60% { transform: translateX(-3px); filter: brightness(1.5); }
 }
 
 @keyframes enemyDissolve {
@@ -555,17 +555,17 @@
 
 @keyframes knightUltimate {
   0% { transform: translateX(0) translateY(0) scale(1); }
-  22% { transform: translateX(-14px) translateY(-18px) scale(1.18); }
-  48% { transform: translateX(min(36vw, 260px)) translateY(-6px) scale(1.26); }
-  72% { transform: translateX(calc(min(36vw, 260px) - 10px)) translateY(0) scale(1.15); }
+  22% { transform: translateX(calc(-1 * var(--windup, 8px))) translateY(-10px) scale(1.1); }
+  48% { transform: translateX(var(--ult-dash, 170px)) translateY(-4px) scale(1.14); }
+  72% { transform: translateX(calc(var(--ult-dash, 170px) - 8px)) translateY(0) scale(1.08); }
   100% { transform: translateX(0) translateY(0) scale(1); }
 }
 
 @keyframes enemyUltimate {
   0% { transform: translateX(0) translateY(0) scale(1); }
-  22% { transform: translateX(16px) translateY(-16px) scale(1.2); }
-  50% { transform: translateX(calc(-1 * min(36vw, 260px))) translateY(-4px) scale(1.28); }
-  75% { transform: translateX(calc(-1 * min(36vw, 260px) + 12px)) translateY(0) scale(1.14); }
+  22% { transform: translateX(var(--windup, 8px)) translateY(-10px) scale(1.1); }
+  50% { transform: translateX(calc(-1 * var(--ult-dash, 170px))) translateY(-3px) scale(1.14); }
+  75% { transform: translateX(calc(-1 * var(--ult-dash, 170px) + 8px)) translateY(0) scale(1.08); }
   100% { transform: translateX(0) translateY(0) scale(1); }
 }
 
@@ -674,8 +674,8 @@
 /* --- Enemy & Boss Magic Spell Cast Animations --- */
 @keyframes enemyCast {
   0% { transform: translate(0, 0) scale(1); }
-  25% { transform: translate(10px, -10px) scale(1.06); }
-  55% { transform: translate(-18px, -4px) scale(1.1); }
+  25% { transform: translate(var(--windup, 6px), -6px) scale(1.04); }
+  55% { transform: translate(-12px, -3px) scale(1.06); }
   100% { transform: translate(0, 0) scale(1); }
 }
 
@@ -688,9 +688,9 @@
 
 @keyframes spellFlyLeft {
   0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.65); }
-  15% { opacity: 1; transform: translate3d(-18px, -4px, 0) scale(1.05); }
-  85% { opacity: 1; transform: translate3d(calc(-1 * min(44vw, 370px)), 4px, 0) scale(1.15); }
-  100% { opacity: 0; transform: translate3d(calc(-1 * min(48vw, 410px)), 6px, 0) scale(1.4); }
+  15% { opacity: 1; transform: translate3d(-14px, -3px, 0) scale(1.02); }
+  85% { opacity: 1; transform: translate3d(calc(-1 * var(--spell-dist, 220px)), 3px, 0) scale(1.1); }
+  100% { opacity: 0; transform: translate3d(calc(-1 * var(--spell-dist-end, 240px)), 4px, 0) scale(1.28); }
 }
 
 /* --- Enemy Weapon Slash & Staff Cast Animations --- */

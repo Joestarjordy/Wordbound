@@ -25,7 +25,7 @@ interface NavbarProps {
   onReturnToMenu: () => void;
   onOpenCodex: () => void;
   onOpenStageSelect: () => void;
-  onOpenLeaderboard: () => void;
+  onOpenLeaderboard?: () => void;
   onOpenTutorial: () => void;
   onOpenProfile: () => void;
   bgmMuted: boolean;
@@ -149,20 +149,22 @@ export const Navbar: React.FC<NavbarProps> = ({
           </span>
         </button>
 
-        {/* Global Leaderboard Button */}
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playKeyClick();
-            onOpenLeaderboard();
-          }}
-          className="pixel-btn bg-amber-950/80 hover:bg-amber-900/80 text-amber-200 border border-amber-500/70 px-1.5 sm:px-2 py-1 rounded text-[10px] font-pixel flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-          title="Global Top 10 Leaderboard"
-          aria-label="Open Global Leaderboard"
-        >
-          <Trophy className="w-3 h-3 text-amber-400 shrink-0" />
-          <span className="hidden lg:inline">RANKS</span>
-        </button>
+        {/* Campaign Leaderboard Button (Campaign Mode only) */}
+        {onOpenLeaderboard && (
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playKeyClick();
+              onOpenLeaderboard();
+            }}
+            className="pixel-btn bg-amber-950/80 hover:bg-amber-900/80 text-amber-200 border border-amber-500/70 px-1.5 sm:px-2 py-1 rounded text-[10px] font-pixel flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            title="Campaign Top 10 Leaderboard"
+            aria-label="Open Campaign Leaderboard"
+          >
+            <Trophy className="w-3 h-3 text-amber-400 shrink-0" />
+            <span className="hidden lg:inline">RANKS</span>
+          </button>
+        )}
 
         {/* Knight Hero / Profile Button */}
         <button

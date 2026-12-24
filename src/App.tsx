@@ -165,14 +165,11 @@ export const App: React.FC = () => {
   const [isFirstTimeTutorial, setIsFirstTimeTutorial] = useState(false);
   const [activeStoryChapter, setActiveStoryChapter] = useState<StoryChapter | null>(null);
 
-  const playerHighestStage = Math.max(
+  const campaignHighestStage = Math.max(
     1,
     profile.stageProgress.easy?.maxStageReached || 1,
     profile.stageProgress.medium?.maxStageReached || 1,
-    profile.stageProgress.hard?.maxStageReached || 1,
-    profile.endlessBestWave.easy || 0,
-    profile.endlessBestWave.medium || 0,
-    profile.endlessBestWave.hard || 0
+    profile.stageProgress.hard?.maxStageReached || 1
   );
 
   // --- Audio State ---
@@ -1756,7 +1753,7 @@ export const App: React.FC = () => {
         onReturnToMenu={handleReturnToMenu}
         onOpenCodex={() => setIsCodexOpen(true)}
         onOpenStageSelect={() => setIsStageSelectOpen(true)}
-        onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
+        onOpenLeaderboard={gameMode === 'campaign' ? () => setIsLeaderboardOpen(true) : undefined}
         onOpenTutorial={() => {
           setIsFirstTimeTutorial(false);
           setIsTutorialOpen(true);
@@ -1877,7 +1874,7 @@ export const App: React.FC = () => {
           endlessWave={endlessWave}
           endlessHeal={lastEndlessHeal}
           isCampaignFinale={justCompletedCampaignTier}
-          onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
+          onOpenLeaderboard={gameMode === 'campaign' ? () => setIsLeaderboardOpen(true) : undefined}
           onContinue={handleVictoryContinue}
         />
       )}
@@ -1891,7 +1888,7 @@ export const App: React.FC = () => {
           targetWord={combatState.targetEntry}
           onRetry={handleDefeatRetry}
           onOpenCodex={() => setIsCodexOpen(true)}
-          onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
+          onOpenLeaderboard={gameMode === 'campaign' ? () => setIsLeaderboardOpen(true) : undefined}
         />
       )}
 
@@ -1920,13 +1917,13 @@ export const App: React.FC = () => {
     </div>
       )}
 
-      {/* Global Cloud Leaderboard Modal (accessible from Main Menu, Gameplay, Boss Victory, and Defeat) */}
+      {/* Campaign Cloud Leaderboard Modal (Campaign Mode only — Main Menu, Campaign Gameplay, Campaign Boss Victory & Defeat) */}
       <LeaderboardModal
         isOpen={isLeaderboardOpen}
         onClose={() => setIsLeaderboardOpen(false)}
         currentScore={profile.totalPoints}
-        highestStage={playerHighestStage}
-        highlightSubmitPrompt={isVictoryOpen || isDefeatOpen}
+        highestStage={campaignHighestStage}
+        highlightSubmitPrompt={gameMode === 'campaign' && (isVictoryOpen || isDefeatOpen)}
       />
 
       {/* Starter Tutorial / How-to-Play Guide Modal (auto-opens once before first battle, replayable anytime) */}
