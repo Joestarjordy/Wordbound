@@ -17,7 +17,6 @@ interface RuneLetterPoolProps {
   disabled?: boolean;
   canSubmit: boolean;
   canUseHint: boolean;
-  hintCost: number;
   safeHintLimit: number;
   showRegen?: boolean;
   canUseRegen?: boolean;
@@ -42,7 +41,6 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
   disabled = false,
   canSubmit,
   canUseHint,
-  hintCost,
   safeHintLimit,
   showRegen = false,
   canUseRegen = false,
@@ -214,7 +212,7 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
             }
           }}
           disabled={disabled || !canUseHint}
-          className={`combat-action-btn pixel-btn flex-1 min-w-0 py-2.5 sm:py-3 px-1.5 sm:px-2.5 rounded-xs font-pixel text-[9px] sm:text-xs flex items-center justify-center gap-1 border transition-all whitespace-nowrap ${
+          className={`combat-action-btn pixel-btn relative flex-1 min-w-0 py-2.5 sm:py-3 px-1.5 sm:px-2.5 rounded-xs font-pixel text-[9px] sm:text-xs flex items-center justify-center gap-1 border transition-all whitespace-nowrap ${
             canUseHint
               ? willProvokeEnemy
                 ? 'bg-gradient-to-r from-rose-800 to-amber-700 hover:from-rose-700 hover:to-amber-600 text-amber-100 border-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.45)] cursor-pointer'
@@ -222,18 +220,16 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
               : 'bg-slate-900 border-slate-700 text-gray-500 cursor-not-allowed opacity-50'
           }`}
           title={
-            playerPoints < hintCost
-              ? `Need ${hintCost.toLocaleString()} PTS to unlock 1 random letter (You have ${playerPoints.toLocaleString()} PTS)`
-              : canUseHint
+            canUseHint
               ? willProvokeEnemy
-                ? `WARNING: You used ${safeHintLimit}/${safeHintLimit} safe hints! Using another hint (-${hintCost.toLocaleString()} PTS) provokes an enemy attack!`
-                : `Spend ${hintCost.toLocaleString()} PTS to unlock 1 random letter (${safeHintsLeft} safe hint${safeHintsLeft === 1 ? '' : 's'} left before enemy counterattacks)`
+                ? `WARNING: You used ${safeHintLimit}/${safeHintLimit} safe hints! Using another hint provokes an enemy attack!`
+                : `Unlock 1 random letter (${safeHintsLeft}/${safeHintLimit} safe hint${safeHintsLeft === 1 ? '' : 's'} left before enemy counterattacks)`
               : 'All blanks are already unlocked'
           }
           aria-label={
             willProvokeEnemy
-              ? `Use Hint for ${hintCost.toLocaleString()} points (Warning: provokes enemy attack)`
-              : `Use Hint for ${hintCost.toLocaleString()} points (${safeHintsLeft} safe left)`
+              ? 'Use Hint (Warning: provokes enemy attack)'
+              : `Use Hint (${safeHintsLeft} of ${safeHintLimit} safe left)`
           }
         >
           {willProvokeEnemy && canUseHint ? (
@@ -246,6 +242,15 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
             />
           )}
           <span className="whitespace-nowrap">HINT</span>
+          <span
+            className={`absolute -top-2 right-0.5 px-1 py-0.2 rounded text-[7px] sm:text-[8px] font-pixel border leading-none pointer-events-none ${
+              willProvokeEnemy
+                ? 'bg-rose-950 text-amber-300 border-rose-400/80'
+                : 'bg-sky-950 text-cyan-300 border-cyan-400/80'
+            }`}
+          >
+            {willProvokeEnemy ? 'ATK!' : `${safeHintsLeft}/${safeHintLimit}`}
+          </span>
         </button>
 
         {showRegen && onUseRegen && (

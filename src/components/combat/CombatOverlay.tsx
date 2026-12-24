@@ -7,7 +7,6 @@ import { Swords, AlertCircle, Heart } from 'lucide-react';
 interface CombatOverlayProps {
   combatState: CombatState;
   playerPoints: number;
-  hintCost: number;
   safeHintLimit: number;
   showRegen: boolean;
   regenCost: number;
@@ -26,7 +25,6 @@ interface CombatOverlayProps {
 export const CombatOverlay: React.FC<CombatOverlayProps> = ({
   combatState,
   playerPoints,
-  hintCost,
   safeHintLimit,
   showRegen,
   regenCost,
@@ -64,7 +62,6 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
   const canUseHint =
     !disabled &&
     status === 'guessing' &&
-    playerPoints >= hintCost &&
     hasUnrevealedSlot;
   const knightAtFullHp = combatState.knightHp >= combatState.knightMaxHp;
   const canUseRegen =
@@ -178,7 +175,6 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
           disabled={disabled || status !== 'guessing'}
           canSubmit={canSubmit}
           canUseHint={canUseHint}
-          hintCost={hintCost}
           safeHintLimit={safeHintLimit}
           showRegen={showRegen}
           canUseRegen={canUseRegen}

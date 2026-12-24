@@ -38,13 +38,13 @@ export const TUTORIAL_STEPS: TutorialStepData[] = [
     id: 'hints',
     badge: 'STEP 2 · TACTICAL HINTS',
     title: 'USE HINT WISELY',
-    subtitle: 'Stuck on a word? Tap HINT to lock in 1 random green letter for 500 PTS.',
+    subtitle: 'Stuck on a word? Tap HINT (free — no points cost!) to lock in 1 random green letter.',
     bullets: [
-      'Hints 1 & 2 in each battle are SAFE — no penalty from the enemy.',
+      'Hints 1 & 2 in each battle are SAFE (2/2) — no penalty from the enemy.',
       'Using MORE than 2 hints in a single fight provokes an immediate ENEMY COUNTERATTACK!',
-      'The HINT button turns crimson/amber when your next hint will trigger an ambush.',
+      'The HINT button turns crimson/amber with an ATK! warning when your next hint triggers an ambush.',
     ],
-    tip: 'Try guessing once or twice first so you only spend hints on the trickiest letters.',
+    tip: 'Try guessing once or twice first so you save your 2 safe hints for the trickiest letters.',
     accent: 'sky',
   },
   {
@@ -57,7 +57,7 @@ export const TUTORIAL_STEPS: TutorialStepData[] = [
       'Tap REGEN (1,000 PTS) in Campaign to restore 100% HP. Uses are limited: Easy (3×), Medium (2×), Hard (1×).',
       'Endless Mode: Every wave randomizes difficulty and heals on wave clear (Regen button is disabled).',
     ],
-    tip: 'Save your 1,000 starter points for clutch Hints or a full-health Campaign Regen before a boss!',
+    tip: 'Save your 1,000 starter points for a clutch full-health Campaign Regen before a tough boss!',
     accent: 'emerald',
   },
   {

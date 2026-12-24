@@ -59,7 +59,6 @@ import { MainMenu } from './components/layout/MainMenu';
 import { CharacterSelectScreen } from './components/layout/CharacterSelectScreen';
 import { Maximize, RotateCw } from 'lucide-react';
 
-const HINT_COST = 500;
 const SAFE_HINT_LIMIT = 2;
 const REGEN_COST = 1000;
 
@@ -615,12 +614,6 @@ export const App: React.FC = () => {
     const prev = combatStateRef.current;
     if (!prev || prev.status !== 'guessing' || isHintRetaliating) return;
 
-    if (profile.totalPoints < HINT_COST) {
-      soundEngine.playTileResult('absent');
-      spawnFloatingText(`NEED ${HINT_COST.toLocaleString()} PTS FOR HINT!`, '#f43f5e', true);
-      return;
-    }
-
     const len = prev.targetWord.length;
     const unhintedIndices: number[] = [];
     for (let i = 0; i < len; i += 1) {
@@ -651,16 +644,6 @@ export const App: React.FC = () => {
     const knightDamage = prev.enemy.attack ?? 50;
     const hpAfterRetaliation = Math.max(0, prev.knightHp - knightDamage);
     const isFatalHintAttack = triggersEnemyAttack && hpAfterRetaliation <= 0;
-
-    setProfile((curr) => {
-      if (curr.totalPoints < HINT_COST) return curr;
-      const updated: PlayerProfile = {
-        ...curr,
-        totalPoints: Math.max(0, curr.totalPoints - HINT_COST),
-      };
-      saveProfile(updated);
-      return updated;
-    });
 
     setCombatState((curr) => {
       if (!curr || curr.status !== 'guessing') return curr;
@@ -693,7 +676,7 @@ export const App: React.FC = () => {
         );
       } else {
         spawnFloatingText(
-          `💡 HINT UNLOCKED: "${chosenLetter}" (-${HINT_COST.toLocaleString()} PTS)`,
+          `💡 HINT UNLOCKED: "${chosenLetter}" (${nextHintCount}/${SAFE_HINT_LIMIT} SAFE)`,
           '#38bdf8',
           true
         );
@@ -794,7 +777,6 @@ export const App: React.FC = () => {
     currentDiff,
     gameMode,
     isHintRetaliating,
-    profile.totalPoints,
     scheduleCombatTimer,
     spawnFloatingText,
   ]);
@@ -1834,7 +1816,6 @@ export const App: React.FC = () => {
             <CombatOverlay
               combatState={combatState}
               playerPoints={profile.totalPoints}
-              hintCost={HINT_COST}
               safeHintLimit={SAFE_HINT_LIMIT}
               showRegen={gameMode === 'campaign'}
               regenCost={REGEN_COST}
