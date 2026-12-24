@@ -51,6 +51,8 @@ import { DefeatModal } from './components/combat/DefeatModal';
 import { CodexModal } from './components/modals/CodexModal';
 import { StageSelectModal } from './components/modals/StageSelectModal';
 import { ProfileModal } from './components/modals/ProfileModal';
+import { LeaderboardModal } from './components/modals/LeaderboardModal';
+import { TutorialModal } from './components/modals/TutorialModal';
 import { StoryCutsceneModal } from './components/modals/StoryCutsceneModal';
 import { IntroScreen } from './components/layout/IntroScreen';
 import { MainMenu } from './components/layout/MainMenu';
@@ -159,7 +161,20 @@ export const App: React.FC = () => {
   const [isCodexOpen, setIsCodexOpen] = useState(false);
   const [isStageSelectOpen, setIsStageSelectOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
+  const [isTutorialOpen, setIsTutorialOpen] = useState(false);
+  const [isFirstTimeTutorial, setIsFirstTimeTutorial] = useState(false);
   const [activeStoryChapter, setActiveStoryChapter] = useState<StoryChapter | null>(null);
+
+  const playerHighestStage = Math.max(
+    1,
+    profile.stageProgress.easy?.maxStageReached || 1,
+    profile.stageProgress.medium?.maxStageReached || 1,
+    profile.stageProgress.hard?.maxStageReached || 1,
+    profile.endlessBestWave.easy || 0,
+    profile.endlessBestWave.medium || 0,
+    profile.endlessBestWave.hard || 0
+  );
 
   // --- Audio State ---
   const [bgmMuted, setBgmMuted] = useState(profile.soundSettings.bgmMuted);
@@ -411,6 +426,7 @@ export const App: React.FC = () => {
       isStageSelectOpen ||
       isCodexOpen ||
       isProfileOpen ||
+      isTutorialOpen ||
       activeStoryChapter !== null ||
       currentEncounterIndex !== 0
     ) {
@@ -432,11 +448,26 @@ export const App: React.FC = () => {
     isDefeatOpen,
     isProfileOpen,
     isStageSelectOpen,
+    isTutorialOpen,
     isVictoryOpen,
     profile.gender,
     profile.seenStoryIds,
     screen,
   ]);
+
+  const handleCompleteTutorial = useCallback(() => {
+    setIsTutorialOpen(false);
+    setIsFirstTimeTutorial(false);
+    setProfile((currProf) => {
+      if (currProf.hasSeenTutorial) return currProf;
+      const updated: PlayerProfile = {
+        ...currProf,
+        hasSeenTutorial: true,
+      };
+      saveProfile(updated);
+      return updated;
+    });
+  }, []);
 
   const handleCompleteStoryChapter = useCallback(() => {
     const completedId = activeStoryChapter?.id;
@@ -468,6 +499,8 @@ export const App: React.FC = () => {
       inCombat ||
       isVictoryOpen ||
       isDefeatOpen ||
+      isLeaderboardOpen ||
+      isTutorialOpen ||
       activeStoryChapter !== null
     ) {
       return;
@@ -496,6 +529,8 @@ export const App: React.FC = () => {
   }, [
     activeStoryChapter,
     inCombat,
+    isLeaderboardOpen,
+    isTutorialOpen,
     isVictoryOpen,
     isDefeatOpen,
     screen,
@@ -1539,12 +1574,18 @@ export const App: React.FC = () => {
 
       const targetStageId = profile.stageProgress[safeDiff]?.currentStage || 1;
       const chapter = getLatestStoryChapterForStage(safeDiff, targetStageId, profile.gender);
-      if (chapter && !profile.seenStoryIds.includes(chapter.id)) {
+      if (profile.hasSeenTutorial && chapter && !profile.seenStoryIds.includes(chapter.id)) {
         setActiveStoryChapter(chapter);
         setKnightState('idle');
       } else {
         setActiveStoryChapter(null);
       }
+    }
+
+    if (!profile.hasSeenTutorial) {
+      setIsFirstTimeTutorial(true);
+      setIsTutorialOpen(true);
+      setKnightState('idle');
     }
 
     setScreen('game');
@@ -1553,6 +1594,7 @@ export const App: React.FC = () => {
     gameMode,
     profile.currentDifficulty,
     profile.gender,
+    profile.hasSeenTutorial,
     profile.seenStoryIds,
     profile.stageProgress,
     profile.unlockedDifficulties,
@@ -1655,11 +1697,17 @@ export const App: React.FC = () => {
             }
             setIsCodexOpen(false);
             setIsStageSelectOpen(false);
+            setIsLeaderboardOpen(false);
             setIsProfileOpen(false);
             setScreen('character-select');
           }}
           onOpenCodex={() => setIsCodexOpen(true)}
           onOpenStageSelect={() => setIsStageSelectOpen(true)}
+          onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
+          onOpenTutorial={() => {
+            setIsFirstTimeTutorial(false);
+            setIsTutorialOpen(true);
+          }}
           onOpenProfile={() => setIsProfileOpen(true)}
         />
       )}
@@ -1720,6 +1768,11 @@ export const App: React.FC = () => {
         onReturnToMenu={handleReturnToMenu}
         onOpenCodex={() => setIsCodexOpen(true)}
         onOpenStageSelect={() => setIsStageSelectOpen(true)}
+        onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
+        onOpenTutorial={() => {
+          setIsFirstTimeTutorial(false);
+          setIsTutorialOpen(true);
+        }}
         onOpenProfile={() => setIsProfileOpen(true)}
         bgmMuted={bgmMuted}
         sfxMuted={sfxMuted}
@@ -1788,7 +1841,12 @@ export const App: React.FC = () => {
               onUseHint={handleUseHint}
               onUseRegen={handleUseRegen}
               onRemoveLetterAt={handleRemoveLetterAt}
-              disabled={combatState.status !== 'guessing' || isHintRetaliating}
+              disabled={
+                combatState.status !== 'guessing' ||
+                isHintRetaliating ||
+                isLeaderboardOpen ||
+                isTutorialOpen
+              }
             />
           ) : (
             <ExplorationConsole
@@ -1832,6 +1890,7 @@ export const App: React.FC = () => {
           endlessWave={endlessWave}
           endlessHeal={lastEndlessHeal}
           isCampaignFinale={justCompletedCampaignTier}
+          onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
           onContinue={handleVictoryContinue}
         />
       )}
@@ -1845,6 +1904,7 @@ export const App: React.FC = () => {
           targetWord={combatState.targetEntry}
           onRetry={handleDefeatRetry}
           onOpenCodex={() => setIsCodexOpen(true)}
+          onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
         />
       )}
 
@@ -1872,6 +1932,22 @@ export const App: React.FC = () => {
       />
     </div>
       )}
+
+      {/* Global Cloud Leaderboard Modal (accessible from Main Menu, Gameplay, Boss Victory, and Defeat) */}
+      <LeaderboardModal
+        isOpen={isLeaderboardOpen}
+        onClose={() => setIsLeaderboardOpen(false)}
+        currentScore={profile.totalPoints}
+        highestStage={playerHighestStage}
+        highlightSubmitPrompt={isVictoryOpen || isDefeatOpen}
+      />
+
+      {/* Starter Tutorial / How-to-Play Guide Modal (auto-opens once before first battle, replayable anytime) */}
+      <TutorialModal
+        isOpen={isTutorialOpen}
+        isFirstTime={isFirstTimeTutorial}
+        onComplete={handleCompleteTutorial}
+      />
 
       {/* Mobile Portrait Guidance Prompt (automatically triggers landscape lock when tapped on supported phones) */}
       {isMobilePortrait && !dismissedPortraitPrompt && (

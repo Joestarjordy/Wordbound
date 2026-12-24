@@ -3,6 +3,7 @@ import { CAMPAIGN_TOTAL_STAGES, DIFFICULTY_THRESHOLDS } from '../data/stages';
 
 const STORAGE_KEY = 'wordbound_pixel_rpg_profile_v1';
 const CODEX_RESET_KEY = 'wordbound_pixel_rpg_codex_reset_v1';
+const STARTER_BONUS_KEY = 'wordbound_pixel_rpg_starter_1000_v1';
 
 export const STARTER_POINTS = 1000;
 export const KNIGHT_MAX_HP = 200;
@@ -66,6 +67,7 @@ export const DEFAULT_PROFILE: PlayerProfile = {
     hard: 0,
   },
   seenStoryIds: [],
+  hasSeenTutorial: false,
   codex: {},
   stats: {
     battlesWon: 0,
@@ -87,16 +89,22 @@ export function loadProfile(): PlayerProfile {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       localStorage.setItem(CODEX_RESET_KEY, 'complete');
+      localStorage.setItem(STARTER_BONUS_KEY, 'granted');
+      saveProfile(DEFAULT_PROFILE);
       return DEFAULT_PROFILE;
     }
     const parsed = JSON.parse(raw);
-    const initialPoints =
-      typeof parsed.totalPoints === 'number'
-        ? parsed.totalPoints < STARTER_POINTS &&
-          (!parsed.stats?.battlesWon || parsed.stats.battlesWon === 0)
-          ? STARTER_POINTS
-          : parsed.totalPoints
-        : STARTER_POINTS;
+    const bonusAlreadyGranted = localStorage.getItem(STARTER_BONUS_KEY) === 'granted';
+    const hasPlayedBefore = Boolean(parsed.stats?.battlesWon && parsed.stats.battlesWon > 0);
+    let initialPoints =
+      typeof parsed.totalPoints === 'number' ? parsed.totalPoints : STARTER_POINTS;
+
+    if (!bonusAlreadyGranted) {
+      initialPoints = hasPlayedBefore
+        ? initialPoints + STARTER_POINTS
+        : Math.max(initialPoints, STARTER_POINTS);
+      localStorage.setItem(STARTER_BONUS_KEY, 'granted');
+    }
     const completedByTier: Record<DifficultyLevel, number[]> = {
       easy: Array.isArray(parsed.campaignCompletedStages?.easy)
         ? parsed.campaignCompletedStages.easy
@@ -167,6 +175,7 @@ export function loadProfile(): PlayerProfile {
         ...(parsed.endlessBestWave || {}),
       },
       seenStoryIds: Array.isArray(parsed.seenStoryIds) ? parsed.seenStoryIds : [],
+      hasSeenTutorial: parsed.hasSeenTutorial === true,
       stats: {
         ...DEFAULT_PROFILE.stats,
         ...(parsed.stats || {}),
@@ -181,6 +190,8 @@ export function loadProfile(): PlayerProfile {
     if (localStorage.getItem(CODEX_RESET_KEY) !== 'complete') {
       profile.codex = {};
       localStorage.setItem(CODEX_RESET_KEY, 'complete');
+      saveProfile(profile);
+    } else if (!bonusAlreadyGranted) {
       saveProfile(profile);
     }
 

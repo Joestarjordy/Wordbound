@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Crown, Infinity as InfinityIcon, Map, Swords } from 'lucide-react';
+import { BookOpen, Crown, HelpCircle, Infinity as InfinityIcon, Map, Swords, Trophy } from 'lucide-react';
 import { GameMode, PlayerProfile } from '../../types/game';
 import { KNIGHT_SKILLS } from '../../data/knightSkills';
 import { CAMPAIGN_TOTAL_STAGES } from '../../data/stages';
@@ -11,6 +11,8 @@ interface MainMenuProps {
   onSelectMode: (mode: GameMode) => void;
   onOpenCodex: () => void;
   onOpenStageSelect: () => void;
+  onOpenLeaderboard: () => void;
+  onOpenTutorial: () => void;
   onOpenProfile: () => void;
 }
 
@@ -19,6 +21,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   onSelectMode,
   onOpenCodex,
   onOpenStageSelect,
+  onOpenLeaderboard,
+  onOpenTutorial,
   onOpenProfile,
 }) => {
   const knightSkill = KNIGHT_SKILLS[profile.gender];
@@ -113,22 +117,34 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 mt-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
             <button
               type="button"
               onClick={onOpenStageSelect}
-              className="pixel-btn bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2 px-1 rounded text-[9px] font-pixel cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              className="pixel-btn bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2 px-1 rounded text-[9px] font-pixel cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
-              <Map className="w-3.5 h-3.5 mr-1 text-emerald-400" />
+              <Map className="w-3.5 h-3.5 mr-1 text-emerald-400 shrink-0" />
               REALMS
             </button>
             <button
               type="button"
               onClick={onOpenCodex}
-              className="pixel-btn bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2 px-1 rounded text-[9px] font-pixel cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              className="pixel-btn bg-slate-800 hover:bg-slate-700 text-gray-200 border border-slate-600 py-2 px-1 rounded text-[9px] font-pixel cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
-              <BookOpen className="w-3.5 h-3.5 mr-1 text-amber-400" />
+              <BookOpen className="w-3.5 h-3.5 mr-1 text-amber-400 shrink-0" />
               CODEX
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playKeyClick();
+                onOpenLeaderboard();
+              }}
+              className="pixel-btn bg-amber-950/75 hover:bg-amber-900/75 text-amber-200 border border-amber-500/60 py-2 px-1 rounded text-[9px] font-pixel cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              title="View Top 10 Global Leaderboard"
+            >
+              <Trophy className="w-3.5 h-3.5 mr-1 text-amber-400 shrink-0" />
+              RANKS
             </button>
             <button
               type="button"
@@ -147,7 +163,19 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             </button>
           </div>
 
-          <p className="font-silkscreen text-[10px] text-gray-500 mt-5">
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playKeyClick();
+              onOpenTutorial();
+            }}
+            className="mt-3 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-sky-500/40 font-pixel text-[9px] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+          >
+            <HelpCircle className="w-3.5 h-3.5 text-sky-400" />
+            <span>HOW TO PLAY (STARTER GUIDE)</span>
+          </button>
+
+          <p className="font-silkscreen text-[10px] text-gray-500 mt-4">
             Crack words. Save the realm. Restore the Grand Lexicon.
           </p>
         </div>

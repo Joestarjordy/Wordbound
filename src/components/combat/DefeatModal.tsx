@@ -1,6 +1,6 @@
 import React from 'react';
 import { GameMode, WordEntry } from '../../types/game';
-import { RotateCcw, BookOpen, AlertOctagon, Infinity as InfinityIcon } from 'lucide-react';
+import { RotateCcw, BookOpen, AlertOctagon, Infinity as InfinityIcon, Trophy } from 'lucide-react';
 
 interface DefeatModalProps {
   isOpen: boolean;
@@ -10,6 +10,7 @@ interface DefeatModalProps {
   targetWord: WordEntry;
   onRetry: () => void;
   onOpenCodex?: () => void;
+  onOpenLeaderboard?: () => void;
 }
 
 export const DefeatModal: React.FC<DefeatModalProps> = ({
@@ -20,6 +21,7 @@ export const DefeatModal: React.FC<DefeatModalProps> = ({
   targetWord,
   onRetry,
   onOpenCodex,
+  onOpenLeaderboard,
 }) => {
   if (!isOpen) return null;
 
@@ -95,26 +97,39 @@ export const DefeatModal: React.FC<DefeatModalProps> = ({
         )}
 
         {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-2.5">
-          <button
-            type="button"
-            onClick={onRetry}
-            className="flex-1 pixel-btn bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-pixel text-xs py-3 px-4 rounded shadow-pixel cursor-pointer flex items-center justify-center gap-2 border border-rose-400 active:scale-95 transition-all"
-          >
-            <RotateCcw className="w-4 h-4" />
-            {isEndless ? 'NEW ENDLESS RUN' : 'RETRY STAGE'}
-          </button>
-
-          {onOpenCodex && (
+        <div className="space-y-2.5">
+          {onOpenLeaderboard && (
             <button
               type="button"
-              onClick={onOpenCodex}
-              className="pixel-btn bg-slate-800 hover:bg-slate-700 text-gray-300 font-pixel text-[10px] py-2.5 px-3 rounded shadow-pixel border border-slate-600 cursor-pointer flex items-center justify-center gap-1.5"
+              onClick={onOpenLeaderboard}
+              className="w-full pixel-btn bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-600 hover:to-orange-600 text-amber-100 font-pixel text-[10px] sm:text-xs py-2.5 px-4 rounded shadow-pixel cursor-pointer flex items-center justify-center gap-2 border border-amber-400 active:scale-95 transition-all"
             >
-              <BookOpen className="w-3.5 h-3.5 text-amber-400" />
-              VIEW CODEX
+              <Trophy className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>SUBMIT SCORE TO LEADERBOARD</span>
             </button>
           )}
+
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <button
+              type="button"
+              onClick={onRetry}
+              className="flex-1 pixel-btn bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-pixel text-xs py-3 px-4 rounded shadow-pixel cursor-pointer flex items-center justify-center gap-2 border border-rose-400 active:scale-95 transition-all"
+            >
+              <RotateCcw className="w-4 h-4" />
+              {isEndless ? 'NEW ENDLESS RUN' : 'RETRY STAGE'}
+            </button>
+
+            {onOpenCodex && (
+              <button
+                type="button"
+                onClick={onOpenCodex}
+                className="pixel-btn bg-slate-800 hover:bg-slate-700 text-gray-300 font-pixel text-[10px] py-2.5 px-3 rounded shadow-pixel border border-slate-600 cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-amber-400" />
+                VIEW CODEX
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

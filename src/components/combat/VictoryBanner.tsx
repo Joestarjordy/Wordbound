@@ -1,7 +1,7 @@
 import React from 'react';
 import { CharacterGender, DifficultyLevel, Enemy, GameMode, WordEntry } from '../../types/game';
 import { KNIGHT_SKILLS } from '../../data/knightSkills';
-import { Award, BookCheck, ArrowRight, Crown, Sparkles } from 'lucide-react';
+import { Award, BookCheck, ArrowRight, Crown, Sparkles, Trophy } from 'lucide-react';
 
 interface VictoryBannerProps {
   isOpen: boolean;
@@ -16,6 +16,7 @@ interface VictoryBannerProps {
   endlessWave?: number;
   endlessHeal?: number;
   isCampaignFinale?: boolean;
+  onOpenLeaderboard?: () => void;
   onContinue: () => void;
 }
 
@@ -32,6 +33,7 @@ export const VictoryBanner: React.FC<VictoryBannerProps> = ({
   endlessWave = 1,
   endlessHeal = 0,
   isCampaignFinale = false,
+  onOpenLeaderboard,
   onContinue,
 }) => {
   if (!isOpen) return null;
@@ -152,21 +154,34 @@ export const VictoryBanner: React.FC<VictoryBannerProps> = ({
           </div>
         </div>
 
-        {/* Continue Button */}
-        <button
-          type="button"
-          onClick={onContinue}
-          className="w-full pixel-btn bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-pixel text-xs py-3 px-4 rounded shadow-pixel cursor-pointer flex items-center justify-center gap-2 border border-emerald-400 active:scale-95 transition-all"
-        >
-          <span>
-            {isEndless
-              ? `ADVANCE TO WAVE ${endlessWave + 1}`
-              : isCampaignFinale
-              ? 'VIEW REALM EPILOGUE'
-              : 'RESUME AUTO-JOURNEY'}
-          </span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
+        {/* Action Buttons */}
+        <div className="space-y-2">
+          {(isBoss || isCampaignFinale) && onOpenLeaderboard && (
+            <button
+              type="button"
+              onClick={onOpenLeaderboard}
+              className="w-full pixel-btn bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-600 hover:to-orange-600 text-amber-100 font-pixel text-[10px] sm:text-xs py-2.5 px-4 rounded shadow-pixel cursor-pointer flex items-center justify-center gap-2 border border-amber-400 active:scale-95 transition-all"
+            >
+              <Trophy className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>SUBMIT SCORE TO LEADERBOARD</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onContinue}
+            className="w-full pixel-btn bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-pixel text-xs py-3 px-4 rounded shadow-pixel cursor-pointer flex items-center justify-center gap-2 border border-emerald-400 active:scale-95 transition-all"
+          >
+            <span>
+              {isEndless
+                ? `ADVANCE TO WAVE ${endlessWave + 1}`
+                : isCampaignFinale
+                ? 'VIEW REALM EPILOGUE'
+                : 'RESUME AUTO-JOURNEY'}
+            </span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   );

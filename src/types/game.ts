@@ -49,6 +49,7 @@ export interface PlayerProfile {
   campaignRegensLeft: Record<DifficultyLevel, number>;
   endlessBestWave: Record<DifficultyLevel, number>;
   seenStoryIds: string[];
+  hasSeenTutorial: boolean;
   codex: Record<string, CodexEntry>;
   stats: PlayerStats;
   soundSettings: {
