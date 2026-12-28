@@ -67,8 +67,8 @@ export const TUTORIAL_STEPS: TutorialStepData[] = [
     subtitle: 'No login required — your save stays local while your high scores shine worldwide.',
     bullets: [
       'Every word you crack is archived with definitions & examples in your Vocabulary CODEX.',
-      'Open RANKS (Hall of Heroes) in Campaign Mode — or after a Campaign boss fight — to post your score to the Campaign Top 10.',
-      'Earn points to unlock Medium & Hard realms, or push your record in Endless Survival!',
+      'Open RANKS (Hall of Heroes) in Campaign Mode to view and post scores on the Easy, Medium & Hard Top 10 leaderboards.',
+      'Challenge Easy, Medium, or Hard Campaign realms right away, or push your record in Endless Survival!',
     ],
     tip: 'You can reopen this starter guide anytime from the Main Menu or top bar.',
     accent: 'purple',

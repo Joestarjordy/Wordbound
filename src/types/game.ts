@@ -1,4 +1,4 @@
-export type CharacterGender = 'male' | 'female';
+export type CharacterGender = 'male' | 'female' | 'storm' | 'shadow';
 export type CharacterClass = 'knight';
 export type DifficultyLevel = 'easy' | 'medium' | 'hard';
 export type GameMode = 'campaign' | 'endless';
@@ -19,7 +19,9 @@ export type EnemyAnimState =
   | 'hurt'
   | 'defeated'
   | 'burned'
-  | 'frozen';
+  | 'frozen'
+  | 'shocked'
+  | 'shadowed';
 
 export interface WordEntry {
   word: string; // 4 to 8 uppercase letters

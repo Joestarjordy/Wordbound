@@ -9,6 +9,7 @@ import {
   Map,
   Maximize,
   Minimize,
+  Moon,
   Snowflake,
   Sparkles,
   Swords,
@@ -16,6 +17,7 @@ import {
   User,
   Volume2,
   VolumeX,
+  Zap,
 } from 'lucide-react';
 import { GameMode, PlayerProfile } from '../../types/game';
 import { KNIGHT_SKILLS } from '../../data/knightSkills';
@@ -71,8 +73,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   isFullscreen,
   onToggleFullscreen,
 }) => {
-  const knightSkill = KNIGHT_SKILLS[profile.gender];
-  const isFireKnight = knightSkill.magicType === 'fire';
+  const knightSkill = KNIGHT_SKILLS[profile.gender] || KNIGHT_SKILLS.male;
+  const magicType = knightSkill.magicType;
 
   const currentDiff = profile.currentDifficulty;
   const currentStageId = profile.stageProgress[currentDiff]?.currentStage || 1;
@@ -204,24 +206,36 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           <section
             aria-label="Active Knight Showcase"
             className={`pixel-border rounded-lg p-4 flex flex-col items-center justify-between text-center relative overflow-hidden ${
-              isFireKnight
+              magicType === 'fire'
                 ? 'bg-gradient-to-b from-[#231426]/95 via-[#161228]/95 to-[#120e1f]/95 border-amber-400/70'
-                : 'bg-gradient-to-b from-[#122036]/95 via-[#13142b]/95 to-[#0f1021]/95 border-sky-400/70'
+                : magicType === 'frost'
+                ? 'bg-gradient-to-b from-[#122036]/95 via-[#13142b]/95 to-[#0f1021]/95 border-sky-400/70'
+                : magicType === 'lightning'
+                ? 'bg-gradient-to-b from-[#221e10]/95 via-[#17142e]/95 to-[#0f0e21]/95 border-yellow-400/70'
+                : 'bg-gradient-to-b from-[#201033]/95 via-[#15112a]/95 to-[#0d0a1b]/95 border-purple-400/70'
             }`}
           >
             {/* Knight Identity Header */}
             <div className="w-full flex items-center justify-between text-[8px] font-pixel mb-1">
               <span
                 className={`px-1.5 py-0.5 rounded border inline-flex items-center gap-1 ${
-                  isFireKnight
+                  magicType === 'fire'
                     ? 'bg-orange-950/80 text-orange-300 border-orange-500/60'
-                    : 'bg-sky-950/80 text-sky-300 border-sky-400/60'
+                    : magicType === 'frost'
+                    ? 'bg-sky-950/80 text-sky-300 border-sky-400/60'
+                    : magicType === 'lightning'
+                    ? 'bg-indigo-950/80 text-yellow-300 border-yellow-400/60'
+                    : 'bg-purple-950/80 text-purple-300 border-purple-400/60'
                 }`}
               >
-                {isFireKnight ? (
+                {magicType === 'fire' ? (
                   <Flame className="w-2.5 h-2.5 text-orange-400" />
-                ) : (
+                ) : magicType === 'frost' ? (
                   <Snowflake className="w-2.5 h-2.5 text-cyan-300" />
+                ) : magicType === 'lightning' ? (
+                  <Zap className="w-2.5 h-2.5 text-yellow-300" />
+                ) : (
+                  <Moon className="w-2.5 h-2.5 text-purple-300" />
                 )}
                 {knightSkill.magicLabel.toUpperCase()}
               </span>
@@ -233,20 +247,22 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             {/* Live Animated Pixel Knight on Rune Pedestal */}
             <div className="relative w-full py-4 flex flex-col items-center justify-center">
               <div
-                className={`absolute w-32 h-32 rounded-full opacity-25 pointer-events-none ${
-                  isFireKnight
-                    ? 'bg-[radial-gradient(circle,#f97316_0%,transparent_70%)]'
-                    : 'bg-[radial-gradient(circle,#38bdf8_0%,transparent_70%)]'
-                }`}
+                className="absolute w-32 h-32 rounded-full opacity-25 pointer-events-none"
+                style={{
+                  background: `radial-gradient(circle, ${knightSkill.primaryHex} 0%, transparent 70%)`,
+                }}
                 aria-hidden="true"
               />
               {HERO_MOTES.map((mote, i) => (
                 <div
                   key={i}
-                  className={`absolute w-1.5 h-1.5 pointer-events-none animate-[fireflyDrift_2.8s_ease-in-out_infinite] ${
-                    isFireKnight ? 'bg-amber-300' : 'bg-sky-300'
-                  }`}
-                  style={{ left: mote.left, bottom: mote.bottom, animationDelay: mote.delay }}
+                  className="absolute w-1.5 h-1.5 pointer-events-none animate-[fireflyDrift_2.8s_ease-in-out_infinite]"
+                  style={{
+                    left: mote.left,
+                    bottom: mote.bottom,
+                    animationDelay: mote.delay,
+                    backgroundColor: knightSkill.accentColor,
+                  }}
                   aria-hidden="true"
                 />
               ))}
@@ -263,9 +279,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 {knightSkill.title.toUpperCase()}
               </h2>
               <p
-                className={`font-silkscreen text-[10px] mt-0.5 ${
-                  isFireKnight ? 'text-amber-300/90' : 'text-sky-300/90'
-                }`}
+                className="font-silkscreen text-[10px] mt-0.5"
+                style={{ color: knightSkill.accentColor }}
               >
                 {knightSkill.skillName}
               </p>
@@ -413,7 +428,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                       LEADERBOARD
                     </div>
                     <div className="font-silkscreen text-[9px] text-amber-100/75 truncate">
-                      Campaign Top 10
+                      Easy · Med · Hard Top 10
                     </div>
                   </div>
                 </button>

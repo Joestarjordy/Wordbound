@@ -108,13 +108,17 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
     ? currentEnemy?.type === 'boss'
     : currentEncounterIndex === totalEncounters - 1;
   const enemySpell = currentEnemy ? getEnemySpell(currentEnemy.spriteType) : null;
-  const isFireKnight = knightGender === 'male';
-  const knightSkill = KNIGHT_SKILLS[knightGender];
+  const knightSkill = KNIGHT_SKILLS[knightGender] || KNIGHT_SKILLS.male;
+  const magicType = knightSkill.magicType;
+  const isEnemyFinisherState =
+    enemyState === 'burned' ||
+    enemyState === 'frozen' ||
+    enemyState === 'shocked' ||
+    enemyState === 'shadowed';
   const hasShake =
     knightState === 'hurt' ||
     enemyState === 'hurt' ||
-    enemyState === 'burned' ||
-    enemyState === 'frozen' ||
+    isEnemyFinisherState ||
     knightState === 'ultimate' ||
     enemyState === 'ultimate';
 
@@ -274,8 +278,8 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
         </div>
       )}
 
-      {/* Full-scene flashes: white/elemental on enemy hit, red on knight hit, fire/frost on ultimate */}
-      {(enemyState === 'hurt' || enemyState === 'defeated' || enemyState === 'burned' || enemyState === 'frozen') && (
+      {/* Full-scene flashes: white/elemental on enemy hit, red on knight hit, elemental on ultimate */}
+      {(enemyState === 'hurt' || enemyState === 'defeated' || isEnemyFinisherState) && (
         <div
           key={`flash-e-${enemyState}`}
           className={`fx-motion absolute inset-0 pointer-events-none z-20 animate-[hitFlash_0.34s_ease-out_forwards] ${
@@ -283,6 +287,10 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
               ? 'bg-orange-400'
               : enemyState === 'frozen'
               ? 'bg-sky-300'
+              : enemyState === 'shocked'
+              ? 'bg-yellow-300'
+              : enemyState === 'shadowed'
+              ? 'bg-purple-500'
               : 'bg-white'
           }`}
         />
@@ -291,7 +299,13 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
         <div
           key="flash-k-ult"
           className={`fx-motion absolute inset-0 pointer-events-none z-20 animate-[hitFlash_0.55s_ease-out_forwards] ${
-            isFireKnight ? 'bg-orange-400' : 'bg-cyan-300'
+            magicType === 'fire'
+              ? 'bg-orange-400'
+              : magicType === 'frost'
+              ? 'bg-cyan-300'
+              : magicType === 'lightning'
+              ? 'bg-yellow-300'
+              : 'bg-purple-500'
           }`}
         />
       )}
@@ -646,7 +660,7 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                   </div>
                 ))}
 
-              {/* Knight Ultimate Finisher FX on the Enemy (Fire for Male, Frost for Female) */}
+              {/* Knight Ultimate Finisher FX on the Enemy (Fire / Frost / Lightning / Shadow) */}
               {knightState === 'ultimate' && (
                 <div
                   key="knight-ult-pillar"
@@ -656,27 +670,47 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                   {/* Elemental Sky Beam Pillar */}
                   <div
                     className={`fx-motion w-20 sm:w-28 h-64 bg-gradient-to-t animate-[ultimateBeam_0.85s_ease-out_forwards] ${
-                      isFireKnight
+                      magicType === 'fire'
                         ? 'from-red-600 via-orange-400/95 to-transparent'
-                        : 'from-blue-600 via-cyan-300/95 to-transparent'
+                        : magicType === 'frost'
+                        ? 'from-blue-600 via-cyan-300/95 to-transparent'
+                        : magicType === 'lightning'
+                        ? 'from-indigo-600 via-yellow-300/95 to-transparent'
+                        : 'from-purple-900 via-fuchsia-500/95 to-transparent'
                     }`}
                   />
                   <div
                     className={`fx-motion absolute bottom-0 w-8 sm:w-10 h-64 bg-gradient-to-t animate-[ultimateBeam_0.7s_ease-out_forwards] ${
-                      isFireKnight
+                      magicType === 'fire'
                         ? 'from-white via-amber-200 to-transparent'
-                        : 'from-white via-sky-100 to-transparent'
+                        : magicType === 'frost'
+                        ? 'from-white via-sky-100 to-transparent'
+                        : magicType === 'lightning'
+                        ? 'from-white via-yellow-100 to-transparent'
+                        : 'from-white via-fuchsia-200 to-transparent'
                     }`}
                   />
                   {/* Elemental Stepped Pixel Shockwave Frames */}
                   <div
                     className={`fx-motion absolute bottom-6 w-32 h-32 border-4 animate-[pixelRingPop_0.65s_ease-out_forwards] ${
-                      isFireKnight ? 'border-orange-400' : 'border-cyan-300'
+                      magicType === 'fire'
+                        ? 'border-orange-400'
+                        : magicType === 'frost'
+                        ? 'border-cyan-300'
+                        : magicType === 'lightning'
+                        ? 'border-yellow-300'
+                        : 'border-purple-400'
                     }`}
                   />
                   <div
                     className={`fx-motion absolute bottom-8 w-24 h-24 border-2 animate-[pixelRingPop_0.5s_ease-out_forwards] ${
-                      isFireKnight ? 'border-amber-200' : 'border-sky-100'
+                      magicType === 'fire'
+                        ? 'border-amber-200'
+                        : magicType === 'frost'
+                        ? 'border-sky-100'
+                        : magicType === 'lightning'
+                        ? 'border-yellow-100'
+                        : 'border-fuchsia-200'
                     }`}
                   />
                   {/* Starburst Dark-Outlined Elemental Slashes */}
@@ -684,7 +718,13 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                     <div
                       key={rot}
                       className={`fx-motion absolute bottom-12 -left-[60px] w-[120px] h-[6px] border border-[#0d0a18] animate-[slashCross_0.5s_ease-out_forwards] ${
-                        isFireKnight ? 'bg-amber-200' : 'bg-sky-100'
+                        magicType === 'fire'
+                          ? 'bg-amber-200'
+                          : magicType === 'frost'
+                          ? 'bg-sky-100'
+                          : magicType === 'lightning'
+                          ? 'bg-yellow-100'
+                          : 'bg-fuchsia-200'
                       }`}
                       style={{ ['--rot' as string]: `${rot}deg` }}
                     />
@@ -696,13 +736,8 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                       style={{
                         width: s.size + 1,
                         height: s.size + 1,
-                        backgroundColor: isFireKnight
-                          ? i % 2 === 0
-                            ? '#f97316'
-                            : '#fef08a'
-                          : i % 2 === 0
-                          ? '#38bdf8'
-                          : '#e0f2fe',
+                        backgroundColor:
+                          i % 2 === 0 ? knightSkill.primaryHex : knightSkill.coreHex,
                         ['--sx' as string]: `${Math.round(s.x * 1.25)}px`,
                         ['--sy' as string]: `${Math.round(s.y * 1.25)}px`,
                       }}
@@ -711,11 +746,8 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                 </div>
               )}
 
-              {/* Impact FX on the enemy when hit or killed (Normal / Burned / Frozen) */}
-              {(enemyState === 'hurt' ||
-                enemyState === 'defeated' ||
-                enemyState === 'burned' ||
-                enemyState === 'frozen') && (
+              {/* Impact FX on the enemy when hit or killed (Normal / Burned / Frozen / Shocked / Shadowed) */}
+              {(enemyState === 'hurt' || enemyState === 'defeated' || isEnemyFinisherState) && (
                 <div
                   key={`impact-${enemyState}`}
                   className="absolute left-1/2 -translate-x-1/2 pointer-events-none z-20"
@@ -730,6 +762,10 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                           ? 'border-orange-400'
                           : enemyState === 'frozen'
                           ? 'border-cyan-200'
+                          : enemyState === 'shocked'
+                          ? 'border-yellow-300'
+                          : enemyState === 'shadowed'
+                          ? 'border-purple-400'
                           : 'border-amber-200'
                       }`}
                     />
@@ -748,6 +784,10 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                             ? '#dc2626'
                             : enemyState === 'frozen'
                             ? '#0284c7'
+                            : enemyState === 'shocked'
+                            ? '#eab308'
+                            : enemyState === 'shadowed'
+                            ? '#7e22ce'
                             : '#f97316'
                         }
                         stroke="#0d0a18"
@@ -760,6 +800,10 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                             ? '#fb923c'
                             : enemyState === 'frozen'
                             ? '#7dd3fc'
+                            : enemyState === 'shocked'
+                            ? '#fef08a'
+                            : enemyState === 'shadowed'
+                            ? '#c084fc'
                             : '#fef08a'
                         }
                       />
@@ -768,8 +812,6 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                         fill={
                           enemyState === 'burned'
                             ? '#fef08a'
-                            : enemyState === 'frozen'
-                            ? '#ffffff'
                             : '#ffffff'
                         }
                       />
@@ -790,6 +832,10 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                             ? '#fef08a'
                             : enemyState === 'frozen'
                             ? '#bae6fd'
+                            : enemyState === 'shocked'
+                            ? '#fef9c3'
+                            : enemyState === 'shadowed'
+                            ? '#f5d0fe'
                             : '#ffffff'
                         }
                         stroke="#0d0a18"
@@ -804,6 +850,10 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                             ? 'bg-orange-200'
                             : enemyState === 'frozen'
                             ? 'bg-sky-100'
+                            : enemyState === 'shocked'
+                            ? 'bg-yellow-100'
+                            : enemyState === 'shadowed'
+                            ? 'bg-fuchsia-200'
                             : 'bg-white'
                         }`}
                         style={{ ['--rot' as string]: `${rot}deg` }}
@@ -825,6 +875,14 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                               ? i % 2 === 0
                                 ? '#38bdf8'
                                 : '#e0f2fe'
+                              : enemyState === 'shocked'
+                              ? i % 2 === 0
+                                ? '#facc15'
+                                : '#fef9c3'
+                              : enemyState === 'shadowed'
+                              ? i % 2 === 0
+                                ? '#a855f7'
+                                : '#f5d0fe'
                               : s.color,
                           ['--sx' as string]: `${s.x}px`,
                           ['--sy' as string]: `${s.y}px`,
@@ -902,9 +960,13 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
         >
           <div
             className={`relative w-[112%] h-24 sm:h-28 border-y-4 flex items-center justify-between px-6 sm:px-14 overflow-hidden animate-[cutInSlideKnight_0.85s_cubic-bezier(0.16,1,0.3,1)_forwards] ${
-              isFireKnight
+              magicType === 'fire'
                 ? 'bg-gradient-to-r from-red-950 via-orange-600 to-amber-400 border-amber-200'
-                : 'bg-gradient-to-r from-slate-950 via-cyan-600 to-sky-300 border-sky-100'
+                : magicType === 'frost'
+                ? 'bg-gradient-to-r from-slate-950 via-cyan-600 to-sky-300 border-sky-100'
+                : magicType === 'lightning'
+                ? 'bg-gradient-to-r from-indigo-950 via-amber-500 to-yellow-300 border-yellow-100'
+                : 'bg-gradient-to-r from-[#120621] via-purple-700 to-fuchsia-500 border-fuchsia-200'
             }`}
           >
             {/* Speed lines */}
@@ -912,12 +974,24 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
               <div className="w-[160%] h-1.5 bg-white/80 my-2.5" />
               <div
                 className={`w-[160%] h-0.5 my-4 translate-x-8 ${
-                  isFireKnight ? 'bg-amber-200' : 'bg-cyan-100'
+                  magicType === 'fire'
+                    ? 'bg-amber-200'
+                    : magicType === 'frost'
+                    ? 'bg-cyan-100'
+                    : magicType === 'lightning'
+                    ? 'bg-yellow-100'
+                    : 'bg-fuchsia-200'
                 }`}
               />
               <div
                 className={`w-[160%] h-2 my-3 -translate-x-6 ${
-                  isFireKnight ? 'bg-orange-200/70' : 'bg-sky-200/70'
+                  magicType === 'fire'
+                    ? 'bg-orange-200/70'
+                    : magicType === 'frost'
+                    ? 'bg-sky-200/70'
+                    : magicType === 'lightning'
+                    ? 'bg-yellow-200/70'
+                    : 'bg-purple-200/70'
                 }`}
               />
               <div className="w-[160%] h-1 bg-white/90 my-3.5 translate-x-4" />
@@ -927,9 +1001,13 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
             <div className="relative z-10 flex items-center gap-3 sm:gap-5">
               <div
                 className={`w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 flex items-center justify-center overflow-hidden shrink-0 ${
-                  isFireKnight
+                  magicType === 'fire'
                     ? 'bg-red-950/90 border-amber-300'
-                    : 'bg-slate-950/90 border-sky-200'
+                    : magicType === 'frost'
+                    ? 'bg-slate-950/90 border-sky-200'
+                    : magicType === 'lightning'
+                    ? 'bg-indigo-950/90 border-yellow-200'
+                    : 'bg-[#1a0b2e]/90 border-fuchsia-300'
                 }`}
               >
                 <PixelKnight
@@ -942,23 +1020,39 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
               <div className="flex flex-col">
                 <span
                   className={`font-pixel text-[8px] sm:text-[10px] tracking-widest uppercase ${
-                    isFireKnight ? 'text-amber-200' : 'text-sky-100'
+                    magicType === 'fire'
+                      ? 'text-amber-200'
+                      : magicType === 'frost'
+                      ? 'text-sky-100'
+                      : magicType === 'lightning'
+                      ? 'text-yellow-100'
+                      : 'text-fuchsia-200'
                   }`}
                 >
-                  {isFireKnight ? '🔥' : '❄️'} FIRST-TRY PERFECT CRACK! {isFireKnight ? '🔥' : '❄️'}
+                  {knightSkill.emoji} FIRST-TRY PERFECT CRACK! {knightSkill.emoji}
                 </span>
                 <span
                   className={`font-pixel text-sm sm:text-xl md:text-2xl text-white font-bold tracking-wider ${
-                    isFireKnight
+                    magicType === 'fire'
                       ? 'drop-shadow-[0_2px_0_#9a3412]'
-                      : 'drop-shadow-[0_2px_0_#0369a1]'
+                      : magicType === 'frost'
+                      ? 'drop-shadow-[0_2px_0_#0369a1]'
+                      : magicType === 'lightning'
+                      ? 'drop-shadow-[0_2px_0_#312e81]'
+                      : 'drop-shadow-[0_2px_0_#4c1d95]'
                   }`}
                 >
                   {knightSkill.skillName}!
                 </span>
                 <span
                   className={`font-mono text-[9px] sm:text-xs font-bold ${
-                    isFireKnight ? 'text-amber-100' : 'text-cyan-100'
+                    magicType === 'fire'
+                      ? 'text-amber-100'
+                      : magicType === 'frost'
+                      ? 'text-cyan-100'
+                      : magicType === 'lightning'
+                      ? 'text-yellow-100'
+                      : 'text-fuchsia-100'
                   }`}
                 >
                   {knightSkill.cutInSubtitle}
@@ -967,7 +1061,7 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
             </div>
 
             <div className="hidden sm:flex items-center justify-center text-3xl font-pixel text-white opacity-85">
-              {isFireKnight ? '🔥⚔️🔥' : '❄️⚔️❄️'}
+              {knightSkill.emoji}⚔️{knightSkill.emoji}
             </div>
           </div>
         </div>

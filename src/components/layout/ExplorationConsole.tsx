@@ -45,8 +45,15 @@ export const ExplorationConsole: React.FC<ExplorationConsoleProps> = ({
     ? upcomingEnemy?.type === 'boss'
     : currentEncounterIndex === totalEncounters - 1;
   const codexTotal = Object.keys(profile.codex).length;
-  const knightSkill = KNIGHT_SKILLS[profile.gender];
-  const isFireKnight = knightSkill.magicType === 'fire';
+  const knightSkill = KNIGHT_SKILLS[profile.gender] || KNIGHT_SKILLS.male;
+  const profileBtnTheme =
+    knightSkill.magicType === 'fire'
+      ? 'bg-gradient-to-r from-orange-950 to-red-950 hover:from-orange-900 hover:to-red-900 text-amber-200 border-orange-500/70'
+      : knightSkill.magicType === 'frost'
+      ? 'bg-gradient-to-r from-sky-950 to-cyan-950 hover:from-sky-900 hover:to-cyan-900 text-sky-200 border-sky-400/70'
+      : knightSkill.magicType === 'lightning'
+      ? 'bg-gradient-to-r from-indigo-950 to-amber-950 hover:from-indigo-900 hover:to-amber-900 text-yellow-200 border-yellow-400/70'
+      : 'bg-gradient-to-r from-purple-950 to-fuchsia-950 hover:from-purple-900 hover:to-fuchsia-900 text-fuchsia-200 border-purple-400/70';
   const wavesUntilBoss = 5 - (endlessWave % 5);
 
   return (
@@ -150,7 +157,7 @@ export const ExplorationConsole: React.FC<ExplorationConsoleProps> = ({
             <PixelKnight gender={profile.gender} state="idle" size={32} />
           </div>
           <div className="flex items-baseline gap-1 text-[10px] font-pixel">
-            <span className="text-sky-300">{profile.gender.toUpperCase()} KNIGHT</span>
+            <span style={{ color: knightSkill.accentColor }}>{knightSkill.title}</span>
             <span className="text-gray-500 hidden sm:inline">•</span>
             <span className="text-emerald-400 hidden sm:inline flex items-center gap-0.5">
               <Shield className="w-2.5 h-2.5 inline" /> {knightHp}/200 HP
@@ -200,11 +207,7 @@ export const ExplorationConsole: React.FC<ExplorationConsoleProps> = ({
             soundEngine.playKeyClick();
             onOpenProfile();
           }}
-          className={`pixel-btn border py-2 sm:py-2.5 px-1.5 sm:px-2 rounded font-pixel text-[10px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 shadow-pixel cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
-            isFireKnight
-              ? 'bg-gradient-to-r from-orange-950 to-red-950 hover:from-orange-900 hover:to-red-900 text-amber-200 border-orange-500/70'
-              : 'bg-gradient-to-r from-sky-950 to-cyan-950 hover:from-sky-900 hover:to-cyan-900 text-sky-200 border-sky-400/70'
-          }`}
+          className={`pixel-btn border py-2 sm:py-2.5 px-1.5 sm:px-2 rounded font-pixel text-[10px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 shadow-pixel cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${profileBtnTheme}`}
           title={`${knightSkill.title} Profile (${knightSkill.magicLabel})`}
         >
           <span className="w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center overflow-hidden shrink-0">

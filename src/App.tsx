@@ -166,12 +166,11 @@ export const App: React.FC = () => {
   const [isFirstTimeTutorial, setIsFirstTimeTutorial] = useState(false);
   const [activeStoryChapter, setActiveStoryChapter] = useState<StoryChapter | null>(null);
 
-  const campaignHighestStage = Math.max(
-    1,
-    profile.stageProgress.easy?.maxStageReached || 1,
-    profile.stageProgress.medium?.maxStageReached || 1,
-    profile.stageProgress.hard?.maxStageReached || 1
-  );
+  const highestStagesByDifficulty: Record<DifficultyLevel, number> = {
+    easy: Math.max(1, profile.stageProgress.easy?.maxStageReached || 1),
+    medium: Math.max(1, profile.stageProgress.medium?.maxStageReached || 1),
+    hard: Math.max(1, profile.stageProgress.hard?.maxStageReached || 1),
+  };
 
   // --- Audio State ---
   const [bgmMuted, setBgmMuted] = useState(profile.soundSettings.bgmMuted);
@@ -1085,9 +1084,8 @@ export const App: React.FC = () => {
       };
 
       if (isFirstTryUltimate) {
-        // 1st-Try Perfect Crack: Trigger Elemental Knight Skill Cut-in -> Fire (Male) or Frost (Female) Ultimate -> Burned/Frozen Death
-        const activeSkill = KNIGHT_SKILLS[profile.gender];
-        const isFire = activeSkill.magicType === 'fire';
+        // 1st-Try Perfect Crack: Trigger Elemental Hero Skill Cut-in -> Fire / Frost / Lightning / Shadow Finisher
+        const activeSkill = KNIGHT_SKILLS[profile.gender] || KNIGHT_SKILLS.male;
 
         setCutInState('knight');
         soundEngine.playUltimateCutIn('knight');
@@ -1099,17 +1097,19 @@ export const App: React.FC = () => {
         }, 800);
 
         scheduleCombatTimer(() => {
-          setEnemyState(isFire ? 'burned' : 'frozen');
-          if (isFire) {
+          setEnemyState(activeSkill.enemyDeathState);
+          if (activeSkill.magicType === 'fire') {
             soundEngine.playBurn();
-          } else {
+          } else if (activeSkill.magicType === 'frost') {
             soundEngine.playFreeze();
+          } else if (activeSkill.magicType === 'lightning') {
+            soundEngine.playThunder();
+          } else {
+            soundEngine.playShadow();
           }
           soundEngine.playHit();
           spawnFloatingText(
-            isFire
-              ? `🔥 ${activeSkill.skillName}! BURNED! -${damageDealt} HP 🔥`
-              : `❄️ ${activeSkill.skillName}! FROZEN! -${damageDealt} HP ❄️`,
+            `${activeSkill.emoji} ${activeSkill.skillName}! ${activeSkill.victoryVerb} -${damageDealt} HP ${activeSkill.emoji}`,
             activeSkill.accentColor,
             true
           );
@@ -1889,6 +1889,14 @@ export const App: React.FC = () => {
           endlessWave={endlessWave}
           endlessHeal={lastEndlessHeal}
           isCampaignFinale={justCompletedCampaignTier}
+          keyboardDisabled={
+            isLeaderboardOpen ||
+            isCodexOpen ||
+            isStageSelectOpen ||
+            isProfileOpen ||
+            isTutorialOpen ||
+            Boolean(activeStoryChapter)
+          }
           onOpenLeaderboard={gameMode === 'campaign' ? () => setIsLeaderboardOpen(true) : undefined}
           onContinue={handleVictoryContinue}
         />
@@ -1932,12 +1940,15 @@ export const App: React.FC = () => {
     </div>
       )}
 
-      {/* Campaign Cloud Leaderboard Modal (Campaign Mode only — Main Menu, Campaign Gameplay, Campaign Boss Victory & Defeat) */}
+      {/* Campaign Cloud Leaderboard Modal (Easy, Medium & Hard Boards — locked to active level in gameplay) */}
       <LeaderboardModal
         isOpen={isLeaderboardOpen}
         onClose={() => setIsLeaderboardOpen(false)}
+        activeDifficulty={currentDiff}
+        lockToActiveDifficulty={screen === 'game'}
+        unlockedDifficulties={profile.unlockedDifficulties}
         currentScore={profile.totalPoints}
-        highestStage={campaignHighestStage}
+        highestStagesByDifficulty={highestStagesByDifficulty}
         highlightSubmitPrompt={gameMode === 'campaign' && (isVictoryOpen || isDefeatOpen)}
       />
 

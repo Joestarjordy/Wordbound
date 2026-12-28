@@ -85,11 +85,19 @@ export const StoryCutsceneModal: React.FC<StoryCutsceneModalProps> = ({
       badge:
         knightGender === 'male'
           ? 'bg-orange-950/90 border-orange-400 text-orange-300'
-          : 'bg-sky-950/90 border-sky-400 text-sky-300',
+          : knightGender === 'female'
+          ? 'bg-sky-950/90 border-sky-400 text-sky-300'
+          : knightGender === 'storm'
+          ? 'bg-indigo-950/90 border-yellow-400 text-yellow-300'
+          : 'bg-purple-950/90 border-purple-400 text-fuchsia-300',
       frame:
         knightGender === 'male'
           ? 'border-orange-400/70 bg-gradient-to-b from-orange-950/55 to-slate-950'
-          : 'border-sky-400/70 bg-gradient-to-b from-sky-950/55 to-slate-950',
+          : knightGender === 'female'
+          ? 'border-sky-400/70 bg-gradient-to-b from-sky-950/55 to-slate-950'
+          : knightGender === 'storm'
+          ? 'border-yellow-400/70 bg-gradient-to-b from-indigo-950/60 to-slate-950'
+          : 'border-purple-400/70 bg-gradient-to-b from-purple-950/60 to-slate-950',
     },
     boss: {
       badge: 'bg-rose-950/90 border-rose-500 text-rose-300',

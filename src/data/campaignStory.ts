@@ -21,11 +21,31 @@ export interface StoryChapter {
 }
 
 function knightTitle(gender: CharacterGender): string {
-  return gender === 'male' ? 'Sir Ignis (Pyreblade)' : 'Lady Glacia (Frostblade)';
+  switch (gender) {
+    case 'female':
+      return 'Lady Glacia (Frost Valkyrie)';
+    case 'storm':
+      return 'Lord Voltus (Storm Templar)';
+    case 'shadow':
+      return 'Vexis (Shadow Nightblade)';
+    case 'male':
+    default:
+      return 'Sir Ignis (Solar Knight)';
+  }
 }
 
 function bladeName(gender: CharacterGender): string {
-  return gender === 'male' ? 'Solar Pyreblade' : 'Glacial Frostblade';
+  switch (gender) {
+    case 'female':
+      return 'Glacial Frostblade';
+    case 'storm':
+      return 'Stormcaller Thunderblade';
+    case 'shadow':
+      return 'Eclipse Voidblade';
+    case 'male':
+    default:
+      return 'Solar Pyreblade';
+  }
 }
 
 export function getCampaignStoryChapter(

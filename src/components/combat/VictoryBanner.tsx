@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { CharacterGender, DifficultyLevel, Enemy, GameMode, WordEntry } from '../../types/game';
 import { KNIGHT_SKILLS } from '../../data/knightSkills';
 import { Award, BookCheck, ArrowRight, Crown, Sparkles, Trophy } from 'lucide-react';
@@ -16,6 +16,7 @@ interface VictoryBannerProps {
   endlessWave?: number;
   endlessHeal?: number;
   isCampaignFinale?: boolean;
+  keyboardDisabled?: boolean;
   onOpenLeaderboard?: () => void;
   onContinue: () => void;
 }
@@ -33,14 +34,40 @@ export const VictoryBanner: React.FC<VictoryBannerProps> = ({
   endlessWave = 1,
   endlessHeal = 0,
   isCampaignFinale = false,
+  keyboardDisabled = false,
   onOpenLeaderboard,
   onContinue,
 }) => {
+  useEffect(() => {
+    if (!isOpen || keyboardDisabled) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement ||
+        (e.target instanceof HTMLElement && e.target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'Enter' || e.key === 'Backspace') {
+        e.preventDefault();
+        onContinue();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, keyboardDisabled, onContinue]);
+
   if (!isOpen) return null;
 
   const isFirstTrySkill = attemptsUsed === 1;
-  const skill = KNIGHT_SKILLS[knightGender];
-  const isFire = skill.magicType === 'fire';
+  const skill = KNIGHT_SKILLS[knightGender] || KNIGHT_SKILLS.male;
   const isEndless = gameMode === 'endless';
 
   // Attempt praise rank
@@ -67,18 +94,22 @@ export const VictoryBanner: React.FC<VictoryBannerProps> = ({
         </div>
 
         <h2 className="text-xl sm:text-2xl font-pixel text-amber-400 tracking-wider mb-2">
-          {enemy.name.toUpperCase()} {isFirstTrySkill ? (isFire ? 'BURNED!' : 'FROZEN!') : 'DEFEATED!'}
+          {enemy.name.toUpperCase()} {isFirstTrySkill ? skill.victoryVerb : 'DEFEATED!'}
         </h2>
 
         {isFirstTrySkill && (
           <div
             className={`inline-block mb-3 px-2.5 py-1 rounded border font-pixel text-[9px] ${
-              isFire
+              skill.magicType === 'fire'
                 ? 'bg-orange-950/80 border-orange-400 text-orange-300'
-                : 'bg-sky-950/80 border-sky-400 text-sky-200'
+                : skill.magicType === 'frost'
+                ? 'bg-sky-950/80 border-sky-400 text-sky-200'
+                : skill.magicType === 'lightning'
+                ? 'bg-indigo-950/80 border-yellow-400 text-yellow-200'
+                : 'bg-purple-950/80 border-purple-400 text-fuchsia-200'
             }`}
           >
-            {isFire ? '🔥' : '❄️'} {skill.deathEffectLabel} BY {skill.magicLabel.toUpperCase()}
+            {skill.emoji} {skill.deathEffectLabel} BY {skill.magicLabel.toUpperCase()}
           </div>
         )}
 
@@ -181,6 +212,11 @@ export const VictoryBanner: React.FC<VictoryBannerProps> = ({
             </span>
             <ArrowRight className="w-4 h-4" />
           </button>
+
+          <p className="hidden sm:block text-[9px] font-silkscreen text-gray-400 pt-0.5">
+            Press <span className="text-emerald-300 font-pixel">ENTER</span> or{' '}
+            <span className="text-emerald-300 font-pixel">BACKSPACE</span> to continue
+          </p>
         </div>
       </div>
     </div>

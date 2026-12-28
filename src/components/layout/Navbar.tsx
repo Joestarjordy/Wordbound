@@ -62,8 +62,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   const badge = diffBadges[activeDifficulty ?? profile.currentDifficulty];
-  const knightSkill = KNIGHT_SKILLS[profile.gender];
-  const isFireKnight = knightSkill.magicType === 'fire';
+  const knightSkill = KNIGHT_SKILLS[profile.gender] || KNIGHT_SKILLS.male;
+  const heroBtnTheme =
+    knightSkill.magicType === 'fire'
+      ? 'bg-orange-950/80 hover:bg-orange-900/80 text-amber-200 border-orange-400/70'
+      : knightSkill.magicType === 'frost'
+      ? 'bg-sky-950/80 hover:bg-sky-900/80 text-sky-200 border-sky-400/70'
+      : knightSkill.magicType === 'lightning'
+      ? 'bg-indigo-950/80 hover:bg-indigo-900/80 text-yellow-200 border-yellow-400/70'
+      : 'bg-purple-950/80 hover:bg-purple-900/80 text-fuchsia-200 border-purple-400/70';
 
   return (
     <header className="w-full bg-[#141224]/95 border-b-2 border-[#3b385e] px-2.5 sm:px-4 py-1.5 flex items-center justify-between select-none z-40 backdrop-blur-md shrink-0 h-11 sm:h-12">
@@ -173,11 +180,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             soundEngine.playKeyClick();
             onOpenProfile();
           }}
-          className={`pixel-btn p-1 sm:px-2 sm:py-1 rounded text-[10px] font-pixel flex items-center gap-1 cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
-            isFireKnight
-              ? 'bg-orange-950/80 hover:bg-orange-900/80 text-amber-200 border-orange-400/70'
-              : 'bg-sky-950/80 hover:bg-sky-900/80 text-sky-200 border-sky-400/70'
-          }`}
+          className={`pixel-btn p-1 sm:px-2 sm:py-1 rounded text-[10px] font-pixel flex items-center gap-1 cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${heroBtnTheme}`}
           title={`${knightSkill.title} Profile (${knightSkill.magicLabel})`}
           aria-label={`Open ${knightSkill.title} Hero Profile`}
         >

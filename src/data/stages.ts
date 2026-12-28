@@ -5,8 +5,8 @@ export const CAMPAIGN_TOTAL_STAGES = 20;
 
 export const DIFFICULTY_THRESHOLDS: Record<DifficultyLevel, number> = {
   easy: 0,
-  medium: 800,
-  hard: 2500,
+  medium: 0,
+  hard: 0,
 };
 
 type BiomeType = Stage['biome'];

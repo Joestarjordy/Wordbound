@@ -42,6 +42,8 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
   const abyssGlowId = `enemyAbyssGlow-${uid}`;
   const burnFilterId = `enemyBurnTint-${uid}`;
   const frostFilterId = `enemyFrostTint-${uid}`;
+  const shockFilterId = `enemyShockTint-${uid}`;
+  const shadowFilterId = `enemyShadowTint-${uid}`;
 
   const isBoss = enemy.type === 'boss';
   const { spriteType } = enemy;
@@ -85,6 +87,10 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
     animClass = 'animate-[enemyBurnDeath_0.95s_ease-out_forwards]';
   } else if (state === 'frozen') {
     animClass = 'animate-[enemyFreezeDeath_0.95s_ease-out_forwards]';
+  } else if (state === 'shocked') {
+    animClass = 'animate-[enemyShockDeath_0.95s_ease-out_forwards]';
+  } else if (state === 'shadowed') {
+    animClass = 'animate-[enemyShadowDeath_0.95s_ease-out_forwards]';
   }
 
   const shadowCy = useLargeGrid ? 59.5 : 44.5;
@@ -250,6 +256,18 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
               values="0.35 0.35 0.25 0 0.12  0.4 0.55 0.45 0 0.32  0.55 0.75 0.95 0 0.45  0 0 0 1 0"
             />
           </filter>
+          <filter id={shockFilterId}>
+            <feColorMatrix
+              type="matrix"
+              values="0.9 0.45 0.1 0 0.18  0.7 0.75 0.15 0 0.16  0.2 0.25 0.55 0 0.05  0 0 0 1 0"
+            />
+          </filter>
+          <filter id={shadowFilterId}>
+            <feColorMatrix
+              type="matrix"
+              values="0.45 0.15 0.35 0 0.08  0.1 0.1 0.25 0 0  0.55 0.2 0.85 0 0.18  0 0 0 1 0"
+            />
+          </filter>
         </defs>
 
         {/* Ground Shadow */}
@@ -258,7 +276,17 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
           cy={shadowCy}
           rx={useLargeGrid ? 22 : 14}
           ry={useLargeGrid ? 3.8 : 2.8}
-          fill={state === 'frozen' ? '#0284c7' : state === 'burned' ? '#7c2d12' : '#000000'}
+          fill={
+            state === 'frozen'
+              ? '#0284c7'
+              : state === 'burned'
+              ? '#7c2d12'
+              : state === 'shocked'
+              ? '#eab308'
+              : state === 'shadowed'
+              ? '#581c87'
+              : '#000000'
+          }
           opacity="0.55"
           className={
             isIdle && (idleStyle === 'hover' || idleStyle === 'slime')
@@ -302,6 +330,10 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
               ? `url(#${burnFilterId})`
               : state === 'frozen'
               ? `url(#${frostFilterId})`
+              : state === 'shocked'
+              ? `url(#${shockFilterId})`
+              : state === 'shadowed'
+              ? `url(#${shadowFilterId})`
               : undefined
           }
         >
@@ -476,6 +508,98 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
               stroke="#0d0a18"
               strokeWidth="1"
             />
+          </g>
+        )}
+
+        {/* Electrocuted Death Overlay: Jagged Sky Lightning Bolts & Electric Arcs */}
+        {state === 'shocked' && (
+          <g
+            className="animate-[lightningBoltFlash_0.35s_steps(3)_infinite]"
+            style={{ transformOrigin: `${shadowCx}px ${vb * 0.5}px` }}
+          >
+            <polyline
+              points={`${vb * 0.54},${-vb * 0.1} ${vb * 0.42},${vb * 0.24} ${vb * 0.56},${vb * 0.34} ${vb * 0.36},${vb * 0.68} ${vb * 0.5},${vb * 0.92}`}
+              fill="none"
+              stroke="#0d0a18"
+              strokeWidth="5"
+              strokeLinecap="square"
+            />
+            <polyline
+              points={`${vb * 0.54},${-vb * 0.1} ${vb * 0.42},${vb * 0.24} ${vb * 0.56},${vb * 0.34} ${vb * 0.36},${vb * 0.68} ${vb * 0.5},${vb * 0.92}`}
+              fill="none"
+              stroke="#facc15"
+              strokeWidth="3"
+              strokeLinecap="square"
+            />
+            <polyline
+              points={`${vb * 0.54},${-vb * 0.1} ${vb * 0.42},${vb * 0.24} ${vb * 0.56},${vb * 0.34} ${vb * 0.36},${vb * 0.68} ${vb * 0.5},${vb * 0.92}`}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="1.2"
+              strokeLinecap="square"
+            />
+            <polyline
+              points={`${vb * 0.24},${vb * 0.28} ${vb * 0.34},${vb * 0.42} ${vb * 0.22},${vb * 0.58}`}
+              fill="none"
+              stroke="#38bdf8"
+              strokeWidth="2"
+              strokeLinecap="square"
+            />
+            <polyline
+              points={`${vb * 0.78},${vb * 0.26} ${vb * 0.66},${vb * 0.46} ${vb * 0.78},${vb * 0.62}`}
+              fill="none"
+              stroke="#fef08a"
+              strokeWidth="2"
+              strokeLinecap="square"
+            />
+          </g>
+        )}
+
+        {/* Shadowed Death Overlay: Umbral Eclipse Rift & Crescent Void Slashes */}
+        {state === 'shadowed' && (
+          <g
+            className="animate-[voidSlashPop_0.9s_ease-out_forwards]"
+            style={{ transformOrigin: `${shadowCx}px ${vb * 0.5}px` }}
+          >
+            <circle
+              cx={shadowCx}
+              cy={vb * 0.5}
+              r={vb * 0.34}
+              fill="rgba(88,28,135,0.45)"
+              stroke="#c084fc"
+              strokeWidth="1.6"
+              strokeDasharray="4,2"
+            />
+            <line
+              x1={vb * 0.14}
+              y1={vb * 0.18}
+              x2={vb * 0.86}
+              y2={vb * 0.82}
+              stroke="#0d0a18"
+              strokeWidth="5"
+              strokeLinecap="square"
+            />
+            <line
+              x1={vb * 0.14}
+              y1={vb * 0.18}
+              x2={vb * 0.86}
+              y2={vb * 0.82}
+              stroke="#c084fc"
+              strokeWidth="2.8"
+              strokeLinecap="square"
+            />
+            <line
+              x1={vb * 0.84}
+              y1={vb * 0.2}
+              x2={vb * 0.16}
+              y2={vb * 0.8}
+              stroke="#f5d0fe"
+              strokeWidth="2"
+              strokeLinecap="square"
+            />
+            <rect x={vb * 0.22} y={vb * 0.26} width="2.5" height="2.5" fill="#e879f9" />
+            <rect x={vb * 0.74} y={vb * 0.32} width="2.5" height="2.5" fill="#f5d0fe" />
+            <rect x={vb * 0.48} y={vb * 0.16} width="2.5" height="2.5" fill="#c084fc" />
           </g>
         )}
 

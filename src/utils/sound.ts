@@ -473,6 +473,95 @@ class SoundEngine {
     noise.start(now + 0.12);
   }
 
+  public playThunder() {
+    if (this.sfxMuted) return;
+    const ctx = this.initCtx();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const zapNotes = [1760, 1318.5, 2093, 987.77];
+    zapNotes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      const t = now + idx * 0.032;
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.45, t + 0.08);
+
+      gain.gain.setValueAtTime(0.22, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain || ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.09);
+    });
+
+    const bufferSize = Math.floor(ctx.sampleRate * 0.32);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.12));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1400, now);
+    filter.frequency.exponentialRampToValueAtTime(140, now + 0.32);
+
+    const boomGain = ctx.createGain();
+    boomGain.gain.setValueAtTime(0.32, now);
+    boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+    noise.connect(filter);
+    filter.connect(boomGain);
+    boomGain.connect(this.masterGain || ctx.destination);
+    noise.start(now);
+  }
+
+  public playShadow() {
+    if (this.sfxMuted) return;
+    const ctx = this.initCtx();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(620, now);
+    osc.frequency.exponentialRampToValueAtTime(110, now + 0.28);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(900, now);
+    filter.Q.setValueAtTime(4, now);
+
+    gain.gain.setValueAtTime(0.28, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain || ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.3);
+
+    [587.33, 440, 311.13].forEach((freq, idx) => {
+      const shimmer = ctx.createOscillator();
+      const sGain = ctx.createGain();
+      shimmer.type = 'triangle';
+      const t = now + idx * 0.05;
+      shimmer.frequency.setValueAtTime(freq, t);
+      sGain.gain.setValueAtTime(0.18, t);
+      sGain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      shimmer.connect(sGain);
+      sGain.connect(this.masterGain || ctx.destination);
+      shimmer.start(t);
+      shimmer.stop(t + 0.22);
+    });
+  }
+
   public playHeal() {
     if (this.sfxMuted) return;
     const ctx = this.initCtx();

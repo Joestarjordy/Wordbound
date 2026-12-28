@@ -1,5 +1,6 @@
-import { CodexEntry, DifficultyLevel, PlayerProfile, WordEntry } from '../types/game';
+import { CharacterGender, CodexEntry, DifficultyLevel, PlayerProfile, WordEntry } from '../types/game';
 import { CAMPAIGN_TOTAL_STAGES, DIFFICULTY_THRESHOLDS } from '../data/stages';
+import { HERO_ROSTER } from '../data/knightSkills';
 
 const STORAGE_KEY = 'wordbound_pixel_rpg_profile_v1';
 const CODEX_RESET_KEY = 'wordbound_pixel_rpg_codex_reset_v1';
@@ -39,7 +40,7 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   characterClass: 'knight',
   gender: 'male',
   totalPoints: STARTER_POINTS,
-  unlockedDifficulties: ['easy'],
+  unlockedDifficulties: ['easy', 'medium', 'hard'],
   currentDifficulty: 'easy',
   stageProgress: {
     easy: { currentStage: 1, maxStageReached: 1 },
@@ -150,9 +151,15 @@ export function loadProfile(): PlayerProfile {
       return limit;
     };
 
+    const normalizedGender: CharacterGender = HERO_ROSTER.includes(parsed.gender)
+      ? parsed.gender
+      : 'male';
+
     const profile: PlayerProfile = {
       ...DEFAULT_PROFILE,
       ...parsed,
+      gender: normalizedGender,
+      unlockedDifficulties: ['easy', 'medium', 'hard'],
       totalPoints: initialPoints,
       stageProgress: {
         easy: normalizeStageProgress('easy'),

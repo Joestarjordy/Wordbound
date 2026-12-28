@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import { CharacterGender, KnightAnimState } from '../../types/game';
+import { KNIGHT_SKILLS } from '../../data/knightSkills';
 import { PixelLayer } from './sprites/pixelUtils';
 import { KNIGHT_SPRITES } from './sprites/knightSprites';
 
@@ -21,13 +22,13 @@ export const PixelKnight: React.FC<PixelKnightProps> = ({
   const victoryGlowId = `victoryGlow-${uid}`;
   const ultAuraId = `ultAura-${uid}`;
 
-  const sprites = KNIGHT_SPRITES[gender];
+  const sprites = KNIGHT_SPRITES[gender] || KNIGHT_SPRITES.male;
+  const skillInfo = KNIGHT_SKILLS[gender] || KNIGHT_SKILLS.male;
 
-  // Elemental identity: Male Knight = Solar Fire, Female Knight = Glacial Frost
-  const isFire = gender === 'male';
-  const elemPrimary = isFire ? '#f97316' : '#38bdf8';
-  const elemCore = isFire ? '#fef08a' : '#e0f2fe';
-  const elemDeep = isFire ? '#dc2626' : '#0284c7';
+  // Elemental identity per hero (Fire, Frost, Lightning, Shadow)
+  const elemPrimary = skillInfo.primaryHex;
+  const elemCore = skillInfo.coreHex;
+  const elemDeep = skillInfo.deepHex;
 
   let animClass = '';
   if (state === 'idle') animClass = 'animate-[knightIdle_2.6s_ease-in-out_infinite]';

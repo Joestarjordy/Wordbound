@@ -1,6 +1,6 @@
 import React from 'react';
 import { CharacterGender, PlayerProfile } from '../../types/game';
-import { KNIGHT_SKILLS } from '../../data/knightSkills';
+import { HERO_ROSTER, KNIGHT_SKILLS } from '../../data/knightSkills';
 import { PixelKnight } from '../pixel/PixelKnight';
 import { Trophy, Award, Flame, RefreshCw, X } from 'lucide-react';
 import { soundEngine } from '../../utils/sound';
@@ -48,17 +48,21 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               className={`w-10 h-10 rounded flex items-center justify-center overflow-hidden border ${
                 profile.gender === 'male'
                   ? 'bg-orange-500/15 border-orange-400'
-                  : 'bg-sky-500/15 border-sky-400'
+                  : profile.gender === 'female'
+                  ? 'bg-sky-500/15 border-sky-400'
+                  : profile.gender === 'storm'
+                  ? 'bg-yellow-500/15 border-yellow-400'
+                  : 'bg-purple-500/15 border-purple-400'
               }`}
             >
               <PixelKnight gender={profile.gender} state="idle" size={34} />
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-pixel text-sky-400">
-                PLAYER PROFILE & CUSTOMIZATION
+                PLAYER PROFILE &amp; HERO ROSTER
               </h2>
               <p className="text-[11px] text-gray-400 font-silkscreen">
-                Manage your Knight's sprite, gender, and battle records
+                Switch your playable hero and view your battle records
               </p>
             </div>
           </div>
@@ -75,69 +79,70 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
         {/* Content */}
         <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
-          {/* Character Gender Customization Card */}
+          {/* Playable Hero Roster Card */}
           <div className="bg-[#1b1932] border-2 border-[#3b385e] rounded-lg p-4">
             <div className="flex items-center justify-between mb-3">
               <span className="font-pixel text-xs text-amber-300">
-                CHARACTER CLASS: KNIGHT
+                PLAYABLE HEROES ({HERO_ROSTER.length})
               </span>
-              <span className="text-[10px] text-gray-400">SELECT GENDER</span>
+              <span className="text-[10px] text-gray-400">TAP TO SWITCH</span>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              {/* Male Knight Option */}
-              <button
-                type="button"
-                onClick={() => handleGenderToggle('male')}
-                className={`p-3 rounded-lg border-2 flex flex-col items-center gap-2 transition-all cursor-pointer ${
-                  profile.gender === 'male'
-                    ? 'border-sky-400 bg-sky-950/40 shadow-[0_0_15px_rgba(56,189,248,0.4)]'
-                    : 'border-slate-800 bg-slate-900/60 hover:border-slate-600'
-                }`}
-              >
-                <div className="h-24 flex items-center justify-center">
-                  <PixelKnight gender="male" state="idle" size={90} />
-                </div>
-                <div className="text-center">
-                  <div className="font-pixel text-xs text-white">MALE KNIGHT</div>
-                  <div className="text-[10px] text-sky-300">{KNIGHT_SKILLS.male.armorDesc}</div>
-                  <div className="text-[9px] font-pixel text-orange-300 mt-0.5">
-                    🔥 {KNIGHT_SKILLS.male.magicLabel}
-                  </div>
-                </div>
-                {profile.gender === 'male' && (
-                  <span className="bg-sky-500 text-black font-pixel text-[9px] px-2 py-0.5 rounded font-bold">
-                    SELECTED
-                  </span>
-                )}
-              </button>
+            <div className="grid grid-cols-2 gap-3">
+              {HERO_ROSTER.map((heroId) => {
+                const info = KNIGHT_SKILLS[heroId];
+                const isSelected = profile.gender === heroId;
+                const activeClasses =
+                  info.magicType === 'fire'
+                    ? 'border-orange-400 bg-orange-950/35 shadow-[0_0_14px_rgba(249,115,22,0.35)]'
+                    : info.magicType === 'frost'
+                    ? 'border-sky-400 bg-sky-950/35 shadow-[0_0_14px_rgba(56,189,248,0.35)]'
+                    : info.magicType === 'lightning'
+                    ? 'border-yellow-400 bg-indigo-950/45 shadow-[0_0_14px_rgba(250,204,21,0.35)]'
+                    : 'border-purple-400 bg-purple-950/40 shadow-[0_0_14px_rgba(192,132,252,0.35)]';
+                const badgeClasses =
+                  info.magicType === 'fire'
+                    ? 'bg-orange-400 text-black'
+                    : info.magicType === 'frost'
+                    ? 'bg-sky-400 text-black'
+                    : info.magicType === 'lightning'
+                    ? 'bg-yellow-400 text-black'
+                    : 'bg-purple-400 text-black';
 
-              {/* Female Knight Option */}
-              <button
-                type="button"
-                onClick={() => handleGenderToggle('female')}
-                className={`p-3 rounded-lg border-2 flex flex-col items-center gap-2 transition-all cursor-pointer ${
-                  profile.gender === 'female'
-                    ? 'border-rose-400 bg-rose-950/40 shadow-[0_0_15px_rgba(244,63,94,0.4)]'
-                    : 'border-slate-800 bg-slate-900/60 hover:border-slate-600'
-                }`}
-              >
-                <div className="h-24 flex items-center justify-center">
-                  <PixelKnight gender="female" state="idle" size={90} />
-                </div>
-                <div className="text-center">
-                  <div className="font-pixel text-xs text-white">FEMALE KNIGHT</div>
-                  <div className="text-[10px] text-rose-300">{KNIGHT_SKILLS.female.armorDesc}</div>
-                  <div className="text-[9px] font-pixel text-cyan-300 mt-0.5">
-                    ❄️ {KNIGHT_SKILLS.female.magicLabel}
-                  </div>
-                </div>
-                {profile.gender === 'female' && (
-                  <span className="bg-rose-500 text-white font-pixel text-[9px] px-2 py-0.5 rounded font-bold">
-                    SELECTED
-                  </span>
-                )}
-              </button>
+                return (
+                  <button
+                    key={heroId}
+                    type="button"
+                    onClick={() => handleGenderToggle(heroId)}
+                    className={`p-2.5 sm:p-3 rounded-lg border-2 flex flex-col items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
+                      isSelected
+                        ? activeClasses
+                        : 'border-slate-800 bg-slate-900/60 hover:border-slate-600'
+                    }`}
+                  >
+                    <div className="h-20 flex items-center justify-center">
+                      <PixelKnight gender={heroId} state="idle" size={82} />
+                    </div>
+                    <div className="text-center">
+                      <div className="font-pixel text-[10px] sm:text-xs text-white">
+                        {info.title}
+                      </div>
+                      <div className="text-[9px] text-gray-300">{info.archetype}</div>
+                      <div
+                        className="text-[8px] sm:text-[9px] font-pixel mt-0.5"
+                        style={{ color: info.accentColor }}
+                      >
+                        {info.emoji} {info.magicLabel}
+                      </div>
+                    </div>
+                    {isSelected && (
+                      <span className={`font-pixel text-[8px] px-2 py-0.5 rounded font-bold ${badgeClasses}`}>
+                        SELECTED
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
