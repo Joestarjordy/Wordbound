@@ -555,51 +555,51 @@ export const PixelEnemy: React.FC<PixelEnemyProps> = ({
           </g>
         )}
 
-        {/* Shadowed Death Overlay: Umbral Eclipse Rift & Crescent Void Slashes */}
+        {/* Shadowed Death Overlay: Clutching Shadow Hands dragging the enemy into the Eclipse Rift */}
         {state === 'shadowed' && (
           <g
             className="animate-[voidSlashPop_0.9s_ease-out_forwards]"
-            style={{ transformOrigin: `${shadowCx}px ${vb * 0.5}px` }}
+            style={{ transformOrigin: `${shadowCx}px ${vb * 0.55}px` }}
           >
-            <circle
+            {/* Dark Eclipse Rift beneath enemy */}
+            <ellipse
               cx={shadowCx}
-              cy={vb * 0.5}
-              r={vb * 0.34}
-              fill="rgba(88,28,135,0.45)"
+              cy={vb * 0.88}
+              rx={vb * 0.36}
+              ry={vb * 0.09}
+              fill="rgba(30,16,56,0.9)"
               stroke="#c084fc"
-              strokeWidth="1.6"
-              strokeDasharray="4,2"
+              strokeWidth="1.4"
             />
-            <line
-              x1={vb * 0.14}
-              y1={vb * 0.18}
-              x2={vb * 0.86}
-              y2={vb * 0.82}
-              stroke="#0d0a18"
-              strokeWidth="5"
-              strokeLinecap="square"
-            />
-            <line
-              x1={vb * 0.14}
-              y1={vb * 0.18}
-              x2={vb * 0.86}
-              y2={vb * 0.82}
-              stroke="#c084fc"
-              strokeWidth="2.8"
-              strokeLinecap="square"
-            />
-            <line
-              x1={vb * 0.84}
-              y1={vb * 0.2}
-              x2={vb * 0.16}
-              y2={vb * 0.8}
-              stroke="#f5d0fe"
-              strokeWidth="2"
-              strokeLinecap="square"
-            />
-            <rect x={vb * 0.22} y={vb * 0.26} width="2.5" height="2.5" fill="#e879f9" />
-            <rect x={vb * 0.74} y={vb * 0.32} width="2.5" height="2.5" fill="#f5d0fe" />
-            <rect x={vb * 0.48} y={vb * 0.16} width="2.5" height="2.5" fill="#c084fc" />
+            {/* Left Clutching Pixel Shadow Hand */}
+            <g transform={`translate(${vb * 0.08}, ${vb * 0.28}) scale(${useLargeGrid ? 1.15 : 0.9})`}>
+              <path
+                d="M2 24 V14 H6 V8 H9 V13 H12 V6 H15 V12 H18 V8 H21 V16 H17 V24 Z"
+                fill="#1e1038"
+                stroke="#0d0a18"
+                strokeWidth="1.4"
+              />
+              <rect x="7" y="13" width="9" height="6" fill="#4c1d95" />
+              <rect x="6" y="8" width="2" height="2" fill="#f5d0fe" />
+              <rect x="12" y="6" width="2" height="2" fill="#ffffff" />
+              <rect x="18" y="8" width="2" height="2" fill="#e879f9" />
+            </g>
+            {/* Right Clutching Pixel Shadow Hand */}
+            <g transform={`translate(${vb * 0.92}, ${vb * 0.28}) scale(${useLargeGrid ? -1.15 : -0.9}, ${useLargeGrid ? 1.15 : 0.9})`}>
+              <path
+                d="M2 24 V14 H6 V8 H9 V13 H12 V6 H15 V12 H18 V8 H21 V16 H17 V24 Z"
+                fill="#1e1038"
+                stroke="#0d0a18"
+                strokeWidth="1.4"
+              />
+              <rect x="7" y="13" width="9" height="6" fill="#4c1d95" />
+              <rect x="6" y="8" width="2" height="2" fill="#f5d0fe" />
+              <rect x="12" y="6" width="2" height="2" fill="#ffffff" />
+              <rect x="18" y="8" width="2" height="2" fill="#e879f9" />
+            </g>
+            <rect x={vb * 0.22} y={vb * 0.22} width="2.5" height="2.5" fill="#e879f9" />
+            <rect x={vb * 0.74} y={vb * 0.24} width="2.5" height="2.5" fill="#f5d0fe" />
+            <rect x={vb * 0.48} y={vb * 0.14} width="2.5" height="2.5" fill="#c084fc" />
           </g>
         )}
 

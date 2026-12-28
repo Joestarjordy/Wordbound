@@ -30,11 +30,26 @@ export const PixelKnight: React.FC<PixelKnightProps> = ({
   const elemCore = skillInfo.coreHex;
   const elemDeep = skillInfo.deepHex;
 
+  const isFireUltimate = state === 'ultimate' && skillInfo.magicType === 'fire';
+  const isFrostUltimate = state === 'ultimate' && skillInfo.magicType === 'frost';
+  const isStormUltimate = state === 'ultimate' && skillInfo.magicType === 'lightning';
+  const isShadowUltimate = state === 'ultimate' && skillInfo.magicType === 'shadow';
+
   let animClass = '';
   if (state === 'idle') animClass = 'animate-[knightIdle_2.6s_ease-in-out_infinite]';
   if (state === 'walk') animClass = 'animate-[knightWalk_0.6s_ease-in-out_infinite]';
   if (state === 'attack') animClass = 'animate-[knightSlash_0.65s_cubic-bezier(0.2,0.8,0.2,1)]';
-  if (state === 'ultimate') animClass = 'animate-[knightUltimate_0.95s_cubic-bezier(0.16,1,0.3,1)]';
+  if (state === 'ultimate') {
+    animClass = isFireUltimate
+      ? 'animate-[knightFireCall_0.95s_cubic-bezier(0.16,1,0.3,1)]'
+      : isFrostUltimate
+      ? 'animate-[knightFrostSummon_0.95s_cubic-bezier(0.16,1,0.3,1)]'
+      : isStormUltimate
+      ? 'animate-[knightStormCall_0.95s_cubic-bezier(0.16,1,0.3,1)]'
+      : isShadowUltimate
+      ? 'animate-[knightShadowSummon_0.95s_cubic-bezier(0.16,1,0.3,1)]'
+      : 'animate-[knightUltimate_0.95s_cubic-bezier(0.16,1,0.3,1)]';
+  }
   if (state === 'counter') animClass = 'animate-[knightCounter_0.48s_cubic-bezier(0.16,1,0.3,1)]';
   if (state === 'hurt') animClass = 'animate-[knightHurt_0.4s_ease-in-out]';
   if (state === 'victory') animClass = 'animate-[knightVictory_0.9s_ease-in-out_infinite]';
@@ -134,7 +149,7 @@ export const PixelKnight: React.FC<PixelKnightProps> = ({
           style={{ transformOrigin: '22.5px 44px' }}
         />
 
-        {/* Elemental Ultimate Aura (Fire for Male, Frost for Female) */}
+        {/* Elemental Ultimate Aura (Fire / Frost / Storm Sky Call / Shadow Summoning Seal) */}
         {state === 'ultimate' && (
           <g>
             <circle cx="24" cy="24" r="23" fill={`url(#${ultAuraId})`} opacity="0.9" />
@@ -147,11 +162,120 @@ export const PixelKnight: React.FC<PixelKnightProps> = ({
               strokeWidth="1.4"
               strokeDasharray="3,2"
             />
-            <rect x="23" y="1" width="2" height="5" fill={elemCore} />
-            <rect x="2" y="18" width="4" height="2" fill={elemPrimary} />
-            <rect x="42" y="18" width="4" height="2" fill={elemPrimary} />
-            <rect x="7" y="6" width="2" height="2" fill={elemCore} />
-            <rect x="39" y="6" width="2" height="2" fill={elemCore} />
+            {isStormUltimate ? (
+              <g className="animate-[lightningBoltFlash_0.3s_steps(3)_infinite]">
+                {/* Crackling sky-beacon lightning shooting up from raised blade */}
+                <polyline
+                  points="32,12 28,4 34,-2 26,-12"
+                  fill="none"
+                  stroke="#facc15"
+                  strokeWidth="2.4"
+                  strokeLinecap="square"
+                />
+                <polyline
+                  points="32,12 28,4 34,-2 26,-12"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth="1"
+                  strokeLinecap="square"
+                />
+                <polyline
+                  points="10,20 6,13 12,8"
+                  fill="none"
+                  stroke="#38bdf8"
+                  strokeWidth="1.4"
+                  strokeLinecap="square"
+                />
+                <polyline
+                  points="39,22 44,15 39,10"
+                  fill="none"
+                  stroke="#fef08a"
+                  strokeWidth="1.4"
+                  strokeLinecap="square"
+                />
+              </g>
+            ) : isShadowUltimate ? (
+              <g>
+                {/* Glowing Umbral Summoning Circle under feet + rising shadow claws */}
+                <ellipse
+                  cx="23"
+                  cy="43"
+                  rx="18"
+                  ry="4"
+                  fill="rgba(88,28,135,0.7)"
+                  stroke="#c084fc"
+                  strokeWidth="1.4"
+                />
+                <ellipse
+                  cx="23"
+                  cy="43"
+                  rx="12"
+                  ry="2.2"
+                  fill="none"
+                  stroke="#f5d0fe"
+                  strokeWidth="0.9"
+                  strokeDasharray="2,2"
+                />
+                <path d="M9,42 L7,32 L10,35 L11,29 L13,38 Z" fill="#581c87" stroke="#c084fc" strokeWidth="0.7" />
+                <path d="M36,42 L39,31 L36,34 L34,28 L33,38 Z" fill="#581c87" stroke="#e879f9" strokeWidth="0.7" />
+              </g>
+            ) : isFireUltimate ? (
+              <g>
+                {/* Swirling Solar Fire Hurricane Vortex around Solar Knight */}
+                <ellipse
+                  cx="23"
+                  cy="41"
+                  rx="17"
+                  ry="4"
+                  fill="rgba(220,38,38,0.55)"
+                  stroke="#fb923c"
+                  strokeWidth="1.4"
+                />
+                <path
+                  d="M8,32 Q24,25 40,31"
+                  fill="none"
+                  stroke="#f97316"
+                  strokeWidth="2.2"
+                  strokeLinecap="square"
+                />
+                <path
+                  d="M11,20 Q24,14 38,19"
+                  fill="none"
+                  stroke="#fef08a"
+                  strokeWidth="1.6"
+                  strokeLinecap="square"
+                />
+                <rect x="6" y="13" width="3" height="3" fill="#f97316" />
+                <rect x="39" y="10" width="2" height="2" fill="#fef08a" />
+                <rect x="22" y="2" width="3" height="4" fill="#fb923c" />
+              </g>
+            ) : isFrostUltimate ? (
+              <g>
+                {/* Crystalline Ground Frost Seal + Emerging Mini Ice Spikes at Valkyrie's feet */}
+                <ellipse
+                  cx="24"
+                  cy="43"
+                  rx="18"
+                  ry="4"
+                  fill="rgba(2,132,199,0.55)"
+                  stroke="#7dd3fc"
+                  strokeWidth="1.4"
+                />
+                <polygon points="34,44 38,31 42,44" fill="#38bdf8" stroke="#0d0a18" strokeWidth="1" />
+                <polygon points="36,44 38,34 40,44" fill="#e0f2fe" />
+                <polygon points="7,44 10,34 13,44" fill="#7dd3fc" stroke="#0d0a18" strokeWidth="1" />
+                <rect x="23" y="3" width="2" height="4" fill="#e0f2fe" />
+                <rect x="39" y="14" width="2" height="2" fill="#7dd3fc" />
+              </g>
+            ) : (
+              <>
+                <rect x="23" y="1" width="2" height="5" fill={elemCore} />
+                <rect x="2" y="18" width="4" height="2" fill={elemPrimary} />
+                <rect x="42" y="18" width="4" height="2" fill={elemPrimary} />
+                <rect x="7" y="6" width="2" height="2" fill={elemCore} />
+                <rect x="39" y="6" width="2" height="2" fill={elemCore} />
+              </>
+            )}
           </g>
         )}
 
@@ -225,33 +349,85 @@ export const PixelKnight: React.FC<PixelKnightProps> = ({
 
         {/* Sword & Combat Slash FX (right hand, drawn before front-left shield or layered cleanly) */}
         {state === 'ultimate' ? (
-          <g>
-            <path
-              d="M25,2 C51,6 56,24 46,43"
-              fill="none"
-              stroke={elemCore}
-              strokeWidth="5.5"
-              strokeLinecap="square"
-              className="animate-[slashArc_0.7s_ease-out_forwards]"
-            />
-            <path
-              d="M28,6 C47,10 53,25 43,40"
-              fill="none"
-              stroke={`url(#${slashGradId})`}
-              strokeWidth="3.8"
-              strokeLinecap="square"
-              className="animate-[slashArc_0.65s_ease-out_0.1s_forwards]"
-            />
-            <g
-              className="animate-[swordSwing_0.75s_cubic-bezier(0.3,0,0.2,1)_forwards]"
-              style={{ transformOrigin: '31px 26px' }}
-            >
-              <PixelLayer rects={sprites.swordUltimate} />
-              <rect x="40" y="7" width="2" height="2" fill={elemCore} />
-              <rect x="45" y="4" width="2" height="2" fill={elemPrimary} />
-              <rect x="35" y="15" width="2" height="2" fill={elemPrimary} />
+          isFireUltimate ? (
+            <g>
+              {/* Solar Knight whirls & raises blazing Pyreblade to summon the Fire Hurricane */}
+              <g
+                className="animate-[swordFireWhirl_0.92s_ease-out_forwards]"
+                style={{ transformOrigin: '31px 26px' }}
+              >
+                <PixelLayer rects={sprites.swordUltimate} />
+                <rect x="40" y="6" width="3" height="3" fill="#fef08a" />
+                <rect x="45" y="3" width="2" height="2" fill="#f97316" />
+                <rect x="35" y="14" width="2" height="2" fill="#ef4444" />
+              </g>
             </g>
-          </g>
+          ) : isFrostUltimate ? (
+            <g>
+              {/* Frost Valkyrie plunges Glacial Frostblade downward to erupt ground ice spikes */}
+              <g
+                className="animate-[swordFrostPlunge_0.92s_cubic-bezier(0.16,1,0.3,1)_forwards]"
+                style={{ transformOrigin: '31px 26px' }}
+              >
+                <PixelLayer rects={sprites.swordUltimate} />
+                <rect x="40" y="6" width="2" height="2" fill="#ffffff" />
+                <rect x="44" y="3" width="3" height="3" fill="#7dd3fc" />
+              </g>
+            </g>
+          ) : isStormUltimate ? (
+            <g>
+              {/* Storm Templar raises Thunderblade skyward to call down thunderbolts */}
+              <g
+                className="animate-[swordSkyRaise_0.92s_ease-out_forwards]"
+                style={{ transformOrigin: '31px 26px' }}
+              >
+                <PixelLayer rects={sprites.swordUltimate} />
+                <rect x="41" y="5" width="2" height="2" fill="#ffffff" />
+                <rect x="44" y="2" width="3" height="3" fill="#fef08a" />
+                <rect x="36" y="12" width="2" height="2" fill="#38bdf8" />
+              </g>
+            </g>
+          ) : isShadowUltimate ? (
+            <g>
+              {/* Shadow Nightblade channels blade downward into the umbral seal to summon shadow hands */}
+              <g
+                className="animate-[swordShadowSeal_0.92s_ease-out_forwards]"
+                style={{ transformOrigin: '31px 26px' }}
+              >
+                <PixelLayer rects={sprites.swordUltimate} />
+                <rect x="40" y="7" width="2" height="2" fill="#f5d0fe" />
+                <rect x="44" y="4" width="2" height="2" fill="#c084fc" />
+              </g>
+            </g>
+          ) : (
+            <g>
+              <path
+                d="M25,2 C51,6 56,24 46,43"
+                fill="none"
+                stroke={elemCore}
+                strokeWidth="5.5"
+                strokeLinecap="square"
+                className="animate-[slashArc_0.7s_ease-out_forwards]"
+              />
+              <path
+                d="M28,6 C47,10 53,25 43,40"
+                fill="none"
+                stroke={`url(#${slashGradId})`}
+                strokeWidth="3.8"
+                strokeLinecap="square"
+                className="animate-[slashArc_0.65s_ease-out_0.1s_forwards]"
+              />
+              <g
+                className="animate-[swordSwing_0.75s_cubic-bezier(0.3,0,0.2,1)_forwards]"
+                style={{ transformOrigin: '31px 26px' }}
+              >
+                <PixelLayer rects={sprites.swordUltimate} />
+                <rect x="40" y="7" width="2" height="2" fill={elemCore} />
+                <rect x="45" y="4" width="2" height="2" fill={elemPrimary} />
+                <rect x="35" y="15" width="2" height="2" fill={elemPrimary} />
+              </g>
+            </g>
+          )
         ) : state === 'attack' ? (
           <g>
             <path

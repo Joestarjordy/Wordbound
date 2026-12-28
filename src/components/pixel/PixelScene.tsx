@@ -18,6 +18,7 @@ import { CAMPAIGN_TOTAL_STAGES } from '../../data/stages';
 import { PixelKnight } from './PixelKnight';
 import { PixelEnemy } from './PixelEnemy';
 import { EnemySpellFx } from './EnemySpellFx';
+import { HeroUltimateFx } from './HeroUltimateFx';
 import { RealmBackdrop } from './RealmBackdrop';
 
 const SPARKS = [
@@ -123,7 +124,7 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
     enemyState === 'ultimate';
 
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const [stageMetrics, setStageMetrics] = useState({ width: 640, scale: 1 });
+  const [stageMetrics, setStageMetrics] = useState({ width: 640, height: 340, scale: 1 });
 
   useEffect(() => {
     const el = stageRef.current;
@@ -138,7 +139,7 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
       const heightScale = h / 335;
       const widthScale = w / 440;
       const clamped = Math.max(0.54, Math.min(1.1, Math.min(heightScale, widthScale)));
-      setStageMetrics({ width: w, scale: clamped });
+      setStageMetrics({ width: w, height: h, scale: clamped });
     };
 
     updateScale();
@@ -152,6 +153,7 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
 
   const sceneScale = stageMetrics.scale;
   const stageWidth = stageMetrics.width;
+  const stageHeight = stageMetrics.height;
   const isCompactStage = stageWidth < 480;
   const stagePadX =
     stageWidth < 460 ? 10 : stageWidth < 680 ? 20 : Math.round(Math.min(72, stageWidth * 0.08));
@@ -660,90 +662,15 @@ export const PixelScene: React.FC<PixelSceneProps> = ({
                   </div>
                 ))}
 
-              {/* Knight Ultimate Finisher FX on the Enemy (Fire / Frost / Lightning / Shadow) */}
+              {/* Knight Ultimate Finisher FX on the Enemy (Fire / Frost / Thunderbolts / Shadow Hands) */}
               {knightState === 'ultimate' && (
-                <div
-                  key="knight-ult-pillar"
-                  className="absolute left-1/2 -translate-x-1/2 bottom-0 pointer-events-none z-25 flex flex-col items-center"
-                  aria-hidden="true"
-                >
-                  {/* Elemental Sky Beam Pillar */}
-                  <div
-                    className={`fx-motion w-20 sm:w-28 h-64 bg-gradient-to-t animate-[ultimateBeam_0.85s_ease-out_forwards] ${
-                      magicType === 'fire'
-                        ? 'from-red-600 via-orange-400/95 to-transparent'
-                        : magicType === 'frost'
-                        ? 'from-blue-600 via-cyan-300/95 to-transparent'
-                        : magicType === 'lightning'
-                        ? 'from-indigo-600 via-yellow-300/95 to-transparent'
-                        : 'from-purple-900 via-fuchsia-500/95 to-transparent'
-                    }`}
-                  />
-                  <div
-                    className={`fx-motion absolute bottom-0 w-8 sm:w-10 h-64 bg-gradient-to-t animate-[ultimateBeam_0.7s_ease-out_forwards] ${
-                      magicType === 'fire'
-                        ? 'from-white via-amber-200 to-transparent'
-                        : magicType === 'frost'
-                        ? 'from-white via-sky-100 to-transparent'
-                        : magicType === 'lightning'
-                        ? 'from-white via-yellow-100 to-transparent'
-                        : 'from-white via-fuchsia-200 to-transparent'
-                    }`}
-                  />
-                  {/* Elemental Stepped Pixel Shockwave Frames */}
-                  <div
-                    className={`fx-motion absolute bottom-6 w-32 h-32 border-4 animate-[pixelRingPop_0.65s_ease-out_forwards] ${
-                      magicType === 'fire'
-                        ? 'border-orange-400'
-                        : magicType === 'frost'
-                        ? 'border-cyan-300'
-                        : magicType === 'lightning'
-                        ? 'border-yellow-300'
-                        : 'border-purple-400'
-                    }`}
-                  />
-                  <div
-                    className={`fx-motion absolute bottom-8 w-24 h-24 border-2 animate-[pixelRingPop_0.5s_ease-out_forwards] ${
-                      magicType === 'fire'
-                        ? 'border-amber-200'
-                        : magicType === 'frost'
-                        ? 'border-sky-100'
-                        : magicType === 'lightning'
-                        ? 'border-yellow-100'
-                        : 'border-fuchsia-200'
-                    }`}
-                  />
-                  {/* Starburst Dark-Outlined Elemental Slashes */}
-                  {[25, -25, 65, -65, 0].map((rot) => (
-                    <div
-                      key={rot}
-                      className={`fx-motion absolute bottom-12 -left-[60px] w-[120px] h-[6px] border border-[#0d0a18] animate-[slashCross_0.5s_ease-out_forwards] ${
-                        magicType === 'fire'
-                          ? 'bg-amber-200'
-                          : magicType === 'frost'
-                          ? 'bg-sky-100'
-                          : magicType === 'lightning'
-                          ? 'bg-yellow-100'
-                          : 'bg-fuchsia-200'
-                      }`}
-                      style={{ ['--rot' as string]: `${rot}deg` }}
-                    />
-                  ))}
-                  {SPARKS.map((s, i) => (
-                    <div
-                      key={i}
-                      className="fx-motion absolute bottom-12 border border-[#0d0a18] animate-[sparkFly_0.65s_ease-out_forwards]"
-                      style={{
-                        width: s.size + 1,
-                        height: s.size + 1,
-                        backgroundColor:
-                          i % 2 === 0 ? knightSkill.primaryHex : knightSkill.coreHex,
-                        ['--sx' as string]: `${Math.round(s.x * 1.25)}px`,
-                        ['--sy' as string]: `${Math.round(s.y * 1.25)}px`,
-                      }}
-                    />
-                  ))}
-                </div>
+                <HeroUltimateFx
+                  magicType={magicType}
+                  knightSkill={knightSkill}
+                  enemySize={enemySize}
+                  stageHeight={stageHeight}
+                  travelDistance={spellDistPx}
+                />
               )}
 
               {/* Impact FX on the enemy when hit or killed (Normal / Burned / Frozen / Shocked / Shadowed) */}
