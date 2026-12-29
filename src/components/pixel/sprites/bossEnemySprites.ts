@@ -4,6 +4,7 @@ import {
   PixelGrid,
   flattenSpriteLayers,
 } from './pixelUtils';
+import { buildBossYeti } from './snowEnemySprites';
 
 export type BossSpriteKey =
   | 'boss_treant'
@@ -14,7 +15,8 @@ export type BossSpriteKey =
   | 'boss_deathknight'
   | 'boss_wyrm'
   | 'boss_phoenix'
-  | 'boss_overlord';
+  | 'boss_overlord'
+  | 'boss_yeti';
 
 const INK = '#0d0a18';
 
@@ -744,6 +746,7 @@ export const BOSS_ENEMY_LAYERS: Record<BossSpriteKey, AnimatedSpriteLayers> = {
   boss_wyrm: buildBossWyrm(),
   boss_phoenix: buildBossPhoenix(),
   boss_overlord: buildBossOverlord(),
+  boss_yeti: buildBossYeti(),
 };
 
 export const BOSS_ENEMY_SPRITES: Record<BossSpriteKey, CompiledRect[]> = {
@@ -756,4 +759,5 @@ export const BOSS_ENEMY_SPRITES: Record<BossSpriteKey, CompiledRect[]> = {
   boss_wyrm: flattenSpriteLayers(BOSS_ENEMY_LAYERS.boss_wyrm),
   boss_phoenix: flattenSpriteLayers(BOSS_ENEMY_LAYERS.boss_phoenix),
   boss_overlord: flattenSpriteLayers(BOSS_ENEMY_LAYERS.boss_overlord),
+  boss_yeti: flattenSpriteLayers(BOSS_ENEMY_LAYERS.boss_yeti),
 };

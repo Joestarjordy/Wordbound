@@ -5,6 +5,7 @@ import {
   flattenSpriteLayers,
 } from './pixelUtils';
 import { EXTRA_ENEMY_LAYERS, ExtraEnemySpriteKey } from './extraEnemySprites';
+import { SNOW_COMMON_LAYERS, SnowCommonSpriteKey } from './snowEnemySprites';
 
 export type CommonSpriteKey =
   | 'goblin'
@@ -20,7 +21,8 @@ export type CommonSpriteKey =
   | 'wraith'
   | 'drake'
   | 'cultist'
-  | ExtraEnemySpriteKey;
+  | ExtraEnemySpriteKey
+  | SnowCommonSpriteKey;
 
 const INK = '#0d0a18';
 
@@ -1114,6 +1116,7 @@ export const COMMON_ENEMY_LAYERS: Record<CommonSpriteKey, AnimatedSpriteLayers> 
   drake: buildDrake(),
   cultist: buildCultist(),
   ...EXTRA_ENEMY_LAYERS,
+  ...SNOW_COMMON_LAYERS,
 };
 
 export const COMMON_ENEMY_SPRITES: Record<CommonSpriteKey, CompiledRect[]> = {
@@ -1136,4 +1139,7 @@ export const COMMON_ENEMY_SPRITES: Record<CommonSpriteKey, CompiledRect[]> = {
   minotaur: flattenSpriteLayers(COMMON_ENEMY_LAYERS.minotaur),
   elemental: flattenSpriteLayers(COMMON_ENEMY_LAYERS.elemental),
   scorpion: flattenSpriteLayers(COMMON_ENEMY_LAYERS.scorpion),
+  frost_wolf: flattenSpriteLayers(COMMON_ENEMY_LAYERS.frost_wolf),
+  draugr: flattenSpriteLayers(COMMON_ENEMY_LAYERS.draugr),
+  cryomancer: flattenSpriteLayers(COMMON_ENEMY_LAYERS.cryomancer),
 };

@@ -78,81 +78,148 @@ function buildSpider(): AnimatedSpriteLayers {
   };
 }
 
-// 15. IRONBOUND ORC (Hulking tusked green berserker with spiked iron pauldrons & massive notched waraxe)
+// 15. IRONBOUND ORC (64x64 realistic scarred orc berserker in riveted iron armor with bearded waraxe)
 function buildOrc(): AnimatedSpriteLayers {
-  const body = new PixelGrid(48, 48);
-  const upper = new PixelGrid(48, 48);
-  const weapon = new PixelGrid(48, 48);
-  const glow = new PixelGrid(48, 48);
+  const back = new PixelGrid(64, 64);
+  const body = new PixelGrid(64, 64);
+  const upper = new PixelGrid(64, 64);
+  const weapon = new PixelGrid(64, 64);
+  const glow = new PixelGrid(64, 64);
 
-  // Heavy muscular legs & iron-shod warboots (planted)
-  body.poly([[16, 31], [22, 31], [21, 41], [15, 41]], '#3f6212');
-  body.poly([[26, 31], [32, 31], [33, 41], [27, 41]], '#365314');
-  body.shadedRect(14, 38, 8, 5, '#475569', '#334155', '#0f172a');
-  body.shadedRect(26, 38, 8, 5, '#475569', '#334155', '#0f172a');
-  // Tattered leather battle loincloth & bone-clasp warbelt
-  body.shadedRect(16, 29, 17, 4, '#78350f', '#451a03', '#271002');
-  body.poly([[21, 32], [27, 32], [26, 38], [22, 38]], '#991b1b');
-  body.oval(24, 31, 2.5, 2.2, '#e2e8f0', '#ffffff', '#64748b'); // Skull belt buckle
+  // Tattered wolf-pelt warcloak hanging behind shoulders (back layer)
+  back.poly([[32, 20], [45, 22], [51, 37], [47, 48], [39, 44], [32, 46], [28, 30]], '#3f2a1d');
+  back.line(35, 22, 46, 44, '#5c3d2e', 2);
+  back.line(41, 24, 49, 40, '#27170e', 1.8);
+  back.poly([[32, 19], [46, 20], [47, 25], [34, 24]], '#78716c'); // Wolf-fur collar ruff
 
-  // Broad muscular torso & scarred green-olive chest (upper)
-  upper.poly([[14, 17], [34, 17], [32, 30], [16, 30]], '#4d7c0f');
-  upper.line(16, 18, 22, 28, '#65a30d', 2);
-  upper.line(25, 19, 31, 28, '#365314', 2);
-  // Diagonal iron chain & rusted cuirass strap
-  upper.line(16, 18, 31, 28, '#475569', 2.4);
-  upper.line(17, 18, 30, 27, '#94a3b8', 1);
-  // Heavy spiked iron pauldron on right shoulder
-  upper.oval(32, 19, 5.4, 4.4, '#475569', '#94a3b8', '#1e293b');
-  upper.poly([[33, 15], [37, 11], [36, 17]], '#cbd5e1');
-  upper.poly([[36, 18], [41, 16], [37, 21]], '#94a3b8');
-  // Left shoulder & muscular weapon arm
-  upper.oval(15, 20, 4.2, 3.8, '#65a30d', '#84cc16', '#365314');
-  upper.line(14, 21, 11, 27, '#4d7c0f', 3.6);
-  // Sculpted brutal Orc head (facing left) with protruding lower ivory tusks
-  upper.oval(22, 12, 5.6, 5.4, '#4d7c0f', '#84cc16', '#365314');
-  // Iron browband & braided dark topknot
-  upper.shadedRect(17, 8, 10, 2.5, '#64748b', '#334155', '#0f172a');
-  upper.poly([[24, 7], [30, 4], [32, 9], [27, 10]], '#1e1b4b');
-  // Heavy scowling brow & glowing crimson rage eyes
-  upper.line(17, 11, 24, 11, '#1a2e05', 1.4);
-  upper.set(18, 12, '#ef4444');
-  upper.set(22, 12, '#ef4444');
-  // Wide jaw & twin curved white tusks
-  upper.rect(17, 15, 7, 2.2, '#1a2e05');
-  upper.poly([[17, 16], [16, 13], [18, 15]], '#fefce8');
-  upper.poly([[22, 16], [21, 13], [23, 15]], '#fefce8');
+  // Heavy athletic legs, fur-trimmed iron shin greaves & riveted warboots (planted)
+  // Front-left leg
+  body.poly([[20, 41], [29, 41], [27, 51], [19, 51]], '#365314');
+  body.line(22, 42, 21, 50, '#4d7c0f', 1.8);
+  body.poly([[18, 49], [27, 49], [26, 56], [17, 56]], '#475569');
+  body.line(20, 50, 19, 55, '#94a3b8', 1.4);
+  body.shadedRect(15, 55, 11, 5, '#334155', '#1e293b', '#0f172a');
+  body.line(16, 55, 23, 55, '#cbd5e1', 1);
+  // Rear-right planted leg
+  body.poly([[34, 41], [43, 41], [45, 51], [36, 51]], '#2d4410');
+  body.poly([[36, 49], [45, 49], [46, 56], [37, 56]], '#334155');
+  body.line(39, 50, 40, 55, '#64748b', 1.2);
+  body.shadedRect(36, 55, 11, 5, '#334155', '#1e293b', '#0f172a');
+  body.line(38, 55, 45, 55, '#94a3b8', 1);
 
-  // Main Weapon: Massive Notched Ironbound Cleaver Battleaxe (left hand)
-  weapon.oval(11, 27, 2.3, 2.2, '#4d7c0f', '#84cc16', '#1a2e05');
-  weapon.line(13, 39, 7, 9, '#78350f', 2.4);
-  weapon.line(12, 38, 7, 10, '#a16207', 1);
-  // Huge sweeping crescent axe head facing left
+  // Studded leather war-belt, iron trophy buckle & layered battle tassets
+  body.shadedRect(19, 37, 25, 5, '#5c2d16', '#3b1c0c', '#1c0d05');
+  body.poly([[20, 41], [27, 41], [26, 47], [19, 46]], '#475569');
+  body.poly([[36, 41], [43, 41], [44, 46], [37, 47]], '#334155');
+  body.poly([[27, 41], [36, 41], [35, 50], [28, 50]], '#7f1d1d'); // Crimson battle tabard
+  body.line(29, 49, 34, 49, '#b45309', 1.2);
+  // Grim bone-skull belt trophy
+  body.oval(31.5, 39.5, 3.2, 2.8, '#cbd5e1', '#f8fafc', '#64748b');
+  body.set(30, 39, '#0f172a');
+  body.set(33, 39, '#0f172a');
+
+  // Hulking scarred orcish torso, rippling chest musculature & riveted plate armor (upper)
+  upper.poly([[18, 20], [45, 20], [42, 38], [21, 38]], '#3f6212');
+  // Defined chest pecs & abdominal ridges with 4-tone shading
+  upper.oval(27, 26, 6.2, 4.6, '#4d7c0f', '#65a30d', '#2d4410');
+  upper.oval(36, 26, 5.8, 4.4, '#3f6212', '#4d7c0f', '#1a2e05');
+  upper.rect(25, 31, 4, 4, '#4d7c0f');
+  upper.rect(31, 31, 4, 4, '#365314');
+  // Diagonal pale battle scar across left pectoral
+  upper.line(23, 24, 29, 29, '#a3e635', 1);
+  // Heavy iron baldric strap & chain links across chest
+  upper.line(20, 21, 41, 36, '#334155', 3.4);
+  upper.line(21, 21, 40, 35, '#94a3b8', 1.2);
+  upper.set(25, 24, '#e2e8f0');
+  upper.set(31, 28, '#e2e8f0');
+  upper.set(37, 33, '#e2e8f0');
+
+  // Massive spiked riveted steel right pauldron (rear-right shoulder)
+  upper.oval(43, 23, 7.2, 5.8, '#475569', '#cbd5e1', '#1e293b');
+  upper.line(37, 25, 49, 25, '#94a3b8', 1.4);
+  upper.poly([[44, 17], [49, 11], [47, 19]], '#e2e8f0'); // Upper steel spike
+  upper.poly([[48, 22], [54, 19], [49, 25]], '#cbd5e1'); // Side steel spike
+  upper.set(41, 22, '#f8fafc');
+  upper.set(46, 23, '#f8fafc');
+  // Muscular right offhand arm with spiked iron bracer
+  upper.line(44, 27, 46, 36, '#365314', 4.6);
+  upper.shadedRect(42, 33, 6, 5, '#475569', '#334155', '#0f172a');
+  upper.oval(45, 39, 2.8, 2.6, '#4d7c0f', '#65a30d', '#1a2e05');
+
+  // Muscular forward-left shoulder & weapon arm extending to axe haft
+  upper.oval(20, 24, 5.4, 4.6, '#4d7c0f', '#84cc16', '#2d4410');
+  upper.line(19, 26, 15, 36, '#3f6212', 4.8);
+  upper.line(18, 26, 15, 34, '#65a30d', 1.4);
+  upper.shadedRect(13, 32, 6, 5, '#475569', '#334155', '#0f172a'); // Iron vambrace
+  upper.line(14, 33, 18, 33, '#cbd5e1', 1);
+
+  // Fierce anatomically sculpted Orc Head (facing left)
+  upper.oval(29, 15, 6.8, 6.6, '#4d7c0f', '#84cc16', '#2d4410');
+  // Pointed notched orc ear on side of head
+  upper.poly([[34, 14], [40, 11], [38, 17], [34, 17]], '#3f6212');
+  upper.line(35, 14, 39, 12, '#65a30d', 1);
+  // Riveted iron war-helm browplate + dark braided topknot
+  upper.poly([[23, 11], [31, 8], [36, 11], [34, 13], [24, 13]], '#475569');
+  upper.line(24, 10, 34, 10, '#cbd5e1', 1.2);
+  upper.poly([[32, 8], [39, 4], [43, 10], [38, 13], [35, 10]], '#18181b');
+  upper.line(34, 8, 40, 7, '#3f3f46', 1.2);
+  // Heavy scowling brow ridge, slit crimson rage eyes & broad nose
+  upper.line(23, 13, 31, 13, '#1a2e05', 1.8);
+  upper.rect(24, 14, 2, 2, '#991b1b');
+  upper.rect(28, 14, 2, 2, '#991b1b');
+  upper.set(24, 14, '#ef4444');
+  upper.set(28, 14, '#ef4444');
+  upper.oval(25.5, 16.5, 2, 1.4, '#365314', '#4d7c0f', '#1a2e05');
+  // Heavy underbite jaw & twin curved yellowed ivory tusks
+  upper.poly([[22, 18], [32, 18], [31, 22], [23, 22]], '#365314');
+  upper.rect(23, 18, 7, 2, '#1a0a0a');
+  upper.poly([[23, 20], [21, 15], [24, 18]], '#fef3c7');
+  upper.line(22, 16, 23, 19, '#ffffff', 0.9);
+  upper.poly([[28, 20], [27, 16], [29, 18]], '#fde68a');
+
+  // Main Weapon: Massive Forged-Steel Bearded Orcish Waraxe (left hand)
+  weapon.oval(14, 36, 2.8, 2.6, '#4d7c0f', '#84cc16', '#1a2e05');
+  // Leather-wrapped oak haft with iron pommel spike
+  weapon.line(18, 53, 8, 9, '#5c2d16', 3.2);
+  weapon.line(17, 52, 8, 10, '#92400e', 1.2);
+  weapon.line(14, 41, 16, 46, '#27170e', 3.2);
+  weapon.poly([[17, 52], [20, 56], [16, 55]], '#64748b');
+  // Sweeping forged-steel bearded axe head facing left
   weapon.poly(
     [
-      [8, 9],
-      [2, 7],
-      [1, 14],
-      [3, 22],
-      [9, 20],
-      [10, 13],
+      [10, 10],
+      [3, 7],
+      [1, 15],
+      [2, 26],
+      [8, 30],
+      [11, 23],
+      [12, 15],
     ],
-    '#64748b'
+    '#475569'
   );
-  weapon.line(2, 8, 1, 14, '#f8fafc', 1.3);
-  weapon.line(1, 14, 3, 21, '#e2e8f0', 1.3);
-  weapon.set(2, 15, '#991b1b'); // Battle crimson edge nick
-  weapon.rect(8, 11, 3, 6, '#334155'); // Iron haft collar
+  // Metallic bevel shading & razor honed edge
+  weapon.poly([[10, 12], [5, 10], [4, 24], [8, 27], [11, 21]], '#64748b');
+  weapon.line(3, 8, 1, 15, '#ffffff', 1.6);
+  weapon.line(1, 15, 2, 26, '#e2e8f0', 1.6);
+  weapon.line(2, 26, 7, 29, '#cbd5e1', 1.2);
+  // Battle-notch & riveted steel haft collar + rear counter-spike
+  weapon.set(2, 19, '#7f1d1d');
+  weapon.shadedRect(9, 13, 5, 8, '#334155', '#1e293b', '#0f172a');
+  weapon.poly([[13, 14], [19, 13], [14, 18]], '#94a3b8');
 
-  glow.set(18, 12, '#fca5a5', false);
-  glow.set(22, 12, '#fca5a5', false);
+  glow.set(24, 14, '#fca5a5', false);
+  glow.set(28, 14, '#fca5a5', false);
 
   return {
+    gridSize: 64,
+    backLayer: back.compile(INK),
+    backPivot: [36, 22],
+    backIdleAnim: 'cape',
     body: body.compile(INK),
     upperBody: upper.compile(INK),
-    upperPivot: [24, 30],
+    upperPivot: [31, 38],
     weapon: weapon.compile(INK),
-    weaponPivot: [11, 27],
+    weaponPivot: [14, 36],
     glowLayer: glow.compile(),
     weaponMotion: 'slash',
     idleStyle: 'breathe',
@@ -238,77 +305,140 @@ function buildVampire(): AnimatedSpriteLayers {
   };
 }
 
-// 17. LABYRINTH MINOTAUR (64x64 towering horned bull-warrior swinging a colossal double-headed labrys greataxe)
+// 17. LABYRINTH MINOTAUR (64x64 anatomically realistic horned bull-warrior with bronze gladiator armor & labrys)
 function buildMinotaur(): AnimatedSpriteLayers {
+  const back = new PixelGrid(64, 64);
   const body = new PixelGrid(64, 64);
   const upper = new PixelGrid(64, 64);
   const weapon = new PixelGrid(64, 64);
   const glow = new PixelGrid(64, 64);
 
-  // Powerful digitigrade bull legs & cloven obsidian hooves (planted)
-  body.poly([[21, 39], [29, 39], [27, 51], [19, 51]], '#7c2d12');
-  body.poly([[35, 39], [43, 39], [45, 51], [37, 51]], '#5c1d0c');
-  body.poly([[19, 50], [26, 50], [24, 57], [17, 57]], '#431407');
-  body.poly([[38, 50], [45, 50], [47, 57], [40, 57]], '#431407');
-  // Cloven dark hooves
-  body.shadedRect(16, 56, 8, 4, '#334155', '#1e293b', '#090d16');
-  body.shadedRect(40, 56, 8, 4, '#334155', '#1e293b', '#090d16');
-  // Gladiator bronze war-skirt & crimson sash
-  body.shadedRect(20, 36, 24, 6, '#b45309', '#78350f', '#451a03');
+  // Tufted muscular bull tail swaying behind hindquarters (back layer)
+  back.line(43, 41, 52, 46, '#5c2210', 2.4);
+  back.line(52, 46, 55, 52, '#3b1508', 2);
+  back.poly([[53, 51], [58, 53], [56, 57], [52, 55]], '#1c0a04'); // Dark tail tuft
+
+  // Realistic digitigrade bull hind-legs: powerful thigh -> rear-angled hock -> fetlock tuft -> cloven hooves
+  // Front-left leg
+  body.poly([[20, 39], [29, 39], [27, 48], [18, 47]], '#6b2712');
+  body.line(22, 40, 20, 46, '#9a4220', 1.8);
+  body.poly([[18, 47], [26, 47], [28, 52], [22, 53]], '#4c1a0a'); // Hock bend
+  body.poly([[22, 52], [27, 52], [25, 57], [19, 57]], '#3b1508'); // Cannon bone
+  body.poly([[24, 54], [28, 55], [27, 58], [24, 57]], '#1c0a04'); // Fetlock hair tuft
+  // Split cloven obsidian hoof (front-left)
+  body.shadedRect(16, 56, 9, 4, '#475569', '#1e293b', '#090d16');
+  body.line(20, 57, 20, 60, '#090d16', 1);
+  body.line(17, 56, 23, 56, '#94a3b8', 1);
+
+  // Rear-right leg
+  body.poly([[35, 39], [44, 39], [46, 48], [38, 48]], '#521d0c');
+  body.poly([[38, 47], [46, 47], [48, 53], [42, 53]], '#3b1508');
+  body.poly([[41, 52], [46, 52], [45, 57], [39, 57]], '#2c0f06');
+  body.shadedRect(38, 56, 9, 4, '#334155', '#1e293b', '#090d16');
+  body.line(42, 57, 42, 60, '#090d16', 1);
+
+  // Bronze gladiator cingulum belt & studded crimson pteruges leather skirt
+  body.shadedRect(19, 36, 26, 5, '#d97706', '#92400e', '#451a03');
+  body.line(20, 37, 44, 37, '#fde047', 1);
+  body.poly([[20, 41], [25, 41], [24, 48], [19, 47]], '#7f1d1d');
   body.poly([[27, 41], [37, 41], [36, 50], [28, 50]], '#991b1b');
+  body.poly([[39, 41], [44, 41], [45, 47], [40, 48]], '#7f1d1d');
   body.line(28, 49, 36, 49, '#fbbf24', 1.2);
+  body.oval(32, 38.5, 2.8, 2.4, '#facc15', '#fef08a', '#b45309'); // Bronze belt medallion
 
-  // Massive hunched bull chest, shaggy mane & bronze gladiator pauldron (upper)
-  upper.poly([[18, 20], [46, 20], [44, 38], [20, 38]], '#7c2d12');
-  upper.oval(28, 27, 7, 5.5, '#9a3412', '#c2410c', '#5c1d0c');
-  upper.oval(37, 27, 6.5, 5.2, '#7c2d12', '#9a3412', '#431407');
-  // Thick dark shaggy neck mane across shoulders
-  upper.poly([[22, 14], [44, 15], [47, 25], [38, 26], [24, 23]], '#271002');
-  // Bronze gladiator pauldron on right shoulder
-  upper.oval(44, 23, 6.5, 5.5, '#d97706', '#fde047', '#78350f');
-  upper.line(39, 25, 49, 25, '#fef08a', 1.2);
-  // Muscular left arm extending toward axe haft
-  upper.oval(19, 24, 5.5, 4.8, '#9a3412', '#c2410c', '#5c1d0c');
-  upper.line(18, 26, 15, 36, '#7c2d12', 5);
-  upper.shadedRect(13, 32, 6, 4, '#d97706', '#b45309', '#78350f'); // Bronze bracer
-  // Sculpted fierce Bull Head (facing left) + sweeping ivory horns + golden nose ring
-  upper.oval(28, 16, 7.5, 6.6, '#7c2d12', '#b45309', '#431407');
-  upper.poly([[17, 17], [26, 14], [27, 22], [18, 23]], '#5c1d0c'); // Broad snout
-  upper.rect(17, 20, 4, 2, '#1c0a04'); // Nostrils
-  // Golden brass nose ring
-  upper.oval(18, 23, 2.4, 2.4, '#facc15', '#fef08a', '#b45309');
-  upper.set(18, 23, '#0d0a18');
-  // Sweeping huge curved ivory horns (left & right)
-  upper.poly([[24, 12], [16, 7], [13, 2], [18, 5], [26, 9]], '#fef3c7');
-  upper.line(14, 3, 23, 10, '#ffffff', 1.2);
-  upper.poly([[32, 12], [41, 6], [46, 2], [42, 9], [34, 14]], '#fde68a');
-  upper.line(45, 3, 34, 12, '#ffffff', 1.2);
-  // Fierce glowing amber eyes
-  upper.set(22, 15, '#f59e0b');
-  upper.set(23, 15, '#fef08a');
+  // Towering hunched bull torso, sculpted pectoral fur & shaggy umber dorsal mane (upper)
+  upper.poly([[18, 19], [46, 19], [44, 37], [20, 37]], '#6b2712');
+  // Deeply shaded bull chest & shoulder musculature
+  upper.oval(27, 26, 7.2, 5.4, '#7c3018', '#b45309', '#4c1a0a');
+  upper.oval(37, 26, 6.8, 5.2, '#6b2712', '#9a3412', '#3b1508');
+  upper.line(32, 23, 32, 33, '#3b1508', 1.5); // Sternum crease
+  upper.rect(26, 31, 4, 4, '#7c3018');
+  upper.rect(32, 31, 4, 4, '#5c2210');
+  // Thick shaggy dark-umber neck hump & shoulder mane
+  upper.poly([[22, 12], [35, 10], [45, 14], [48, 25], [38, 26], [24, 22]], '#2c1106');
+  upper.line(26, 13, 34, 21, '#4c1a0a', 1.8);
+  upper.line(34, 12, 42, 22, '#4c1a0a', 1.8);
+  upper.line(39, 14, 46, 23, '#1c0a04', 1.6);
 
-  // Main Weapon: Colossal Double-Headed Bronze & Steel Labrys Greataxe
-  weapon.oval(14, 35, 3, 2.8, '#7c2d12', '#c2410c', '#431407');
-  weapon.line(18, 54, 10, 10, '#78350f', 3);
-  weapon.line(17, 53, 10, 11, '#b45309', 1.2);
-  // Front sweeping blade (facing left)
-  weapon.poly([[10, 11], [2, 8], [1, 18], [3, 28], [11, 24]], '#94a3b8');
-  weapon.line(2, 9, 1, 18, '#ffffff', 1.6);
-  weapon.line(1, 18, 3, 27, '#e2e8f0', 1.6);
-  // Rear twin blade
-  weapon.poly([[12, 12], [20, 10], [21, 19], [19, 27], [12, 24]], '#64748b');
-  weapon.line(20, 11, 21, 25, '#cbd5e1', 1.2);
-  weapon.shadedRect(9, 14, 5, 8, '#d97706', '#b45309', '#78350f'); // Gold axe hub
+  // Battle-worn bronze gladiator pauldron + chained iron strap on right shoulder
+  upper.oval(44, 23, 7, 5.8, '#b45309', '#fde047', '#5c2210');
+  upper.line(38, 25, 50, 25, '#fef08a', 1.2);
+  upper.line(41, 19, 46, 23, '#451a03', 1); // Battle scratch
+  upper.line(21, 22, 42, 34, '#475569', 2.4); // Heavy iron chain across chest
+  upper.set(27, 25, '#cbd5e1');
+  upper.set(34, 29, '#cbd5e1');
+  // Muscular right forearm & clenched hoof-fist
+  upper.line(45, 27, 48, 37, '#5c2210', 5.2);
+  upper.shadedRect(44, 33, 6, 5, '#b45309', '#78350f', '#451a03');
+  upper.oval(47, 39, 3, 2.8, '#6b2712', '#9a3412', '#3b1508');
 
-  glow.set(23, 15, '#fef08a', false);
+  // Massive forward-left bicep & bronze bracer gripping labrys haft
+  upper.oval(19, 24, 5.6, 5, '#7c3018', '#b45309', '#4c1a0a');
+  upper.line(18, 26, 14, 36, '#6b2712', 5.2);
+  upper.line(17, 26, 14, 34, '#9a4220', 1.5);
+  upper.shadedRect(12, 32, 6, 5, '#d97706', '#92400e', '#451a03');
+  upper.line(13, 33, 17, 33, '#fde047', 1);
+
+  // Anatomically sculpted Bull Head (facing left): broad skull, elongated dark muzzle, brass nose-ring & ridged horns
+  upper.oval(28, 16, 6.8, 6.2, '#6b2712', '#9a4220', '#3b1508');
+  // Pointed bovine ear behind horn
+  upper.poly([[33, 14], [39, 13], [37, 17], [33, 17]], '#4c1a0a');
+  // Elongated muscular snout & damp obsidian muzzle
+  upper.poly([[16, 17], [26, 14], [27, 22], [17, 23]], '#521d0c');
+  upper.poly([[15, 18], [19, 18], [20, 23], [16, 23]], '#1f1918'); // Dark damp nose leather
+  upper.set(17, 20, '#090d16'); // Flared nostril
+  upper.set(16, 19, '#57534e'); // Wet snout sheen
+  // Gleaming heavy brass nose-ring hanging from septum
+  upper.oval(17, 24, 2.6, 2.6, '#eab308', '#fef08a', '#92400e');
+  upper.set(17, 24, '#0d0a18');
+  // Sweeping bone-ridged ivory bull horns curving forward-upward to dark tips
+  // Front-left horn (sweeping aggressively forward-up)
+  upper.poly([[24, 12], [17, 9], [12, 5], [10, 1], [15, 3], [21, 7], [26, 10]], '#f5e6c8');
+  upper.line(12, 3, 23, 10, '#ffffff', 1.2);
+  upper.set(11, 2, '#3b2f2f'); // Dark horn tip
+  upper.set(18, 8, '#a89274'); // Natural keratin ridge
+  upper.set(21, 10, '#a89274');
+  // Rear-right horn (sweeping majestically up-right)
+  upper.poly([[32, 12], [40, 8], [45, 3], [48, 1], [45, 7], [39, 12], [33, 14]], '#e5cfa3');
+  upper.line(46, 3, 34, 12, '#fef3c7', 1.2);
+  upper.set(47, 2, '#3b2f2f');
+  upper.set(37, 10, '#a89274');
+  // Deep furrowed bull brow & blazing amber predator eye
+  upper.line(20, 14, 26, 14, '#2c0f06', 1.6);
+  upper.rect(21, 15, 3, 2, '#b45309');
+  upper.set(22, 15, '#fef08a');
+
+  // Main Weapon: Monumental Forged Steel & Bronze Double-Headed Labrys Greataxe
+  weapon.oval(14, 36, 3, 2.8, '#6b2712', '#9a4220', '#3b1508');
+  weapon.line(18, 56, 9, 8, '#5c2d16', 3.4);
+  weapon.line(17, 55, 9, 9, '#92400e', 1.2);
+  weapon.oval(18, 56, 2, 2, '#d97706', '#fde047', '#78350f'); // Bronze pommel cap
+  // Front sweeping crescent blade (facing left)
+  weapon.poly([[10, 10], [2, 6], [0, 17], [2, 29], [11, 24]], '#64748b');
+  weapon.poly([[10, 12], [4, 9], [3, 26], [10, 22]], '#475569');
+  weapon.line(2, 7, 0, 17, '#ffffff', 1.8);
+  weapon.line(0, 17, 2, 28, '#e2e8f0', 1.8);
+  weapon.line(6, 14, 6, 22, '#d97706', 1.2); // Bronze labyrinth inlay
+  // Rear twin crescent blade
+  weapon.poly([[12, 11], [20, 8], [22, 18], [20, 28], [12, 24]], '#475569');
+  weapon.line(20, 9, 22, 18, '#cbd5e1', 1.4);
+  weapon.line(22, 18, 20, 27, '#94a3b8', 1.4);
+  // Ornate bronze labrys hub & top finial spike
+  weapon.shadedRect(9, 13, 5, 9, '#d97706', '#92400e', '#451a03');
+  weapon.poly([[9, 9], [11, 3], [13, 9]], '#cbd5e1');
+
+  glow.set(22, 15, '#fef08a', false);
 
   return {
     gridSize: 64,
+    backLayer: back.compile(INK),
+    backPivot: [43, 41],
+    backIdleAnim: 'tail',
     body: body.compile(INK),
     upperBody: upper.compile(INK),
-    upperPivot: [32, 39],
+    upperPivot: [32, 38],
     weapon: weapon.compile(INK),
-    weaponPivot: [14, 35],
+    weaponPivot: [14, 36],
     glowLayer: glow.compile(),
     weaponMotion: 'slash',
     idleStyle: 'colossal',

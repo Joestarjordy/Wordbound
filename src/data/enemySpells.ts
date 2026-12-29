@@ -122,6 +122,14 @@ export const ENEMY_SPELLS: Partial<Record<Enemy['spriteType'], EnemySpellConfig>
     core: '#fef08a',
     shape: 'bolt',
   },
+  cryomancer: {
+    school: 'runic',
+    label: 'Blizzard Lance',
+    primary: '#0369a1',
+    secondary: '#7dd3fc',
+    core: '#ffffff',
+    shape: 'bolt',
+  },
 
   // --- Magic Stage Bosses ---
   boss_treant: {
@@ -194,6 +202,15 @@ export const ENEMY_SPELLS: Partial<Record<Enemy['spriteType'], EnemySpellConfig>
     secondary: '#fbbf24',
     core: '#fff1f2',
     shape: 'orb',
+    isBossScale: true,
+  },
+  boss_yeti: {
+    school: 'runic',
+    label: 'Glacial Avalanche',
+    primary: '#0284c7',
+    secondary: '#bae6fd',
+    core: '#ffffff',
+    shape: 'wave',
     isBossScale: true,
   },
 };

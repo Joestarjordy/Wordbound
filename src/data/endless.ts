@@ -74,6 +74,19 @@ const ENDLESS_THEMES: EndlessRealmTheme[] = [
       path: '#c026d3',
     },
   },
+  {
+    name: 'Endless Frostpeaks',
+    biome: 'snow',
+    description: 'Aurora-lit glacial summits where biting snowstorms and frost beasts test every word.',
+    bgColors: {
+      skyTop: '#051026',
+      skyBottom: '#1c4166',
+      farMountain: '#2a4d6e',
+      midLandscape: '#1f3a52',
+      ground: '#cbd5e1',
+      path: '#64748b',
+    },
+  },
 ];
 
 const COMMON_LIST = Object.values(COMMON_ENEMIES);

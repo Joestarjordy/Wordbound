@@ -21,6 +21,7 @@ export const ENEMY_BASE_COMBAT_SIZE: Record<Enemy['spriteType'], number> = {
   // Large quadruped / chitinous predators (menacing beast bulk)
   spider: 106,
   wolf: 108,
+  frost_wolf: 118,
   scorpion: 114,
 
   // Humanoid / winged / spectral combatants (matching or slightly exceeding Knight stature)
@@ -29,7 +30,9 @@ export const ENEMY_BASE_COMBAT_SIZE: Record<Enemy['spriteType'], number> = {
   cultist: 118,
   vampire: 120,
   elemental: 122,
+  cryomancer: 124,
   wraith: 124,
+  draugr: 132,
   orc: 132,
   harpy: 138,
 
@@ -47,6 +50,7 @@ export const ENEMY_BASE_COMBAT_SIZE: Record<Enemy['spriteType'], number> = {
   // Colossal Mythic Bosses (~1.75x - 2.0x Knight height)
   boss_phoenix: 188,
   boss_treant: 196,
+  boss_yeti: 198,
   boss_titan: 200,
   boss_wyrm: 204,
   boss_dragon: 212,

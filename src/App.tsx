@@ -160,6 +160,7 @@ export const App: React.FC = () => {
   const [isVictoryOpen, setIsVictoryOpen] = useState(false);
   const [isDefeatOpen, setIsDefeatOpen] = useState(false);
   const [lastDefeatScore, setLastDefeatScore] = useState<number | null>(null);
+  const [lastCampaignRegenGained, setLastCampaignRegenGained] = useState(0);
   const [isCodexOpen, setIsCodexOpen] = useState(false);
   const [isStageSelectOpen, setIsStageSelectOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -998,7 +999,7 @@ export const App: React.FC = () => {
             : buildRowWithHints(targetLen, curr.revealedHints),
         enemyHp: isCorrect && !isFirstTryUltimate ? 0 : nextEnemyHp,
         status: isCorrect ? 'victory' : isFatalMiss ? 'defeat' : 'guessing',
-        earnedPoints: isCorrect ? 500 : 0,
+        earnedPoints: isCorrect ? 50 : 0,
         shakeRowIndex: null,
         invalidMessage: null,
       };
@@ -1006,7 +1007,7 @@ export const App: React.FC = () => {
 
     // --- CASE 1: VICTORY ---
     if (isCorrect) {
-      const earned = 500; // Strictly 500 PTS reward for winning the stage
+      const earned = 50; // Strictly 50 PTS reward for winning each battle
 
       const finalizeVictory = () => {
         soundEngine.playVictoryFanfare();
@@ -1019,12 +1020,24 @@ export const App: React.FC = () => {
           const actualHeal = Math.max(0, restoredHp - remainingHp);
           setEndlessKnightHp(restoredHp);
           setLastEndlessHeal(actualHeal);
+          setLastCampaignRegenGained(0);
           setJustCompletedCampaignTier(false);
         } else {
           const isFinalStageBoss =
             prev.enemy.type === 'boss' && currentStageId === CAMPAIGN_TOTAL_STAGES;
+          const maxRegens = CAMPAIGN_REGEN_LIMITS[currentDiff];
+          const gainedRegen =
+            attemptsUsed === 1 && currentCampaignRegensLeft < maxRegens ? 1 : 0;
           setJustCompletedCampaignTier(isFinalStageBoss);
           setLastEndlessHeal(0);
+          setLastCampaignRegenGained(gainedRegen);
+          if (gainedRegen > 0) {
+            spawnFloatingText(
+              `💚 1ST-TRY BONUS! +1 REGEN (${currentCampaignRegensLeft + 1}/${maxRegens})`,
+              '#34d399',
+              true
+            );
+          }
         }
 
         setProfile((currentProf) => {
@@ -1066,6 +1079,13 @@ export const App: React.FC = () => {
               KNIGHT_MAX_HP
           );
 
+          const currentRegens =
+            withCodex.campaignRegensLeft[currentDiff] ?? CAMPAIGN_REGEN_LIMITS[currentDiff];
+          const nextRegensForDiff =
+            gameMode === 'campaign' && attemptsUsed === 1
+              ? Math.min(CAMPAIGN_REGEN_LIMITS[currentDiff], currentRegens + 1)
+              : currentRegens;
+
           const profWithPoints: PlayerProfile = {
             ...withCodex,
             totalPoints,
@@ -1091,6 +1111,13 @@ export const App: React.FC = () => {
                     [currentDiff]: remainingCampaignHp,
                   }
                 : withCodex.campaignKnightHp,
+            campaignRegensLeft:
+              gameMode === 'campaign'
+                ? {
+                    ...withCodex.campaignRegensLeft,
+                    [currentDiff]: nextRegensForDiff,
+                  }
+                : withCodex.campaignRegensLeft,
             endlessBestWave: {
               ...withCodex.endlessBestWave,
               [currentDiff]: nextEndlessBest,
@@ -1201,19 +1228,19 @@ export const App: React.FC = () => {
         soundEngine.playUltimateImpact('enemy');
       }, 1480);
 
+      const fatalDamage = Math.max(enemyAttackDamage, prev.knightHp);
+
       scheduleCombatTimer(() => {
         setKnightState('hurt');
         soundEngine.playHit();
         spawnFloatingText(
           isBoss
-            ? `💀 CRITICAL BOSS STRIKE! -${enemyAttackDamage} HP 💀`
-            : `💀 FATAL STRIKE! -${enemyAttackDamage} HP 💀`,
+            ? `💀 CRITICAL BOSS STRIKE! -${fatalDamage} HP 💀`
+            : `💀 FATAL STRIKE! -${fatalDamage} HP 💀`,
           '#f43f5e',
           true
         );
-        setCombatState((curr) =>
-          curr ? { ...curr, knightHp: Math.max(0, curr.knightHp - enemyAttackDamage) } : curr
-        );
+        setCombatState((curr) => (curr ? { ...curr, knightHp: 0 } : curr));
       }, 1820);
 
       scheduleCombatTimer(() => {
@@ -1300,6 +1327,7 @@ export const App: React.FC = () => {
       setKnightState('idle');
     }, 1300);
   }, [
+    currentCampaignRegensLeft,
     currentDiff,
     currentStageId,
     endlessKnightHp,
@@ -1323,6 +1351,7 @@ export const App: React.FC = () => {
     setEnemyState('idle');
     setExplorationProgress(0);
     setJustCompletedCampaignTier(false);
+    setLastCampaignRegenGained(0);
 
     if (gameMode === 'endless') {
       const nextWave = endlessWave + 1;
@@ -1929,6 +1958,7 @@ export const App: React.FC = () => {
           isBoss={combatState.enemy.type === 'boss'}
           endlessWave={endlessWave}
           endlessHeal={lastEndlessHeal}
+          campaignRegenGained={lastCampaignRegenGained}
           isCampaignFinale={justCompletedCampaignTier}
           keyboardDisabled={
             isLeaderboardOpen ||

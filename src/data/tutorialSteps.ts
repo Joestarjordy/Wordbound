@@ -27,8 +27,9 @@ export const TUTORIAL_STEPS: TutorialStepData[] = [
       { letter: 'X', state: 'absent', caption: 'Not in target word' },
     ],
     bullets: [
+      'You only have 4 chances to crack the word — if you fill all 4 rows and still miss the target word, the enemy lands a FATAL STRIKE (0 HP → Game Over & points reset to 0)!',
       '0–1 Green letters: the enemy BLOCKS your slash; 2+ Green letters breaks through for damage.',
-      'Valid English word (wrong target): your Knight COUNTERS the enemy’s strike for 0 DMG!',
+      'Valid English word (wrong target): your Knight COUNTERS the enemy’s strike for 0 DMG on tries 1–3!',
       'Crack the word on Try #1 to unleash your Knight’s Elemental Ultimate!',
     ],
     tip: 'Tap any placed letter in the active row (or press BACK / CLEAR) to fix mistakes before attacking.',
@@ -55,6 +56,7 @@ export const TUTORIAL_STEPS: TutorialStepData[] = [
     bullets: [
       'Campaign Mode: Your HP does NOT refill after clearing a stage — damage carries forward!',
       'Tap REGEN (1,000 PTS) in Campaign to restore 100% HP. Uses are limited: Easy (3×), Medium (2×), Hard (1×).',
+      'Nail a word on your 1st try in Campaign to recharge +1 REGEN use (up to your level’s max)!',
       'Endless Mode: Every wave randomizes difficulty and heals on wave clear (Regen button is disabled).',
     ],
     tip: 'Save your 1,000 starter points for a clutch full-health Campaign Regen before a tough boss!',

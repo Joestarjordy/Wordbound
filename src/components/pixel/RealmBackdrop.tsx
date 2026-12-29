@@ -41,6 +41,14 @@ import {
   CitadelMidground,
   CitadelSky,
 } from './realms/CitadelRealm';
+import {
+  SnowClouds,
+  SnowFarMountains,
+  SnowGround,
+  SnowMidFar,
+  SnowMidground,
+  SnowSky,
+} from './realms/SnowRealm';
 
 interface RealmBackdropProps {
   stage: Stage;
@@ -85,6 +93,11 @@ const BiomeParticles: React.FC<{ biome: Stage['biome'] }> = ({ biome }) => {
       lg: 'w-1.5 h-1.5 bg-amber-200',
       anim: 'stardustDrift',
     },
+    snow: {
+      sm: 'w-1 h-1 bg-white/95',
+      lg: 'w-1.5 h-1.5 bg-sky-100',
+      anim: 'snowfallDrift',
+    },
   }[biome];
 
   return (
@@ -118,6 +131,7 @@ export const RealmBackdrop: React.FC<RealmBackdropProps> = ({ stage, inCombat })
         {biome === 'crypt' && <CryptSky stageId={stage.id} />}
         {biome === 'volcano' && <VolcanoSky />}
         {biome === 'citadel' && <CitadelSky />}
+        {biome === 'snow' && <SnowSky />}
       </div>
 
       {/* LAYER 0.5: Drifting Multi-Tone Volumetric Pixel Clouds */}
@@ -127,6 +141,7 @@ export const RealmBackdrop: React.FC<RealmBackdropProps> = ({ stage, inCombat })
         {biome === 'crypt' && <CryptClouds />}
         {biome === 'volcano' && <VolcanoClouds />}
         {biome === 'citadel' && <CitadelClouds />}
+        {biome === 'snow' && <SnowClouds />}
       </SeamlessTrack>
 
       {/* LAYER 1: Distant Faceted Mountain Peaks & Horizon Landmarks */}
@@ -136,6 +151,7 @@ export const RealmBackdrop: React.FC<RealmBackdropProps> = ({ stage, inCombat })
         {biome === 'crypt' && <CryptFarMountains color={bg.farMountain} />}
         {biome === 'volcano' && <VolcanoFarMountains color={bg.farMountain} />}
         {biome === 'citadel' && <CitadelFarMountains color={bg.farMountain} />}
+        {biome === 'snow' && <SnowFarMountains color={bg.farMountain} />}
       </SeamlessTrack>
 
       {/* LAYER 1.5: Mid-Far Atmospheric Silhouettes (Waterfalls, Aqueducts, Abbeys, Forges, Sky-Bridges) */}
@@ -145,6 +161,7 @@ export const RealmBackdrop: React.FC<RealmBackdropProps> = ({ stage, inCombat })
         {biome === 'crypt' && <CryptMidFar />}
         {biome === 'volcano' && <VolcanoMidFar />}
         {biome === 'citadel' && <CitadelMidFar />}
+        {biome === 'snow' && <SnowMidFar />}
       </SeamlessTrack>
 
       {/* LAYER 2: Detailed Midground Architecture, Trees & Shrines */}
@@ -154,6 +171,7 @@ export const RealmBackdrop: React.FC<RealmBackdropProps> = ({ stage, inCombat })
         {biome === 'crypt' && <CryptMidground />}
         {biome === 'volcano' && <VolcanoMidground />}
         {biome === 'citadel' && <CitadelMidground />}
+        {biome === 'snow' && <SnowMidground />}
       </SeamlessTrack>
 
       {/* LAYER 3: Detailed Foreground Terrain & Beveled Roadbed */}
@@ -163,6 +181,7 @@ export const RealmBackdrop: React.FC<RealmBackdropProps> = ({ stage, inCombat })
         {biome === 'crypt' && <CryptGround groundColor={bg.ground} pathColor={bg.path} />}
         {biome === 'volcano' && <VolcanoGround groundColor={bg.ground} pathColor={bg.path} />}
         {biome === 'citadel' && <CitadelGround groundColor={bg.ground} pathColor={bg.path} />}
+        {biome === 'snow' && <SnowGround groundColor={bg.ground} pathColor={bg.path} />}
       </SeamlessTrack>
 
       {/* LAYER 4: Ambient Biome Pixel Particles */}

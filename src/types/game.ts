@@ -98,6 +98,9 @@ export interface Enemy {
     | 'minotaur'
     | 'elemental'
     | 'scorpion'
+    | 'frost_wolf'
+    | 'draugr'
+    | 'cryomancer'
     | 'boss_treant'
     | 'boss_ogre' 
     | 'boss_lich'
@@ -106,7 +109,8 @@ export interface Enemy {
     | 'boss_deathknight'
     | 'boss_wyrm'
     | 'boss_phoenix'
-    | 'boss_overlord';
+    | 'boss_overlord'
+    | 'boss_yeti';
   colorTheme: string;
   dialogue: string;
   pointMultiplier: number;
@@ -116,7 +120,7 @@ export interface Stage {
   id: number;
   name: string;
   chapter?: string;
-  biome: 'forest' | 'ruins' | 'volcano' | 'crypt' | 'citadel';
+  biome: 'forest' | 'ruins' | 'volcano' | 'crypt' | 'citadel' | 'snow';
   description: string;
   storyBeat?: string;
   encounters: Enemy[];

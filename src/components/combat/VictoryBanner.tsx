@@ -15,6 +15,7 @@ interface VictoryBannerProps {
   isBoss: boolean;
   endlessWave?: number;
   endlessHeal?: number;
+  campaignRegenGained?: number;
   isCampaignFinale?: boolean;
   keyboardDisabled?: boolean;
   onOpenLeaderboard?: () => void;
@@ -33,6 +34,7 @@ export const VictoryBanner: React.FC<VictoryBannerProps> = ({
   isBoss,
   endlessWave = 1,
   endlessHeal = 0,
+  campaignRegenGained = 0,
   isCampaignFinale = false,
   keyboardDisabled = false,
   onOpenLeaderboard,
@@ -162,15 +164,19 @@ export const VictoryBanner: React.FC<VictoryBannerProps> = ({
             <span className="font-pixel text-amber-300">{attemptsUsed} / 4</span>
           </div>
           <div className="flex justify-between items-center text-gray-300 mb-1">
-            <span>Attempt Speed Bonus:</span>
-            <span className="font-pixel text-emerald-400">
-              +{Math.max(50, (6 - attemptsUsed) * 100)} PTS
-            </span>
+            <span>Battle Clear Bonus:</span>
+            <span className="font-pixel text-emerald-400">+{pointsEarned} PTS</span>
           </div>
           {isEndless && (
             <div className="flex justify-between items-center text-cyan-300 mb-1">
               <span>Endless Wave Cleared:</span>
               <span className="font-pixel">WAVE {endlessWave} (+{endlessHeal} HP)</span>
+            </div>
+          )}
+          {!isEndless && campaignRegenGained > 0 && (
+            <div className="flex justify-between items-center text-emerald-300 mb-1">
+              <span>1st-Try Regen Recharge:</span>
+              <span className="font-pixel">+{campaignRegenGained} REGEN USE</span>
             </div>
           )}
           {isBoss && (
