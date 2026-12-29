@@ -7,6 +7,7 @@ interface DefeatModalProps {
   gameMode: GameMode;
   endlessWave?: number;
   endlessBestWave?: number;
+  finalRunScore?: number;
   targetWord: WordEntry;
   onRetry: () => void;
   onOpenCodex?: () => void;
@@ -18,6 +19,7 @@ export const DefeatModal: React.FC<DefeatModalProps> = ({
   gameMode,
   endlessWave = 1,
   endlessBestWave = 0,
+  finalRunScore = 0,
   targetWord,
   onRetry,
   onOpenCodex,
@@ -86,13 +88,18 @@ export const DefeatModal: React.FC<DefeatModalProps> = ({
               <span>BEST RECORD ({targetWord.difficulty.toUpperCase()}):</span>
               <span className="text-cyan-300">WAVE {Math.max(endlessBestWave, wavesCleared)}</span>
             </div>
+            <div className="flex justify-between font-pixel text-[10px] text-rose-300 mt-1.5 pt-1.5 border-t border-cyan-500/30">
+              <span>POINTS RESET:</span>
+              <span>0 PTS</span>
+            </div>
           </div>
         ) : (
           <div className="bg-rose-950/40 border border-rose-800/60 rounded px-3 py-2 text-xs text-rose-300 mb-5 text-left">
-            <div className="font-pixel text-[10px] text-rose-400 mb-0.5 flex items-center gap-1">
-              <span>⚠️ STAGE RESET PENALTY</span>
+            <div className="font-pixel text-[10px] text-rose-400 mb-0.5 flex items-center justify-between gap-2">
+              <span>⚠️ DEFEAT PENALTY</span>
+              <span className="text-amber-300">RUN SCORE: {finalRunScore.toLocaleString()} PTS</span>
             </div>
-            The stage restarts from the beginning with brand new random words for every enemy, including the boss. Clear it to move on!
+            Your points have been reset to <span className="text-white font-bold">0 PTS</span> and the stage restarts from the beginning with the same fixed words in order. Submit your run score below before retrying!
           </div>
         )}
 

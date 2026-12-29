@@ -4,6 +4,7 @@ import {
   PixelGrid,
   flattenSpriteLayers,
 } from './pixelUtils';
+import { EXTRA_ENEMY_LAYERS, ExtraEnemySpriteKey } from './extraEnemySprites';
 
 export type CommonSpriteKey =
   | 'goblin'
@@ -18,7 +19,8 @@ export type CommonSpriteKey =
   | 'mimic'
   | 'wraith'
   | 'drake'
-  | 'cultist';
+  | 'cultist'
+  | ExtraEnemySpriteKey;
 
 const INK = '#0d0a18';
 
@@ -1111,6 +1113,7 @@ export const COMMON_ENEMY_LAYERS: Record<CommonSpriteKey, AnimatedSpriteLayers> 
   wraith: buildWraith(),
   drake: buildDrake(),
   cultist: buildCultist(),
+  ...EXTRA_ENEMY_LAYERS,
 };
 
 export const COMMON_ENEMY_SPRITES: Record<CommonSpriteKey, CompiledRect[]> = {
@@ -1127,4 +1130,10 @@ export const COMMON_ENEMY_SPRITES: Record<CommonSpriteKey, CompiledRect[]> = {
   wraith: flattenSpriteLayers(COMMON_ENEMY_LAYERS.wraith),
   drake: flattenSpriteLayers(COMMON_ENEMY_LAYERS.drake),
   cultist: flattenSpriteLayers(COMMON_ENEMY_LAYERS.cultist),
+  spider: flattenSpriteLayers(COMMON_ENEMY_LAYERS.spider),
+  orc: flattenSpriteLayers(COMMON_ENEMY_LAYERS.orc),
+  vampire: flattenSpriteLayers(COMMON_ENEMY_LAYERS.vampire),
+  minotaur: flattenSpriteLayers(COMMON_ENEMY_LAYERS.minotaur),
+  elemental: flattenSpriteLayers(COMMON_ENEMY_LAYERS.elemental),
+  scorpion: flattenSpriteLayers(COMMON_ENEMY_LAYERS.scorpion),
 };

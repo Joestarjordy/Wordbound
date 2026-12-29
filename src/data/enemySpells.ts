@@ -90,6 +90,38 @@ export const ENEMY_SPELLS: Partial<Record<Enemy['spriteType'], EnemySpellConfig>
     core: '#fae8ff',
     shape: 'orb',
   },
+  spider: {
+    school: 'toxic',
+    label: 'Venom Fang',
+    primary: '#4d7c0f',
+    secondary: '#84cc16',
+    core: '#ecfccb',
+    shape: 'spores',
+  },
+  vampire: {
+    school: 'necrotic',
+    label: 'Crimson Drain',
+    primary: '#9f1239',
+    secondary: '#f43f5e',
+    core: '#ffe4e6',
+    shape: 'orb',
+  },
+  elemental: {
+    school: 'runic',
+    label: 'Glacier Shard',
+    primary: '#0284c7',
+    secondary: '#7dd3fc',
+    core: '#ffffff',
+    shape: 'bolt',
+  },
+  scorpion: {
+    school: 'fire',
+    label: 'Ember Sting',
+    primary: '#b45309',
+    secondary: '#f59e0b',
+    core: '#fef08a',
+    shape: 'bolt',
+  },
 
   // --- Magic Stage Bosses ---
   boss_treant: {

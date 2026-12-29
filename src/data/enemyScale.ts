@@ -18,17 +18,23 @@ export const ENEMY_BASE_COMBAT_SIZE: Record<Enemy['spriteType'], number> = {
   mimic: 98,
   mushroom: 98,
 
-  // Large quadruped predator (shoulder near Knight's chest, menacing dire-wolf bulk)
+  // Large quadruped / chitinous predators (menacing beast bulk)
+  spider: 106,
   wolf: 108,
+  scorpion: 114,
 
   // Humanoid / winged / spectral combatants (matching or slightly exceeding Knight stature)
   bandit: 114,
   skeleton: 114,
   cultist: 118,
+  vampire: 120,
+  elemental: 122,
   wraith: 124,
+  orc: 132,
   harpy: 138,
 
   // Towering heavy monsters & dragon-class common foes
+  minotaur: 156,
   golem: 158,
   drake: 174,
 

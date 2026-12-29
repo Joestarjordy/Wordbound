@@ -26,6 +26,7 @@ import {
 import {
   generateLetterPool,
   evaluateGuess,
+  getCampaignWord,
   getRandomWord,
   isValidGuess,
   isValidVocabularyWord,
@@ -158,6 +159,7 @@ export const App: React.FC = () => {
   // --- Modals State ---
   const [isVictoryOpen, setIsVictoryOpen] = useState(false);
   const [isDefeatOpen, setIsDefeatOpen] = useState(false);
+  const [lastDefeatScore, setLastDefeatScore] = useState<number | null>(null);
   const [isCodexOpen, setIsCodexOpen] = useState(false);
   const [isStageSelectOpen, setIsStageSelectOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -340,20 +342,45 @@ export const App: React.FC = () => {
 
   // --- Start Combat with Encounter Enemy ---
   const startCombat = useCallback(
-    (enemy: Enemy, forcedWord?: WordEntry, startingKnightHp?: number) => {
+    (
+      enemy: Enemy,
+      forcedWord?: WordEntry,
+      startingKnightHp?: number,
+      campaignEncounterIdxOverride?: number
+    ) => {
       clearCombatTimers();
+      setIsHintRetaliating(false);
       const solvedWords = new Set([
         ...Object.keys(profile.codex),
         ...encounteredWordsRef.current,
       ]);
       const activeDifficulty =
         gameMode === 'endless' ? endlessWaveDifficulty : profile.currentDifficulty;
+      const encounterIdx =
+        typeof campaignEncounterIdxOverride === 'number'
+          ? campaignEncounterIdxOverride
+          : currentEncounterIndex;
       const targetWord =
         forcedWord ||
-        getRandomWord(activeDifficulty, undefined, solvedWords);
+        (gameMode === 'campaign'
+          ? getCampaignWord(
+              activeDifficulty,
+              currentStageId,
+              encounterIdx,
+              currentCampaignStage.encounters.length
+            )
+          : getRandomWord(activeDifficulty, undefined, solvedWords));
       encounteredWordsRef.current.add(targetWord.word);
 
-      const letterPool = generateLetterPool(targetWord.word, Math.max(10, targetWord.word.length + 5));
+      const poolSeedKey =
+        gameMode === 'campaign'
+          ? `${activeDifficulty}-s${currentStageId}-e${encounterIdx}`
+          : undefined;
+      const letterPool = generateLetterPool(
+        targetWord.word,
+        Math.max(10, targetWord.word.length + 5),
+        poolSeedKey
+      );
 
       setInCombat(true);
       setCutInState(null);
@@ -400,6 +427,9 @@ export const App: React.FC = () => {
     },
     [
       clearCombatTimers,
+      currentCampaignStage.encounters.length,
+      currentEncounterIndex,
+      currentStageId,
       endlessKnightHp,
       endlessWave,
       endlessWaveDifficulty,
@@ -748,9 +778,11 @@ export const App: React.FC = () => {
         setKnightState('defeat');
         soundEngine.playDefeatSound();
 
+        setLastDefeatScore(profile.totalPoints);
         setProfile((currentProf) => {
           const updated: PlayerProfile = {
             ...currentProf,
+            totalPoints: 0,
             stats: {
               ...currentProf.stats,
               battlesLost: currentProf.stats.battlesLost + 1,
@@ -774,6 +806,7 @@ export const App: React.FC = () => {
     currentDiff,
     gameMode,
     isHintRetaliating,
+    profile.totalPoints,
     scheduleCombatTimer,
     spawnFloatingText,
   ]);
@@ -1188,9 +1221,11 @@ export const App: React.FC = () => {
         setKnightState('defeat');
         soundEngine.playDefeatSound();
 
+        setLastDefeatScore(profile.totalPoints);
         setProfile((currentProf) => {
           const updated: PlayerProfile = {
             ...currentProf,
+            totalPoints: 0,
             stats: {
               ...currentProf.stats,
               battlesLost: currentProf.stats.battlesLost + 1,
@@ -1271,6 +1306,7 @@ export const App: React.FC = () => {
     endlessWave,
     gameMode,
     profile.gender,
+    profile.totalPoints,
     scheduleCombatTimer,
     spawnFloatingText,
   ]);
@@ -1384,6 +1420,7 @@ export const App: React.FC = () => {
     clearCombatTimers();
     setCutInState(null);
     setIsDefeatOpen(false);
+    setLastDefeatScore(null);
     setExplorationProgress(0);
 
     const usedWords = new Set([
@@ -1406,10 +1443,12 @@ export const App: React.FC = () => {
       return;
     }
 
-    const newWord = getRandomWord(
+    // Campaign retry: restart this stage from Encounter 1 using the exact same fixed ordered words (never random)
+    const firstStageWord = getCampaignWord(
       profile.currentDifficulty,
-      combatState?.targetWord,
-      usedWords
+      currentStageId,
+      0,
+      currentCampaignStage.encounters.length
     );
     setProfile((curr) => {
       const tier = curr.currentDifficulty;
@@ -1429,11 +1468,12 @@ export const App: React.FC = () => {
     });
     setCurrentEncounterIndex(0);
     const firstEnemy = currentCampaignStage.encounters[0];
-    startCombat(firstEnemy, newWord, KNIGHT_MAX_HP);
+    startCombat(firstEnemy, firstStageWord, KNIGHT_MAX_HP, 0);
   }, [
     clearCombatTimers,
     combatState?.targetWord,
     currentCampaignStage,
+    currentStageId,
     endlessThemeIndex,
     endlessWaveDifficulty,
     gameMode,
@@ -1603,6 +1643,7 @@ export const App: React.FC = () => {
     setCombatState(null);
     setIsVictoryOpen(false);
     setIsDefeatOpen(false);
+    setLastDefeatScore(null);
     setActiveStoryChapter(null);
     setScreen('menu');
   }, [clearCombatTimers]);
@@ -1908,6 +1949,7 @@ export const App: React.FC = () => {
           gameMode={gameMode}
           endlessWave={endlessWave}
           endlessBestWave={highestEndlessWave}
+          finalRunScore={lastDefeatScore ?? 0}
           targetWord={combatState.targetEntry}
           onRetry={handleDefeatRetry}
           onOpenCodex={() => setIsCodexOpen(true)}
@@ -1947,7 +1989,9 @@ export const App: React.FC = () => {
         activeDifficulty={currentDiff}
         lockToActiveDifficulty={screen === 'game'}
         unlockedDifficulties={profile.unlockedDifficulties}
-        currentScore={profile.totalPoints}
+        currentScore={
+          isDefeatOpen && lastDefeatScore !== null ? lastDefeatScore : profile.totalPoints
+        }
         highestStagesByDifficulty={highestStagesByDifficulty}
         highlightSubmitPrompt={gameMode === 'campaign' && (isVictoryOpen || isDefeatOpen)}
       />

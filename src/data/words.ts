@@ -1560,6 +1560,140 @@ export function getWordPoolByDifficulty(difficulty: DifficultyLevel): WordEntry[
   }
 }
 
+/** Deterministic PRNG (Mulberry32) used so Campaign word order & tile banks are identical for all players */
+function createSeededRng(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashSeedString(input: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function seededShuffle<T>(items: readonly T[], seed: number): T[] {
+  const arr = [...items];
+  const rng = createSeededRng(seed);
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/**
+ * Builds a fixed, level-ordered 100-word Campaign progression for each difficulty tier
+ * (20 stages × 5 encounters = 100 unique words), progressing cleanly from shorter words
+ * in early stages to longer words in late stages while mixing starting letters deterministically.
+ */
+function buildCampaignWordSequence(difficulty: DifficultyLevel): WordEntry[] {
+  const rawPool = getWordPoolByDifficulty(difficulty);
+  const seen = new Set<string>();
+  const unique: WordEntry[] = [];
+  for (const entry of rawPool) {
+    const key = entry.word.toUpperCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(entry);
+    }
+  }
+
+  // Group by word length ascending so difficulty scales smoothly across Stages 1 -> 20
+  const byLength = new Map<number, WordEntry[]>();
+  for (const entry of unique) {
+    const len = entry.word.length;
+    const bucket = byLength.get(len) ?? [];
+    bucket.push(entry);
+    byLength.set(len, bucket);
+  }
+
+  const lengths = Array.from(byLength.keys()).sort((a, b) => a - b);
+  const shuffledBuckets = new Map<number, WordEntry[]>();
+  for (const len of lengths) {
+    const sortedAlpha = [...(byLength.get(len) ?? [])].sort((a, b) =>
+      a.word.localeCompare(b.word)
+    );
+    const seed = hashSeedString(`wordbound-campaign-${difficulty}-len-${len}`);
+    shuffledBuckets.set(len, seededShuffle(sortedAlpha, seed));
+  }
+
+  // Select a balanced 100-slot progression so late Campaign stages always feature the tier's longest words
+  const quotasByDifficulty: Record<DifficultyLevel, readonly [number, number][]> = {
+    easy: [
+      [4, 55], // Stages 1–11: 4-letter words
+      [5, 45], // Stages 12–20: 5-letter words
+    ],
+    medium: [
+      [5, 35], // Stages 1–7: 5-letter words
+      [6, 47], // Stages 8–16: 6-letter words
+      [7, 18], // Stages 17–20: 7-letter words
+    ],
+    hard: [
+      [5, 2],  // Stage 1 openers: 5-letter arcane words
+      [6, 46], // Stages 1–10: 6-letter arcane words
+      [7, 31], // Stages 11–16: 7-letter arcane words
+      [8, 21], // Stages 17–20: 8-letter arcane words
+    ],
+  };
+
+  const ordered: WordEntry[] = [];
+  const usedWords = new Set<string>();
+
+  for (const [len, count] of quotasByDifficulty[difficulty]) {
+    const bucket = shuffledBuckets.get(len) ?? [];
+    for (const entry of bucket.slice(0, count)) {
+      ordered.push(entry);
+      usedWords.add(entry.word);
+    }
+  }
+
+  // Append any remaining unique words in ascending length order as deterministic overflow
+  for (const len of lengths) {
+    const bucket = shuffledBuckets.get(len) ?? [];
+    for (const entry of bucket) {
+      if (!usedWords.has(entry.word)) {
+        ordered.push(entry);
+        usedWords.add(entry.word);
+      }
+    }
+  }
+
+  return ordered;
+}
+
+const CAMPAIGN_WORD_SEQUENCES: Record<DifficultyLevel, readonly WordEntry[]> = {
+  easy: buildCampaignWordSequence('easy'),
+  medium: buildCampaignWordSequence('medium'),
+  hard: buildCampaignWordSequence('hard'),
+};
+
+/**
+ * Returns the fixed, ordered vocabulary word for a Campaign encounter.
+ * Every player on the same difficulty, stage, and encounter receives the exact same word
+ * (including after defeat & retry) for fair leaderboard competition.
+ */
+export function getCampaignWord(
+  difficulty: DifficultyLevel,
+  stageId: number,
+  encounterIndex: number,
+  encountersPerStage = 5
+): WordEntry {
+  const sequence = CAMPAIGN_WORD_SEQUENCES[difficulty] || CAMPAIGN_WORD_SEQUENCES.easy;
+  const safeStageIdx = Math.max(0, Math.floor(stageId) - 1);
+  const safeEncIdx = Math.max(0, Math.floor(encounterIndex));
+  const slot = safeStageIdx * Math.max(1, encountersPerStage) + safeEncIdx;
+  return sequence[slot % sequence.length];
+}
+
 /**
  * Returns a random word from the specified difficulty pool, ensuring:
  * 1. It excludes any word already solved/cracked in the player's codex.
@@ -1599,11 +1733,19 @@ export function getRandomWord(
 /**
  * Generates an interactive letter tile bank for the player to select letters from.
  * Contains all letters of the target word (including repeat letters like both 'I's in 'SPIRIT')
- * plus unique random distractor letters.
+ * plus unique distractor letters. Pass `deterministicSeedKey` (used in Campaign mode) so every
+ * player receives the exact same rune bank for fair leaderboard runs.
  */
-export function generateLetterPool(targetWord: string, totalCount = 10): LetterTile[] {
+export function generateLetterPool(
+  targetWord: string,
+  totalCount = 10,
+  deterministicSeedKey?: string
+): LetterTile[] {
   const targetLetters = targetWord.toUpperCase().split('');
   const targetSet = new Set(targetLetters);
+  const rng = deterministicSeedKey
+    ? createSeededRng(hashSeedString(`wordbound-pool-${deterministicSeedKey}-${targetWord}`))
+    : Math.random;
 
   const commonDistractors = [
     'E', 'A', 'R', 'I', 'O', 'T', 'N', 'S', 'L', 'C',
@@ -1615,7 +1757,7 @@ export function generateLetterPool(targetWord: string, totalCount = 10): LetterT
 
   // Fisher-Yates Shuffle on available distractors
   for (let i = availableDistractors.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [availableDistractors[i], availableDistractors[j]] = [availableDistractors[j], availableDistractors[i]];
   }
 
@@ -1627,7 +1769,7 @@ export function generateLetterPool(targetWord: string, totalCount = 10): LetterT
 
   // Fisher-Yates Shuffle on combined tiles
   for (let i = combined.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [combined[i], combined[j]] = [combined[j], combined[i]];
   }
 
