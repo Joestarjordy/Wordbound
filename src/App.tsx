@@ -62,7 +62,6 @@ import { CharacterSelectScreen } from './components/layout/CharacterSelectScreen
 import { Maximize, RotateCw } from 'lucide-react';
 
 const SAFE_HINT_LIMIT = 2;
-const REGEN_COST = 1000;
 
 function buildRowWithHints(
   length: number,
@@ -759,11 +758,12 @@ export const App: React.FC = () => {
       });
       if (gameMode === 'campaign' && !isFatalHintAttack) {
         setProfile((currentProf) => {
+          const baseHp = currentProf.campaignKnightHp[currentDiff] ?? KNIGHT_MAX_HP;
           const updated: PlayerProfile = {
             ...currentProf,
             campaignKnightHp: {
               ...currentProf.campaignKnightHp,
-              [currentDiff]: Math.max(1, hpAfterRetaliation),
+              [currentDiff]: Math.max(1, baseHp - knightDamage),
             },
           };
           saveProfile(updated);
@@ -834,21 +834,14 @@ export const App: React.FC = () => {
       return;
     }
 
-    if (profile.totalPoints < REGEN_COST) {
-      soundEngine.playTileResult('absent');
-      spawnFloatingText(`NEED ${REGEN_COST.toLocaleString()} PTS FOR REGEN!`, '#f43f5e', true);
-      return;
-    }
-
     const nextRegensLeft = Math.max(0, regensLeft - 1);
 
     setProfile((curr) => {
       const currRegens =
         curr.campaignRegensLeft[currentDiff] ?? CAMPAIGN_REGEN_LIMITS[currentDiff];
-      if (curr.totalPoints < REGEN_COST || currRegens <= 0) return curr;
+      if (currRegens <= 0) return curr;
       const updated: PlayerProfile = {
         ...curr,
-        totalPoints: Math.max(0, curr.totalPoints - REGEN_COST),
         campaignKnightHp: {
           ...curr.campaignKnightHp,
           [currentDiff]: KNIGHT_MAX_HP,
@@ -869,7 +862,7 @@ export const App: React.FC = () => {
     soundEngine.playHeal();
     soundEngine.startBgm(prev.enemy.type === 'boss' ? 'boss' : 'combat', false);
     spawnFloatingText(
-      `💚 FULL REGEN! 100% HP (${nextRegensLeft}/${maxRegens} LEFT · -${REGEN_COST.toLocaleString()} PTS)`,
+      `💚 FULL REGEN! 100% HP (${nextRegensLeft}/${maxRegens} LEFT)`,
       '#34d399',
       true
     );
@@ -878,7 +871,6 @@ export const App: React.FC = () => {
     gameMode,
     isHintRetaliating,
     profile.campaignRegensLeft,
-    profile.totalPoints,
     spawnFloatingText,
   ]);
 
@@ -1310,11 +1302,12 @@ export const App: React.FC = () => {
       });
       if (gameMode === 'campaign') {
         setProfile((currentProf) => {
+          const baseHp = currentProf.campaignKnightHp[currentDiff] ?? KNIGHT_MAX_HP;
           const updated: PlayerProfile = {
             ...currentProf,
             campaignKnightHp: {
               ...currentProf.campaignKnightHp,
-              [currentDiff]: Math.max(1, hpAfterMiss),
+              [currentDiff]: Math.max(1, baseHp - knightDamage),
             },
           };
           saveProfile(updated);
@@ -1897,10 +1890,8 @@ export const App: React.FC = () => {
           {inCombat && combatState ? (
             <CombatOverlay
               combatState={combatState}
-              playerPoints={profile.totalPoints}
               safeHintLimit={SAFE_HINT_LIMIT}
               showRegen={gameMode === 'campaign'}
-              regenCost={REGEN_COST}
               regensLeft={currentCampaignRegensLeft}
               maxRegens={currentCampaignMaxRegens}
               onChar={handleChar}

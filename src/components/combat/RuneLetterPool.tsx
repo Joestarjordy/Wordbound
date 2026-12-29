@@ -20,11 +20,9 @@ interface RuneLetterPoolProps {
   safeHintLimit: number;
   showRegen?: boolean;
   canUseRegen?: boolean;
-  regenCost?: number;
   regensLeft?: number;
   maxRegens?: number;
   knightAtFullHp?: boolean;
-  playerPoints: number;
 }
 
 export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
@@ -44,11 +42,9 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
   safeHintLimit,
   showRegen = false,
   canUseRegen = false,
-  regenCost = 1000,
   regensLeft = 0,
   maxRegens = 0,
   knightAtFullHp = true,
-  playerPoints,
 }) => {
   const handleLetterClick = (tile: LetterTile) => {
     if (disabled) return;
@@ -262,26 +258,23 @@ export const RuneLetterPool: React.FC<RuneLetterPoolProps> = ({
             <button
               type="button"
               onClick={() => {
-                if (canUseRegen) {
-                  onUseRegen();
-                }
+                onUseRegen();
               }}
-              disabled={disabled || !canUseRegen}
+              disabled={disabled}
+              aria-disabled={disabled || !canUseRegen}
               className={`combat-action-btn pixel-btn min-w-0 py-2 sm:py-2.5 px-1 sm:px-2 rounded-xs font-pixel text-[8px] sm:text-[10px] flex items-center justify-center gap-1 border transition-all whitespace-nowrap overflow-hidden ${
                 canUseRegen
                   ? 'bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-emerald-100 border-emerald-400 shadow-pixel-sm cursor-pointer'
-                  : 'bg-slate-900 border-slate-700 text-gray-500 cursor-not-allowed opacity-50'
+                  : 'bg-slate-900 border-slate-700 text-gray-500 cursor-not-allowed opacity-55'
               }`}
               title={
                 regensLeft <= 0
                   ? `No Regen uses left (${regensLeft}/${maxRegens} remaining)`
                   : knightAtFullHp
                   ? `Knight HP is already 100% full (${regensLeft}/${maxRegens} Regen uses left)`
-                  : playerPoints < regenCost
-                  ? `Need ${regenCost.toLocaleString()} PTS to restore 100% HP (You have ${playerPoints.toLocaleString()} PTS)`
-                  : `Spend ${regenCost.toLocaleString()} PTS to restore Knight HP to 100% (${regensLeft}/${maxRegens} uses left)`
+                  : `Restore Knight HP to 100% (${regensLeft}/${maxRegens} uses left)`
               }
-              aria-label={`Regen Health to 100% for ${regenCost.toLocaleString()} points (${regensLeft} of ${maxRegens} left)`}
+              aria-label={`Regen Health to 100% (${regensLeft} of ${maxRegens} left)`}
             >
               <HeartPulse
                 className={`hidden sm:block w-3.5 h-3.5 shrink-0 ${

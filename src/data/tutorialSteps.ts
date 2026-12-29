@@ -55,11 +55,11 @@ export const TUTORIAL_STEPS: TutorialStepData[] = [
     subtitle: 'You begin your journey with 1,000 starter PTS and 200 HP.',
     bullets: [
       'Campaign Mode: Your HP does NOT refill after clearing a stage — damage carries forward!',
-      'Tap REGEN (1,000 PTS) in Campaign to restore 100% HP. Uses are limited: Easy (3×), Medium (2×), Hard (1×).',
+      'Tap REGEN (free — no points cost!) in Campaign to restore 100% HP. Uses are limited: Easy (3×), Medium (2×), Hard (1×).',
       'Nail a word on your 1st try in Campaign to recharge +1 REGEN use (up to your level’s max)!',
       'Endless Mode: Every wave randomizes difficulty and heals on wave clear (Regen button is disabled).',
     ],
-    tip: 'Save your 1,000 starter points for a clutch full-health Campaign Regen before a tough boss!',
+    tip: 'Save your Campaign Regen uses for tough boss fights — and aim for 1st-try wins to recharge +1 use!',
     accent: 'emerald',
   },
   {

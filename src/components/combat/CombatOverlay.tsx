@@ -6,10 +6,8 @@ import { Swords, AlertCircle, Heart } from 'lucide-react';
 
 interface CombatOverlayProps {
   combatState: CombatState;
-  playerPoints: number;
   safeHintLimit: number;
   showRegen: boolean;
-  regenCost: number;
   regensLeft: number;
   maxRegens: number;
   onChar: (char: string) => void;
@@ -24,10 +22,8 @@ interface CombatOverlayProps {
 
 export const CombatOverlay: React.FC<CombatOverlayProps> = ({
   combatState,
-  playerPoints,
   safeHintLimit,
   showRegen,
-  regenCost,
   regensLeft,
   maxRegens,
   onChar,
@@ -69,8 +65,7 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
     !disabled &&
     status === 'guessing' &&
     regensLeft > 0 &&
-    !knightAtFullHp &&
-    playerPoints >= regenCost;
+    !knightAtFullHp;
 
   // Physical Keyboard Listener
   useEffect(() => {
@@ -178,11 +173,9 @@ export const CombatOverlay: React.FC<CombatOverlayProps> = ({
           safeHintLimit={safeHintLimit}
           showRegen={showRegen}
           canUseRegen={canUseRegen}
-          regenCost={regenCost}
           regensLeft={regensLeft}
           maxRegens={maxRegens}
           knightAtFullHp={knightAtFullHp}
-          playerPoints={playerPoints}
         />
       </div>
     </div>
